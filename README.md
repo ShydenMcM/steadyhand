@@ -67,6 +67,9 @@ The last line installs the git hooks tracked in `.githooks/`. Its `pre-push` run
 and format checks, mypy, and the extension's lint, format and type checks, and a check that fails
 stops the push, named. It runs no test suite: run the unit suites by hand before each push
 (`uv run --locked pytest`, and `npm test` in `extension/`); CI runs every other suite.
+On a machine with the shared test queue (`~/.claude/scripts/test-lock.zsh`), the hook waits its
+turn there before any check runs, unless the push already holds it (#607). Elsewhere the same
+checks run at once, and none is skipped either way.
 
 Node is pinned to one exact release, in the one-line `docker/node/Dockerfile`
 (`FROM node:x.y.z`). Every CI job reads it before `actions/setup-node`, and a line in any other

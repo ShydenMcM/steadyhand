@@ -1,4 +1,15 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # The pre-push checks (#377): format, lint and types, no test suite. Installed by
 # `git config core.hooksPath .githooks` (README.md, Setting up a clone).
+#
+# One push's checks at a time (#607, from shyden-labs/repo-template#229): the checks
+# first wait their turn in the machine-wide queue, ~/.claude/scripts/test-lock.zsh. A
+# push that already holds it (the lock sets TEST_LOCK_HELD) goes straight on; a machine
+# without the queue runs the same checks at once. Nothing is skipped either way.
+set -euo pipefail
+
+lock="$HOME/.claude/scripts/test-lock.zsh"
+if [ -z "${TEST_LOCK_HELD:-}" ] && [ -f "$lock" ]; then
+  exec zsh -f -c 'source "$1" heavy "pre-push ${PWD:t}" terminal || exit $?; shift; exec uv run --no-project scripts/pre_push.py "$@"' zsh "$lock" "$@"
+fi
 exec uv run --no-project scripts/pre_push.py "$@"
