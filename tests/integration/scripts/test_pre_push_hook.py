@@ -81,7 +81,7 @@ def a_push_environment() -> dict[str, str]:
     }
 
 
-def push(clone: Clone, commit: str) -> Pushed:
+def push(clone: Clone, commit: str, env: dict[str, str] | None = None) -> Pushed:
     """Run the installed pre-push hook through git, as a push of *commit* to a new branch."""
     stdin = clone.path.parent / "stdin"
     stdin.write_text(f"refs/heads/x {commit} refs/heads/x {ZERO}\n", encoding="utf-8")
@@ -92,7 +92,7 @@ def push(clone: Clone, commit: str) -> Pushed:
         capture_output=True,
         text=True,
         check=False,
-        env=a_push_environment(),
+        env=a_push_environment() if env is None else env,
     )
     return Pushed(done.returncode, done.stdout + done.stderr)
 
@@ -216,3 +216,22 @@ def test_a_branch_that_is_not_checked_out_is_refused_before_any_check(clone: Clo
             "you push\n"
         ),
     )
+
+
+def test_a_push_waits_in_the_machine_wide_queue_before_any_check(clone: Clone) -> None:
+    """#607: with the queue on this machine and no lock held, the hook sources the queue's
+    script, here a stand-in that records its arguments and refuses, before any check runs; the
+    refusal's exit code is the hook's."""
+    git(clone.path, "checkout", "--quiet", "--detach", clone.head)
+    home = clone.path.parent / "home"
+    scripts = home / ".claude/scripts"
+    scripts.mkdir(parents=True)
+    called = home / "called"
+    (scripts / "test-lock.zsh").write_text(
+        f'printf "%s\\n" "$@" > {called}\necho "test-lock: stand-in refuses"\nreturn 3\n',
+        encoding="utf-8",
+    )
+    env = {name: value for name, value in a_push_environment().items() if name != "TEST_LOCK_HELD"}
+    pushed = push(clone, clone.head, {**env, "HOME": str(home)})
+    assert (pushed.returncode, pushed.output) == (3, "test-lock: stand-in refuses\n")
+    assert called.read_text(encoding="utf-8") == "heavy\npre-push clone\nterminal\n"

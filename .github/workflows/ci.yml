@@ -420,6 +420,11 @@ jobs:
       - run: npm ci --ignore-scripts
         if: steps.scope.outputs.docs_only != 'true'
         working-directory: extension
+      # The pre-push hook waits in the machine-wide queue through zsh where the queue exists
+      # (#607); its case stands a queue in, so the runner needs zsh, which its image lacks.
+      - name: zsh for the pre-push hook's queue case
+        if: steps.scope.outputs.docs_only != 'true'
+        run: sudo apt-get install -y zsh
       - name: The integration suite
         if: steps.scope.outputs.docs_only != 'true'
         # 31 s with the golden window's long real runs (#292; PR #316, run 38331680081).

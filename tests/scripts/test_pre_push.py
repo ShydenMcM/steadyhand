@@ -327,10 +327,26 @@ def test_run_as_a_script_it_reads_what_git_pushes_from_standard_input(
 
 
 def test_the_hook_is_tracked_executable_and_runs_the_script_outside_the_project() -> None:
+    # #607 (Shyden 2026-11-29: "only 1 sessions should have access to run these checks at a
+    # time ... we mustn't break or skip any checks"), copied from shyden-labs/repo-template#229:
+    # on a Mac with the machine-wide queue the checks wait their turn first, unless the push
+    # already holds it; anywhere else the same checks run at once.
     assert HOOK.read_text(encoding="utf-8") == (
-        "#!/bin/sh\n"
+        "#!/usr/bin/env bash\n"
         "# The pre-push checks (#377): format, lint and types, no test suite. Installed by\n"
         "# `git config core.hooksPath .githooks` (README.md, Setting up a clone).\n"
+        "#\n"
+        "# One push's checks at a time (#607, from shyden-labs/repo-template#229): the checks\n"
+        "# first wait their turn in the machine-wide queue, ~/.claude/scripts/test-lock.zsh. A\n"
+        "# push that already holds it (the lock sets TEST_LOCK_HELD) goes straight on; a machine\n"
+        "# without the queue runs the same checks at once. Nothing is skipped either way.\n"
+        "set -euo pipefail\n"
+        "\n"
+        'lock="$HOME/.claude/scripts/test-lock.zsh"\n'
+        'if [ -z "${TEST_LOCK_HELD:-}" ] && [ -f "$lock" ]; then\n'
+        '  exec zsh -f -c \'source "$1" heavy "pre-push ${PWD:t}" terminal || exit $?; shift; '
+        'exec uv run --no-project scripts/pre_push.py "$@"\' zsh "$lock" "$@"\n'
+        "fi\n"
         'exec uv run --no-project scripts/pre_push.py "$@"\n'
     )
     assert HOOK.stat().st_mode & stat.S_IXUSR
