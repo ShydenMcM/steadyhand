@@ -420,6 +420,25 @@ jobs:
       - run: npm ci --ignore-scripts
         if: steps.scope.outputs.docs_only != 'true'
         working-directory: extension
+      # The runner image's version names the apt cache, so a new image downloads afresh (#610).
+      - id: image
+        if: steps.scope.outputs.docs_only != 'true'
+        run: |
+          echo "version=${ImageOS}-${ImageVersion}" >> "$GITHUB_OUTPUT"
+      # apt's downloads, kept between runs (#610): apt still takes any newer version the image's
+      # index names, and a new image or package list misses.
+      - name: apt's downloads from the last run on this image
+        if: steps.scope.outputs.docs_only != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          # The packages alone: apt's lock and partial folder are root's and unreadable to the cache.
+          path: ~/.cache/apt-archives/*.deb
+          key: apt-${{ steps.image.outputs.version }}-zsh
+      - name: apt keeps its downloads in the cached folder
+        if: steps.scope.outputs.docs_only != 'true'
+        run: |
+          mkdir -p "$HOME/.cache/apt-archives/partial"
+          printf 'Dir::Cache::Archives "%s/.cache/apt-archives/";\nAPT::Keep-Downloaded-Packages "true";\n' "$HOME" | sudo tee /etc/apt/apt.conf.d/90-ci-cache
       # The pre-push hook waits in the machine-wide queue through zsh where the queue exists
       # (#607); its case stands a queue in, so the runner needs zsh, which its image lacks.
       - name: zsh for the pre-push hook's queue case
@@ -487,6 +506,39 @@ jobs:
       - run: npm ci --ignore-scripts
         if: steps.scope.outputs.docs_only != 'true'
         working-directory: extension
+      # The runner image's version names the apt cache, so a new image downloads afresh (#610).
+      - id: image
+        if: steps.scope.outputs.docs_only != 'true'
+        run: |
+          echo "version=${ImageOS}-${ImageVersion}" >> "$GITHUB_OUTPUT"
+      # Chromium at the version the locked @playwright/test names, kept between runs under it
+      # (#610). Chrome and Edge are the stable channels, so they still come from their source.
+      - id: playwright
+        if: steps.scope.outputs.docs_only != 'true'
+        working-directory: extension
+        run: |
+          version=$(node -p 'require("@playwright/test/package.json").version')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Playwright's Chromium from the last run on this version
+        if: steps.scope.outputs.docs_only != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ steps.playwright.outputs.version }}-${{ runner.os }}-${{ runner.arch }}
+      # apt's downloads, kept between runs (#610): apt still takes any newer version the image's
+      # index names, and a new image or package list misses.
+      - name: apt's downloads from the last run on this image
+        if: steps.scope.outputs.docs_only != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          # The packages alone: apt's lock and partial folder are root's and unreadable to the cache.
+          path: ~/.cache/apt-archives/*.deb
+          key: apt-${{ steps.image.outputs.version }}-playwright-${{ steps.playwright.outputs.version }}-xvfb-openbox-xdotool-imagemagick
+      - name: apt keeps its downloads in the cached folder
+        if: steps.scope.outputs.docs_only != 'true'
+        run: |
+          mkdir -p "$HOME/.cache/apt-archives/partial"
+          printf 'Dir::Cache::Archives "%s/.cache/apt-archives/";\nAPT::Keep-Downloaded-Packages "true";\n' "$HOME" | sudo tee /etc/apt/apt.conf.d/90-ci-cache
       - name: The integration suite
         if: steps.scope.outputs.docs_only != 'true'
         timeout-minutes: 1
