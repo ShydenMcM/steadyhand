@@ -2,8 +2,13 @@
 years of dividends, whose dividend growth and projection Python's ``dividend_growth`` and
 ``project`` give, for core's ``incomeGrowth`` and ``project`` to give identically
 (``extension/packages/core/test/parity-projection.test.ts``). The committed file is checked
-against a fresh run in ``tests/integration/scripts/test_core_fixtures.py``."""
+against a fresh run in ``tests/integration/scripts/test_core_fixtures.py``.
 
+These tests read that committed file, not a fresh build: building the 80 cases takes about 0.3 s
+on a quiet machine (most of it the projection's monthly tax), and under load it passed the 1 s
+unit limit (#609)."""
+
+import json
 from functools import cache
 from typing import Any
 
@@ -15,7 +20,8 @@ from steadyhand.income import OPTIMISTIC_GROWTH_CAP
 
 @cache
 def _cases() -> list[dict[str, Any]]:
-    cases: list[dict[str, Any]] = core_fixtures.projection_cases()["cases"]
+    committed = (core_fixtures.ROOT / core_fixtures.PROJECTION_PARITY).read_text(encoding="utf-8")
+    cases: list[dict[str, Any]] = json.loads(committed)["cases"]
     return cases
 
 
