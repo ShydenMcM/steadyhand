@@ -23,8 +23,8 @@ APT_SETUP = (
     " sudo tee /etc/apt/apt.conf.d/90-ci-cache\n"
 )
 PLAYWRIGHT_RUN = (
-    'echo "version=$(node -p "require(\'@playwright/test/package.json\').version")"'
-    ' >> "$GITHUB_OUTPUT"\n'
+    "version=$(node -p 'require(\"@playwright/test/package.json\").version')\n"
+    'echo "version=$version" >> "$GITHUB_OUTPUT"\n'
 )
 # Each apt job's packages, named in its key: a new package misses the cache.
 APT_KEYS = {
