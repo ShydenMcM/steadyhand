@@ -10,6 +10,7 @@ restores a cache holds a secret or a write permission."""
 import json
 from typing import Any
 
+import pytest
 from ci_workflow import ci
 
 CACHE = "actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9"
@@ -33,7 +34,12 @@ APT_KEYS = {
         "apt-${{ steps.image.outputs.version }}-playwright-${{ steps.playwright.outputs.version }}"
         "-xvfb-openbox-xdotool-imagemagick"
     ),
+    "smoke-dev": (
+        "apt-${{ steps.image.outputs.version }}-playwright-${{ steps.playwright.outputs.version }}"
+    ),
 }
+# Each job that installs Playwright's browsers restores its Chromium first.
+PLAYWRIGHT_JOBS = ["extension-integration", "smoke-dev"]
 
 
 def jobs() -> dict[str, dict[str, Any]]:
@@ -74,8 +80,17 @@ def test_each_apt_job_restores_its_downloads_before_any_install() -> None:
         assert image < cached < setup < first_install, (job, image, cached, setup, first_install)
 
 
-def test_chromium_is_restored_under_the_locked_playwright_version() -> None:
-    job = "extension-integration"
+def test_the_jobs_that_install_playwright_browsers_are_the_ones_cached() -> None:
+    installs = {
+        name
+        for name in jobs()
+        if any("playwright install" in (s.get("run") or "") for s in steps(name))
+    }
+    assert installs == set(PLAYWRIGHT_JOBS)
+
+
+@pytest.mark.parametrize("job", PLAYWRIGHT_JOBS)
+def test_chromium_is_restored_under_the_locked_playwright_version(job: str) -> None:
     version = index(job, lambda s: s.get("id") == "playwright")
     assert steps(job)[version]["run"] == PLAYWRIGHT_RUN
     assert steps(job)[version]["working-directory"] == "extension"

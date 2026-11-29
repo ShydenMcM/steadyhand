@@ -5,7 +5,8 @@ merge checks out two commits (the merge commit and its parents, for the diff), s
 installs the Python ``.python-version`` pins (#382), runs the scope step third on that Python,
 and skips every later step on a docs-only verdict, so the job reports success
 under its own name instead of being left pending. Deploy jobs (the ones holding an
-``environment``) never carry the skip: they always run in full.
+``environment``) never carry the skip: they always run in full, and so do the jobs that run
+after a deploy to prove it healthy (#614).
 """
 
 import re
@@ -46,8 +47,12 @@ NEVER_SKIPPED = "${{ !cancelled() }}"
 # PyYAML reads the bare key `on` as the boolean True, so a key may be a bool.
 WORKFLOW = ci()
 JOBS: dict[str, dict[str, Any]] = WORKFLOW["jobs"]
-GATED = sorted(name for name, job in JOBS.items() if "environment" not in job)
 DEPLOYS = sorted(name for name, job in JOBS.items() if "environment" in job)
+# A smoke after a deploy (#614) needs the deploy, so it runs in full as the deploy does.
+AFTER_DEPLOYS = sorted(
+    name for name, job in JOBS.items() if set(job.get("needs") or []) & set(DEPLOYS)
+)
+GATED = sorted(set(JOBS) - set(DEPLOYS) - set(AFTER_DEPLOYS))
 
 
 def test_the_gated_and_deploy_jobs_are_the_ones_expected() -> None:
@@ -59,6 +64,7 @@ def test_the_gated_and_deploy_jobs_are_the_ones_expected() -> None:
     assert "extension-integration" in GATED
     assert "properties" in GATED
     assert DEPLOYS == ["deploy-dev"]
+    assert AFTER_DEPLOYS == ["smoke-dev"]
 
 
 def test_no_trigger_filters_by_path() -> None:
@@ -189,7 +195,7 @@ def test_the_skip_covers_every_later_step_of_every_gated_job() -> None:
     assert sum(skips(step) for step in later) == len(later)
 
 
-@pytest.mark.parametrize("name", DEPLOYS)
+@pytest.mark.parametrize("name", DEPLOYS + AFTER_DEPLOYS)
 def test_a_deploy_job_always_runs_in_full(name: str) -> None:
     steps = JOBS[name]["steps"]
     scoped = [

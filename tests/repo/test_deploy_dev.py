@@ -15,9 +15,14 @@ WORKFLOWS = ROOT / ".github/workflows"
 # PyYAML reads the bare key `on` as the boolean True, so a key may be a bool.
 CI = ci()
 JOBS: dict[str, dict[str, Any]] = CI["jobs"]
-# The coverage job reads every other job, the deploy too, so the deploy does not wait for it.
+# The coverage job reads every other job, the deploy too, so the deploy does not wait for it;
+# nor does it wait for the smoke that runs after it (#614).
 GATED = sorted(
-    name for name, job in JOBS.items() if "environment" not in job and name != "coverage"
+    name
+    for name, job in JOBS.items()
+    if "environment" not in job
+    and name != "coverage"
+    and "deploy-dev" not in (job.get("needs") or [])
 )
 
 

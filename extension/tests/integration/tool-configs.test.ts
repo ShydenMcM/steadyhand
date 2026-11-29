@@ -9,6 +9,7 @@ import { readdirSync } from "node:fs";
 import { expect, test } from "vitest";
 import eslint from "../../eslint.config.js";
 import playwright from "../../playwright.config.ts";
+import smoke from "../../playwright.smoke.config.ts";
 import vitestConfig, {
   GUARDS,
   GUARDS_COVERED,
@@ -37,6 +38,11 @@ test.each([
 
 test("Playwright never retries a failed test", () => {
   expect(playwright.retries).toBe(0);
+});
+
+test("The after-deploy smoke never retries a failed check, and runs only its own folder (#614)", () => {
+  expect(smoke.retries).toBe(0);
+  expect(smoke.testDir).toBe("tests/smoke");
 });
 
 test("each suite's run covers its own list", () => {
