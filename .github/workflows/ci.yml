@@ -813,6 +813,39 @@ jobs:
       - name: Chromium, Chrome and Edge for the smoke test
         working-directory: extension
         run: npx playwright install --with-deps chromium chrome msedge
+      - name: "Probe #614: no-service-worker"
+        continue-on-error: true
+        timeout-minutes: 1
+        working-directory: extension
+        env:
+          PLANT: ${{ runner.temp }}/plant-no-service-worker
+          UNPACKED: ${{ runner.temp }}/deployed-extension
+        run: |
+          cp -R "${UNPACKED}" "${PLANT}"
+          rm "${PLANT}/service-worker.js"
+          SMOKE_EXTENSION="${PLANT}" npm run test:smoke -- --reporter=list
+      - name: "Probe #614: no-panel-script"
+        continue-on-error: true
+        timeout-minutes: 1
+        working-directory: extension
+        env:
+          PLANT: ${{ runner.temp }}/plant-no-panel-script
+          UNPACKED: ${{ runner.temp }}/deployed-extension
+        run: |
+          cp -R "${UNPACKED}" "${PLANT}"
+          rm "${PLANT}/side-panel.js"
+          SMOKE_EXTENSION="${PLANT}" npm run test:smoke -- --reporter=list
+      - name: "Probe #614: error-logged"
+        continue-on-error: true
+        timeout-minutes: 1
+        working-directory: extension
+        env:
+          PLANT: ${{ runner.temp }}/plant-error-logged
+          UNPACKED: ${{ runner.temp }}/deployed-extension
+        run: |
+          cp -R "${UNPACKED}" "${PLANT}"
+          printf '\nconsole.error("planted by the #614 probe");\n' >> "${PLANT}/side-panel.js"
+          SMOKE_EXTENSION="${PLANT}" npm run test:smoke -- --reporter=list
       - name: The smoke test on the deployed zip
         timeout-minutes: 1
         working-directory: extension
