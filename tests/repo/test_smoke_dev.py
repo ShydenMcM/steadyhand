@@ -45,12 +45,14 @@ def test_the_smoke_only_reads() -> None:
     assert "environment" not in smoke()
 
 
-def test_the_smoke_downloads_the_zip_the_deploy_kept() -> None:
+def test_the_smoke_downloads_the_zip_the_deploy_kept_as_it_is() -> None:
+    """Kept whole: download-artifact unpacks a zip unless told not to (run 46327446102)."""
     download = step("The zip the deploy kept")
     assert download["uses"].startswith("actions/download-artifact@")
     assert download["with"] == {
         "name": "steadyhand-extension-${{ github.sha }}.zip",
         "path": "${{ runner.temp }}/deployed",
+        "skip-decompress": True,
     }
 
 

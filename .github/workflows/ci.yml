@@ -767,6 +767,8 @@ jobs:
         with:
           name: steadyhand-extension-${{ github.sha }}.zip
           path: ${{ runner.temp }}/deployed
+          # The zip as it was kept: without this the action unpacks it (run 46327446102).
+          skip-decompress: true
       - name: The downloaded zip is the attested one
         env:
           GH_TOKEN: ${{ github.token }}
