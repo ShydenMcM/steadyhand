@@ -38,11 +38,23 @@ test("the deployed extension loads, starts its service worker and shows its side
     if (browser === null) {
       throw new Error("the browser gave no handle to load the extension with");
     }
-    const started = context.waitForEvent("serviceworker", {
-      predicate: (worker: Worker) => worker.url().endsWith("/service-worker.js"),
-    });
+    // Each check that fails says which (#614 AC2): a zip with no service worker made the browser's
+    // own error the only message (probe run 46329017171), so each step names its check.
+    const started = context
+      .waitForEvent("serviceworker", {
+        predicate: (worker: Worker) => worker.url().endsWith("/service-worker.js"),
+      })
+      .catch((error: unknown) => {
+        throw new Error(`the service worker starts: ${String(error)}`);
+      });
+    // Held until awaited, so a failed load is reported as the load, not as this wait.
+    void started.catch(() => undefined);
     const devtools = await browser.newBrowserCDPSession();
-    const { id } = await devtools.send("Extensions.loadUnpacked", { path: extension });
+    const { id } = await devtools
+      .send("Extensions.loadUnpacked", { path: extension })
+      .catch((error: unknown) => {
+        throw new Error(`the extension loads: ${String(error)}`);
+      });
     const own = `chrome-extension://${id}/`;
 
     const worker = await started;
