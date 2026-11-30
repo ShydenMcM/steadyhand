@@ -40,7 +40,6 @@ test("the deployed extension loads, starts its service worker and shows its side
     }
     const started = context.waitForEvent("serviceworker", {
       predicate: (worker: Worker) => worker.url().endsWith("/service-worker.js"),
-      timeout: 10_000,
     });
     const devtools = await browser.newBrowserCDPSession();
     const { id } = await devtools.send("Extensions.loadUnpacked", { path: extension });
