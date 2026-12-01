@@ -45,6 +45,7 @@ const hooks = registerHooks({
 });
 const { default: eslint } = await import("../eslint.config.js");
 const { default: playwright } = await import("../playwright.config.ts");
+const { default: smoke } = await import("../playwright.smoke.config.ts");
 hooks.deregister();
 
 test("ESLint ignores the build and coverage output, then applies each rule set in order", () => {
@@ -74,6 +75,23 @@ test("Playwright runs the browser tests on the shared Chromium, Chrome and Edge,
         { name: "chromium", use: {} },
         { name: "chrome", use: { channel: "chrome" } },
         { name: "msedge", use: { channel: "msedge" } },
+      ],
+    },
+  });
+});
+
+test("The after-deploy smoke runs headless on the shared Chromium, Chrome and Edge, with no retry and no focused test", () => {
+  expect(smoke).toEqual({
+    stoodIn: {
+      testDir: "tests/smoke",
+      retries: 0,
+      forbidOnly: true,
+      // Chromium names its channel too: only the full Chromium build loads an extension headless,
+      // never Playwright's headless shell (#614).
+      projects: [
+        { name: "chromium", use: { channel: "chromium", headless: true } },
+        { name: "chrome", use: { channel: "chrome", headless: true } },
+        { name: "msedge", use: { channel: "msedge", headless: true } },
       ],
     },
   });

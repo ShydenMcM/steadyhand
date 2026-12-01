@@ -731,6 +731,95 @@ jobs:
           archive: false
           if-no-files-found: error
 
+  # The smoke after develop's deploy (#614; Shyden's global rule 2026-11-30: "the smoke test
+  # happens after the deploy is completed to ensure that it is healthy"): the zip deploy-dev kept,
+  # downloaded and verified as the attested one, loaded in each browser the extension supports.
+  # It runs wherever the deploy runs, so a pull request rehearses it too. It only reads, so it may
+  # restore Playwright's browsers from a cache.
+  smoke-dev:
+    name: smoke-dev
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/develop')
+    needs: [deploy-dev]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The exact Node CI runs, from the one file Dependabot bumps (#443).
+      - id: node
+        run: |
+          version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+      - run: npm ci --ignore-scripts
+        working-directory: extension
+      - name: The zip the deploy kept
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: steadyhand-extension-${{ github.sha }}.zip
+          path: ${{ runner.temp }}/deployed
+          # The zip as it was kept: without this the action unpacks it (run 46327446102).
+          skip-decompress: true
+      - name: The downloaded zip is the attested one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZIP: ${{ runner.temp }}/deployed/steadyhand-extension-${{ github.sha }}.zip
+        run: |
+          gh attestation verify "${ZIP}" --repo "${GITHUB_REPOSITORY}" --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/ci.yml" --source-ref "${GITHUB_REF}" --format json > "${RUNNER_TEMP}/verified.json"
+          read -r digest _ < <(sha256sum "${ZIP}")
+          jq -e --arg digest "${digest}" 'any(.[].verificationResult.statement.subject[]; .digest.sha256 == $digest)' "${RUNNER_TEMP}/verified.json"
+          echo "verified: ${ZIP##*/} sha256:${digest}"
+      - name: Unpack the zip as a user's browser would load it
+        env:
+          ZIP: ${{ runner.temp }}/deployed/steadyhand-extension-${{ github.sha }}.zip
+          UNPACKED: ${{ runner.temp }}/deployed-extension
+        run: |
+          unzip -q "${ZIP}" -d "${UNPACKED}"
+      # The runner image's version names the apt cache, so a new image downloads afresh (#610).
+      - id: image
+        run: |
+          echo "version=${ImageOS}-${ImageVersion}" >> "$GITHUB_OUTPUT"
+      # Chromium at the version the locked @playwright/test names, kept between runs under it
+      # (#610). Chrome and Edge are the stable channels, so they still come from their source.
+      - id: playwright
+        working-directory: extension
+        run: |
+          version=$(node -p 'require("@playwright/test/package.json").version')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Playwright's Chromium from the last run on this version
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ steps.playwright.outputs.version }}-${{ runner.os }}-${{ runner.arch }}
+      - name: apt's downloads from the last run on this image
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          # The packages alone: apt's lock and partial folder are root's and unreadable to the cache.
+          path: ~/.cache/apt-archives/*.deb
+          key: apt-${{ steps.image.outputs.version }}-playwright-${{ steps.playwright.outputs.version }}
+      - name: apt keeps its downloads in the cached folder
+        run: |
+          mkdir -p "$HOME/.cache/apt-archives/partial"
+          printf 'Dir::Cache::Archives "%s/.cache/apt-archives/";\nAPT::Keep-Downloaded-Packages "true";\n' "$HOME" | sudo tee /etc/apt/apt.conf.d/90-ci-cache
+      - name: Chromium, Chrome and Edge for the smoke test
+        working-directory: extension
+        run: npx playwright install --with-deps chromium chrome msedge
+      - name: The smoke test on the deployed zip
+        timeout-minutes: 1
+        working-directory: extension
+        env:
+          SMOKE_EXTENSION: ${{ runner.temp }}/deployed-extension
+        run: npm run test:smoke
+
   coverage:
     name: coverage
     # Every Python suite's coverage data, joined and judged as one overall figure (#446, Shyden

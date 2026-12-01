@@ -23,6 +23,7 @@
     "test:guards": "vitest run --project guards --mode guards --coverage",
     "test:integration": "vitest run --project integration",
     "test:browser": "playwright test",
+    "test:smoke": "playwright test --config playwright.smoke.config.ts",
     "build": "node build.ts"
   },
   "devDependencies": {
