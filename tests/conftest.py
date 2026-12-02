@@ -4,6 +4,7 @@ from pathlib import Path
 
 import file_reads
 import hypothesis_profile
+import memory_temp
 import no_process
 import pytest
 import suites
@@ -24,6 +25,7 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     suites.pytest_addoption(parser)
 
 
+@pytest.hookimpl(tryfirst=True)
 def pytest_configure(config: pytest.Config) -> None:
     """In a guards run, record every repository file it opens, before any test module is
     collected, for the docs-only read guard that runs last (tests/guards/test_fast_path_reads.py).
@@ -32,19 +34,31 @@ def pytest_configure(config: pytest.Config) -> None:
     covers it from outside the process (Shyden, 2026-10-12, #285). A unit run instead refuses every
     process and outside connection, from before the first test module is imported (#286), holds
     each test to 1 s of wall when coverage is not tracing it (#323), and opens SQLite without the
-    disk sync a COMMIT would wait on (#506). A properties run loads the one Hypothesis profile,
-    which draws every property's full count (#290).
+    disk sync a COMMIT would wait on (#506), with its temporary folders in memory where the
+    system has an in-memory filesystem (#622); this hook runs first, so pytest reads that
+    ``basetemp``. A properties run loads the one Hypothesis profile, which draws every property's
+    full count (#290).
     """
     suite = config.getoption("suite")
     if suite == "guards":
         file_reads.install()
     if suite == "unit":
+        _temporary_folders_in_memory(config)
         no_process.install()
         unsynced_sqlite.install()
         config.pluginmanager.register(no_process, "no-process")
         config.pluginmanager.register(unit_limits, "unit-limits")
     if suite == "properties":
         hypothesis_profile.load()
+
+
+def _temporary_folders_in_memory(config: pytest.Config) -> None:
+    if config.option.basetemp is not None:
+        return
+    folder = memory_temp.basetemp(memory_temp.memory_folder())
+    if folder is not None:
+        config.option.basetemp = folder
+        config.add_cleanup(lambda: memory_temp.remove(folder))
 
 
 @pytest.hookimpl(trylast=True)
