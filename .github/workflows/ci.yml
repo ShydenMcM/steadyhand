@@ -91,18 +91,21 @@ jobs:
           retention-days: 7
       # The unit limits are judged without coverage, whose tracer would be timed with the code
       # (#285: each file's load). The run under coverage reports loads but judges none.
-      - name: PROBE 622, the disk and renames alone
+      - name: PROBE 622, the disk and renames alone, then one started beside the unit run
+        if: steps.scope.outputs.docs_only != 'true'
         run: |
           findmnt -T /tmp -o TARGET,SOURCE,FSTYPE,OPTIONS
           nproc; free -m | head -2
           python3 scripts/probe_622_rename.py alone 5000
+          nohup python3 scripts/probe_622_rename.py beside-unit-run 20000 > "${RUNNER_TEMP}/probe-622.txt" 2>&1 &
       - name: Unit limits, judged without coverage
         if: steps.scope.outputs.docs_only != 'true'
+        run: uv run --locked pytest -W error -p no:cacheprovider
+      - name: PROBE 622, the renames beside the unit run
+        if: steps.scope.outputs.docs_only != 'true'
         run: |
-          python3 scripts/probe_622_rename.py beside-pytest 20000 &
-          probe=$!
-          uv run --locked pytest -W error -p no:cacheprovider --durations=5
-          wait "$probe"
+          while pgrep -f probe_622_rename >/dev/null; do sleep 1; done
+          cat "${RUNNER_TEMP}/probe-622.txt"
       # The ten-year backtest is timed on its own: under coverage's tracing it would time the
       # tracer, which roughly triples the run.
       # Its one limit (#323): 13-29 s measured on CI, so two minutes, about four times the slowest.
