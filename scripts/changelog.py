@@ -26,8 +26,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 USAGE = "python scripts/changelog.py <pre|live> <vX.Y.Z tag> <notes file>"
-RELEASE_TAG = re.compile(r"v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
-REFERENCE = re.compile(r"\bRefs #(\d+)\b")
+# [0-9], never \d: Python's \d also reads Arabic-Indic and fullwidth digits.
+RELEASE_TAG = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
+REFERENCE = re.compile(r"\bRefs #([0-9]+)\b")
 LOG_FORMAT = "--format=%H%x09%s"
 ARGUMENTS = 3
 NOT_A_RELEASE = "is not a release tag: a release is vMAJOR.MINOR.PATCH"

@@ -43,6 +43,17 @@ def test_anything_else_is_not_a_release_tag(tag: str) -> None:
     assert not is_release_tag(tag)
 
 
+def test_a_release_tag_takes_ascii_digits_alone() -> None:
+    """Python's \\d also reads Arabic-Indic and fullwidth digits; JavaScript's, as in the template,
+    does not."""
+    assert not is_release_tag("v1.1\u0662.3")
+    assert not is_release_tag("v1\uff11.2.3")
+
+
+def test_a_ticket_number_takes_ascii_digits_alone() -> None:
+    assert tickets_of("Change (Refs #\u0661\u0662) (#3)") == []
+
+
 def test_a_subject_names_every_ticket_it_refers_to() -> None:
     subject = "Unit runs keep temporary folders in memory (Refs #622, Refs #620) (#624)"
     assert tickets_of(subject) == [622, 620]
