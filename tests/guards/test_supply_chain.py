@@ -304,8 +304,8 @@ PACKAGE_JSON = ROOT / "extension/package.json"
 NODE_DOCKERFILE = ROOT / "docker/node/Dockerfile"
 MAJOR = re.compile(r"(?P<major>\d+)(?:\.[\dx]+)*")
 # Measured on 2026-10-30 (#446 removed mutations.yml and record-floors.yml): five, all in ci.yml.
-# #614 added smoke-dev's, the sixth.
-SETUP_NODE_STEPS = 6
+# #614 added smoke-dev's, the sixth; #612 deploy-test's, the seventh.
+SETUP_NODE_STEPS = 7
 
 
 def major_of(version: object, *, where: str) -> int:
