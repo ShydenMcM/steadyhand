@@ -133,7 +133,10 @@ def refuse_unless_clean(root: Path, pushing: Sequence[tuple[str, str]]) -> None:
         raise RefusedError(msg)
     head = git(root, "rev-parse", "HEAD").decode("ascii", errors="replace").strip()
     for local_ref, commit in pushing:
-        if commit != head:
+        if commit == head:
+            continue
+        tagged = git(root, "rev-parse", f"{commit}^{{commit}}")
+        if tagged.decode("ascii", errors="replace").strip() != head:
             msg = (
                 f"{local_ref} is at {commit}, not the checked-out commit {head}: the checks "
                 "read the checked-out files, so check out each branch you push"
