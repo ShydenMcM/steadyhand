@@ -230,9 +230,10 @@ def test_a_deleted_branch_pushes_no_commit_and_is_passed_over(
     [
         pytest.param(
             f"refs/heads/a {ZERO} refs/heads/a {OTHER}",
-            # Real git cannot peel the all-zero id, so the peel call fails and names git.
+            # Real git cannot peel the all-zero id: the id is compared as given.
             ("git", "rev-parse", f"{ZERO}^{{commit}}"),
-            "git rev-parse exited 1: HTTP 404",
+            f"refs/heads/a is at {ZERO}, not the checked-out commit {HEAD}: the checks read the "
+            "checked-out files, so check out each branch you push",
             id="zero-not-deleted",
         ),
         pytest.param(
