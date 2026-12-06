@@ -117,6 +117,16 @@ def git(root: Path, *args: str) -> bytes:
     return done.stdout
 
 
+def peeled(root: Path, pushed: str) -> str:
+    """The commit a pushed object tags (git gives an annotated tag's own id), or the id as given
+    when git cannot peel it, so the refusal below still names what was pushed."""
+    try:
+        tagged = git(root, "rev-parse", f"{pushed}^{{commit}}")
+    except RefusedError:
+        return pushed
+    return tagged.decode("ascii", errors="replace").strip()
+
+
 def refuse_unless_clean(root: Path, pushing: Sequence[tuple[str, str]]) -> None:
     """Refuse unless the files on disk are the commit being pushed."""
     status = git(root, "status", "--porcelain=v1", "-z", "--untracked-files=all")
@@ -133,7 +143,7 @@ def refuse_unless_clean(root: Path, pushing: Sequence[tuple[str, str]]) -> None:
         raise RefusedError(msg)
     head = git(root, "rev-parse", "HEAD").decode("ascii", errors="replace").strip()
     for local_ref, commit in pushing:
-        if commit != head:
+        if commit != head and peeled(root, commit) != head:
             msg = (
                 f"{local_ref} is at {commit}, not the checked-out commit {head}: the checks "
                 "read the checked-out files, so check out each branch you push"

@@ -38,6 +38,12 @@ PUSHING_HEAD = f"refs/heads/377 {HEAD} refs/heads/377 {ZERO}\n"
 STATUS_CALL = ["/stood-in/git", "status", "--porcelain=v1", "-z", "--untracked-files=all"]
 REV_PARSE_CALL = ["/stood-in/git", "rev-parse", "HEAD"]
 CLEAN = {("git", "status"): b"", ("git", "rev-parse"): f"{HEAD}\n".encode(), **EVERY_COMMAND}
+TAG_OBJECT = "c" * 40
+# Real git peels a commit's id to itself; these come before CLEAN, whose rev-parse answers any.
+PEELS_TO_ITSELF: dict[tuple[str, ...], bytes] = {("git", "rev-parse", OTHER): f"{OTHER}\n".encode()}
+PEELS_TAG_TO_HEAD: dict[tuple[str, ...], bytes] = {
+    ("git", "rev-parse", TAG_OBJECT): f"{HEAD}\n".encode()
+}
 
 
 @pytest.fixture
@@ -179,14 +185,36 @@ def test_a_tree_with_anything_uncommitted_is_refused_before_any_check(
 def test_a_pushed_branch_that_is_not_the_checked_out_commit_is_refused_before_any_check(
     tmp_path: Path, commands: dict[str, Commands], capsys: pytest.CaptureFixture[str]
 ) -> None:
-    commands["c"] = Commands(answers=dict(CLEAN))
+    commands["c"] = Commands(answers={**PEELS_TO_ITSELF, **CLEAN})
     pushing = PUSHING_HEAD + f"refs/heads/other {OTHER} refs/heads/other {ZERO}\n"
     assert main(tmp_path, pushing) == 1
-    assert len(commands["c"].calls) == 2
+    assert commands["c"].calls[1:] == [REV_PARSE_CALL, [*REV_PARSE_CALL[:2], f"{OTHER}^{{commit}}"]]
     assert capsys.readouterr().err == (
         f"pre-push: refused: refs/heads/other is at {OTHER}, not the checked-out commit {HEAD}: "
         "the checks read the checked-out files, so check out each branch you push\n"
     )
+
+
+def test_an_annotated_tag_on_the_checked_out_commit_is_peeled_and_let_through_to_the_checks(
+    tmp_path: Path, commands: dict[str, Commands]
+) -> None:
+    commands["c"] = Commands(answers={**PEELS_TAG_TO_HEAD, **CLEAN})
+    pushing = f"refs/tags/v0.0.1 {TAG_OBJECT} refs/tags/v0.0.1 {ZERO}\n"
+    assert main(tmp_path, pushing) == 0
+    assert commands["c"].calls[1:3] == [
+        REV_PARSE_CALL,
+        [*REV_PARSE_CALL[:2], f"{TAG_OBJECT}^{{commit}}"],
+    ]
+    assert [call[1:] for call in commands["c"].calls[3:]] == [list(c.command[1:]) for c in CHECKS]
+
+
+def test_a_branch_on_the_checked_out_commit_makes_no_peel_call(
+    tmp_path: Path, commands: dict[str, Commands]
+) -> None:
+    commands["c"] = Commands(answers=dict(CLEAN))
+    assert main(tmp_path, PUSHING_HEAD) == 0
+    assert commands["c"].calls[:2] == [STATUS_CALL, REV_PARSE_CALL]
+    assert len(commands["c"].calls) == 2 + len(CHECKS)
 
 
 def test_a_deleted_branch_pushes_no_commit_and_is_passed_over(
@@ -198,13 +226,22 @@ def test_a_deleted_branch_pushes_no_commit_and_is_passed_over(
 
 
 @pytest.mark.parametrize(
-    ("line", "ref", "commit"),
+    ("line", "failing", "said"),
     [
         pytest.param(
-            f"refs/heads/a {ZERO} refs/heads/a {OTHER}", "refs/heads/a", ZERO, id="zero-not-deleted"
+            f"refs/heads/a {ZERO} refs/heads/a {OTHER}",
+            # Real git cannot peel the all-zero id: the id is compared as given.
+            ("git", "rev-parse", f"{ZERO}^{{commit}}"),
+            f"refs/heads/a is at {ZERO}, not the checked-out commit {HEAD}: the checks read the "
+            "checked-out files, so check out each branch you push",
+            id="zero-not-deleted",
         ),
         pytest.param(
-            f"(delete) {OTHER} refs/heads/a {OTHER}", "(delete)", OTHER, id="delete-a-commit"
+            f"(delete) {OTHER} refs/heads/a {OTHER}",
+            (),
+            f"(delete) is at {OTHER}, not the checked-out commit {HEAD}: the checks read the "
+            "checked-out files, so check out each branch you push",
+            id="delete-a-commit",
         ),
     ],
 )
@@ -213,15 +250,12 @@ def test_only_a_deleted_branch_with_no_commit_is_passed_over(
     commands: dict[str, Commands],
     capsys: pytest.CaptureFixture[str],
     line: str,
-    ref: str,
-    commit: str,
+    failing: tuple[str, ...],
+    said: str,
 ) -> None:
-    commands["c"] = Commands(answers=dict(CLEAN))
+    commands["c"] = Commands(answers={**PEELS_TO_ITSELF, **CLEAN}, failing=failing)
     assert main(tmp_path, line + "\n") == 1
-    assert capsys.readouterr().err == (
-        f"pre-push: refused: {ref} is at {commit}, not the checked-out commit {HEAD}: "
-        "the checks read the checked-out files, so check out each branch you push\n"
-    )
+    assert capsys.readouterr().err == f"pre-push: refused: {said}\n"
 
 
 @pytest.mark.parametrize(
@@ -316,13 +350,13 @@ def test_run_as_a_script_it_reads_what_git_pushes_from_standard_input(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    commands["c"] = Commands(answers=dict(CLEAN))
+    commands["c"] = Commands(answers={**PEELS_TO_ITSELF, **CLEAN})
     monkeypatch.setattr(sys, "argv", [str(SCRIPT), "origin", "git@example.com:o/r.git"])
     monkeypatch.setattr(sys, "stdin", io.StringIO(f"refs/heads/b {OTHER} refs/heads/b {ZERO}\n"))
     with pytest.raises(SystemExit) as exited:
         runpy.run_path(str(SCRIPT), run_name="__main__")
     assert exited.value.code == 1
-    assert commands["c"].folders == [ROOT, ROOT]
+    assert commands["c"].folders == [ROOT, ROOT, ROOT]
     assert capsys.readouterr().err.startswith(f"pre-push: refused: refs/heads/b is at {OTHER}")
 
 
