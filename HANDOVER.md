@@ -21,6 +21,7 @@
 - The broker account (POEMS or BIONS) for #242 and #243.
 
 - Audit for Shyden's 2026-12-08 ruling (main PR-only; a main merge never publishes): no gaps, reported to repo-template-00. main: classic protection, PR required, no force push or deletion, enforce_admins on; nothing deploys on a main push; production needs ShydenMcM, v* tags only.
+- 2026-12-08 re-read for repo-template-ae: repo is ShydenMcM/steadyhand (not shyden-labs), 0 rulesets, classic protection as above with 12 required checks; gap: merge commits still allowed (squash-only and rulesets land with #636). Steadyhand hosts nothing on Cloudflare (repo-template#328).
 
 ## Resume steps
 
