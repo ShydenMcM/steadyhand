@@ -20,6 +20,8 @@
 - Shyden's auto-mode rule still treats merges into `main` as releases (rewording draft pending); may block main merges after the switch.
 - The broker account (POEMS or BIONS) for #242 and #243.
 
+- Audit for Shyden's 2026-12-08 ruling (main PR-only; a main merge never publishes): no gaps, reported to repo-template-00. main: classic protection, PR required, no force push or deletion, enforce_admins on; nothing deploys on a main push; production needs ShydenMcM, v* tags only.
+
 ## Resume steps
 
 1. `ListAgents`; read messages from repo-template-00 (#292 closed? pilot #1419 landed?).
