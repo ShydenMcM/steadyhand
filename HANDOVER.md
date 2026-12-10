@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-08 15:3x WIB (laptop shutdown, asked by repo-template-00). Current state only. Older content: `git show d66c859:HANDOVER.md`, and closed handover PR #562.
+**Updated:** 2026-12-10 (resumed on "continue"; clean-up pass done, freeze still on). Current state only. Older content: `git show d66c859:HANDOVER.md`, and closed handover PR #562.
 
 **FREEZE (Shyden, 2026-12-07):** start NO new work, product or CI, until the new CI is handed over from repo-template and #636 is unblocked. A P0 security fix that can't wait goes to Shyden first. Parked: Dependabot #632 (unchecked, not merged), #612, #635, the steadyhand-release App key step.
 
@@ -9,13 +9,14 @@
 ## State
 
 - This file is committed on branch `docs/handover-2026-12-08` (pushed; no PR, so no CI). The main checkout is left on that branch. `develop` and `main` match origin (develop d66c859). Run `git switch develop` before any ticket work.
-- `240/slip-backup-2026-11-07` pushed to origin 2026-12-08 so it is off the laptop; delete local and remote once its 30 days pass.
+- `240/slip-backup-2026-11-07` deleted 2026-12-10 (30 days passed; tip c4a8055 in `.superpowers/sdd/backup-240-tip-2026-12-10.txt`). Clean-up pass recorded 2026-12-10 (next due 2026-12-17).
 - No worktrees, stashes, background jobs, Colima or simulator claims. Nothing DEAD.
 - New global rule (2026-12-08): a new branch is made with `git switch -c` in this checkout; no `git worktree add`.
 
 ## Waiting on
 
 - **#636** (P1, 13 pts, the CI switch): copies repo-template release **v0.1.0** (tag 26e1adc, immutable; recorded on #636). Blocked by repo-template#292 (open until its last proofs: a Dependabot auto-merge into main, Shyden's "Require lockfile" policy, deleting develop) and shyden.co.uk#1419 (the pilot). repo-template-00 messages when each closes. When steadyhand switches: add it to `~/.claude/one-main-repos.json`; first release is v0.1.0 (versions start at 0).
+- **2026-12-10, from repo-template-06:** the rollout order puts steadyhand LAST (shyden.co.uk pilot, playwright-devices, Yawelo Idle, ShyDesk, ShyTalk web, then steadyhand). #636 also needs repo-template#318 (library and extension kinds), which is now P0 and repo-template's next build. #318 was added to #636's `blocked_by:` body. The GitHub "Blocked by" link to #318 was refused by gh_route (cross-repo write needs Shyden's one-time consent), so Shyden adds it or consents. repo-template-06 will report when #292 and #318 land; shyden-co-uk-ea was asked for #1419's order and ETA (no answer yet).
 - At #636's turn, Shyden's call: do #612 and #635 close in favour of #636.
 - Shyden's auto-mode rule still treats merges into `main` as releases (rewording draft pending); may block main merges after the switch.
 - The broker account (POEMS or BIONS) for #242 and #243.
@@ -25,13 +26,13 @@
 
 ## Resume steps
 
-1. `ListAgents`; read messages from repo-template-00 (#292 closed? pilot #1419 landed?).
+1. `ListAgents`; read messages from repo-template-06 and shyden-co-uk-ea (#292, #318, #1419 closed?).
 2. `git switch develop`. If the handover branch is no longer needed, merge it via a one-commit docs PR or delete it once develop carries a newer handover.
 3. When #636 unblocks: read #636 and the design (repo-template `docs/superpowers/specs/2026-12-07-ci-and-environments-design.md`), ask Shyden about #612/#635, then copy from tag v0.1.0, tests red first.
 4. Dependabot #632: after the switch, or close it in favour of a fresh run.
 
 ## Progress page
 
-https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (seq 113, version 1796718586-3168, 2026-12-08 15:29 WIB). Public: edits need `shared_live: public` and the title "Steadyhand Road to Release". Use edit_version; no local copy is current.
+https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (seq 114, version 1796898608-1d4c, 2026-12-10 17:29 WIB). Public: edits need `shared_live: public` and the title "Steadyhand Road to Release". Use edit_version; no local copy is current.
 
-Progress (`.superpowers/sdd/estimates/progress.py`, 2026-12-08): EXT first release 24 of 27 stories (89%), 21 points left; 0 closed since 2026-12-01, so no pace-based ETA. Board: 201 of 209 closed, 50 open points, #214 unscored.
+Progress (`.superpowers/sdd/estimates/progress.py`, 2026-12-10): EXT first release 24 of 27 stories (89%), 21 points left; 0 closed since 2026-12-01, so no pace-based ETA. Board: 201 of 209 closed, 50 open points, #214 unscored.
