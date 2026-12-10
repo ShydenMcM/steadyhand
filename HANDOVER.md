@@ -33,6 +33,6 @@
 
 ## Progress page
 
-https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (seq 114, version 1796898608-1d4c, 2026-12-10 17:29 WIB). Public: edits need `shared_live: public` and the title "Steadyhand Road to Release". Use edit_version; no local copy is current.
+https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (seq 115, version 1796941845-0c91, 2026-12-11 05:30 WIB). Public: edits need `shared_live: public` and the title "Steadyhand Road to Release". Use edit_version; no local copy is current.
 
-Progress (`.superpowers/sdd/estimates/progress.py`, 2026-12-10): EXT first release 24 of 27 stories (89%), 21 points left; 0 closed since 2026-12-01, so no pace-based ETA. Board: 201 of 209 closed, 50 open points, #214 unscored.
+Progress (`.superpowers/sdd/estimates/progress.py`, 2026-12-11): EXT first release 24 of 27 stories (89%), 21 points left; 0 closed since 2026-12-01, so no pace-based ETA. Board: 201 of 209 closed, 50 open points, #214 unscored.
