@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-10 (resumed on "continue"; clean-up pass done, freeze still on). Current state only. Older content: `git show d66c859:HANDOVER.md`, and closed handover PR #562.
+**Updated:** 2026-12-11 15:28 WIB, before a laptop shutdown. Current state only. Older content: `git show d66c859:HANDOVER.md`, and closed handover PR #562.
 
 **FREEZE (Shyden, 2026-12-07):** start NO new work, product or CI, until the new CI is handed over from repo-template and #636 is unblocked. A P0 security fix that can't wait goes to Shyden first. Parked: Dependabot #632 (unchecked, not merged), #612, #635, the steadyhand-release App key step.
 
@@ -10,6 +10,7 @@
 
 - This file is committed on branch `docs/handover-2026-12-08` (pushed; no PR, so no CI). The main checkout is left on that branch. `develop` and `main` match origin (develop d66c859). Run `git switch develop` before any ticket work.
 - `240/slip-backup-2026-11-07` deleted 2026-12-10 (30 days passed; tip c4a8055 in `.superpowers/sdd/backup-240-tip-2026-12-10.txt`). Clean-up pass recorded 2026-12-10 (next due 2026-12-17).
+- Shutdown 2026-12-11: the shutdown note sits in one local commit on top of 6023c64, deliberately not pushed (the shutdown asked for no push); push it on resume. Uncommitted: only four untracked Finder `.DS_Store` files, not needed. The session was fully auto because another session opened it; ask Shyden how hands-on to be when he first writes.
 - No worktrees, stashes, background jobs, Colima or simulator claims. Nothing DEAD.
 - New global rule (2026-12-08): a new branch is made with `git switch -c` in this checkout; no `git worktree add`.
 
@@ -27,7 +28,7 @@
 
 ## Resume steps
 
-1. `ListAgents`; read messages from repo-template-06 and shyden-co-uk-ea (#292, #318, #1419 closed?).
+1. `git push` (one local handover commit). `ListAgents`; read messages from repo-template-ce (was repo-template-06) and shyden-co-uk-ea (#292, #318, #1419 closed?).
 2. `git switch develop`. If the handover branch is no longer needed, merge it via a one-commit docs PR or delete it once develop carries a newer handover.
 3. When #636 unblocks: read #636 and the design (repo-template `docs/superpowers/specs/2026-12-07-ci-and-environments-design.md`), ask Shyden about #612/#635, then copy from tag v0.1.0, tests red first.
 4. Dependabot #632: after the switch, or close it in favour of a fresh run.
