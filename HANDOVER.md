@@ -10,7 +10,7 @@
 
 - This file is committed on branch `docs/handover-2026-12-08` (pushed; no PR, so no CI). The main checkout is left on that branch. `develop` and `main` match origin (develop d66c859). Run `git switch develop` before any ticket work.
 - `240/slip-backup-2026-11-07` deleted 2026-12-10 (30 days passed; tip c4a8055 in `.superpowers/sdd/backup-240-tip-2026-12-10.txt`). Clean-up pass recorded 2026-12-10 (next due 2026-12-17).
-- 2026-12-12: the shutdown commit is pushed (the four Finder `.DS_Store` files were deleted; pre-push refused them). One docs ticket taken at the Hands-On session's request (shyden-labs/hands-on#5, Shyden approved for every project): #641, the player card under the README title, PR #642 into develop (branch `641/readme-player-card`, head d9556dd, read from git). Judged outside the freeze (docs, not product or CI); tell Shyden if that is wrong. CI was running at this write; the session's background poll dies with /clear. The session was opened by another session (fully auto); Shyden has not yet been asked how hands-on to be nor the handover questions.
+- 2026-12-12: the shutdown commit is pushed (the four Finder `.DS_Store` files were deleted; pre-push refused them). One docs ticket taken at the Hands-On session's request (shyden-labs/hands-on#5, Shyden approved for every project): #641, the player card under the README title, PR #642 into develop (branch `641/readme-player-card`, head d9556dd, read from git). Judged outside the freeze (docs, not product or CI); tell Shyden if that is wrong. CI result: red only on Edge: 4 browser journeys time out on Edge 159.0.4402.55 (2026-12-10 passed on Edge 158, same runner image). Filed #643 (P0, 5 pts, cause unproven); #641 is blocked by it, and Shyden is asked whether #643 may break the freeze. Hands-On has been told the merge is delayed. The session was opened by another session (fully auto); Shyden has not yet been asked how hands-on to be nor the handover questions.
 - No worktrees, stashes, background jobs, Colima or simulator claims. Nothing DEAD.
 - New global rule (2026-12-08): a new branch is made with `git switch -c` in this checkout; no `git worktree add`.
 
@@ -28,7 +28,7 @@
 
 ## Resume steps
 
-1. `ListAgents`; read messages from repo-template-ce and shyden-co-uk-ea (#292, #318, #1419 closed?). PR #642: `~/.claude/scripts/pr-verdict.sh 642`; when every required check passed on head d9556dd, squash-merge, close #641 by hand after checking line 3 of README on develop, delete the branch, and message hands-on-9c (or the Hands-On session) that it landed.
+1. `ListAgents`; read messages from repo-template-ce and shyden-co-uk-ea (#292, #318, #1419 closed?). #643 first if Shyden lifts the freeze for it (measure the Edge 159 wait on CI, test-first, no retry). Then PR #642: merge develop in, `~/.claude/scripts/pr-verdict.sh 642`; when every required check passed on its head, squash-merge, close #641 by hand after checking line 3 of README on develop, delete the branch, and message hands-on-9c (or the Hands-On session) that it landed.
 2. `git switch develop`. If the handover branch is no longer needed, merge it via a one-commit docs PR or delete it once develop carries a newer handover.
 3. When #636 unblocks: read #636 and the design (repo-template `docs/superpowers/specs/2026-12-07-ci-and-environments-design.md`), ask Shyden about #612/#635, then copy from tag v0.1.0, tests red first.
 4. Dependabot #632: after the switch, or close it in favour of a fresh run.
@@ -37,4 +37,4 @@
 
 https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (seq 116, version 1797033173-afb2, 2026-12-12 06:52 WIB). Public: edits need `shared_live: public` and the title "Steadyhand Road to Release". Use edit_version; no local copy is current.
 
-Progress (`.superpowers/sdd/estimates/progress.py`, 2026-12-12): EXT first release 24 of 27 stories (89%), 21 points left; 0 closed since 2026-12-05, so no pace-based ETA. Board: 201 of 210 closed, 51 open points (#641 added, 1 pt), #214 unscored.
+Progress (`.superpowers/sdd/estimates/progress.py`, 2026-12-12): EXT first release 24 of 27 stories (89%), 21 points left; 0 closed since 2026-12-05, so no pace-based ETA. Board: 201 of 211 closed, 56 open points (#641 1 pt, #643 5 pts added), #214 unscored.
