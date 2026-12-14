@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-14 05:24 WIB, before a laptop shutdown. Current state only. Older content: `git show d66c859:HANDOVER.md`, and closed handover PR #562.
+**Updated:** 2026-12-14 15:16 WIB, before a laptop shutdown. Current state only. Older content: `git show d66c859:HANDOVER.md`, and closed handover PR #562.
 
 **FREEZE (Shyden, 2026-12-07):** start NO new work, product or CI, until the new CI is handed over from repo-template and #636 is unblocked. A P0 security fix that can't wait goes to Shyden first. Parked: Dependabot #632 (unchecked, not merged), #612, #635, the steadyhand-release App key step.
 
@@ -36,6 +36,6 @@
 
 ## Progress page
 
-https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (seq 120, version 1797200743-0540, 2026-12-14 05:25 WIB). Public: edits need `shared_live: public` and the title "Steadyhand Road to Release". Use edit_version; no local copy is current.
+https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (seq 121, version 1797236231-b531, 2026-12-14 15:16 WIB). Public: edits need `shared_live: public` and the title "Steadyhand Road to Release". Use edit_version; no local copy is current.
 
-Progress (`.superpowers/sdd/estimates/progress.py`, 2026-12-12): EXT first release 24 of 27 stories (89%), 21 points left; 0 closed since 2026-12-05, so no pace-based ETA. Board: 201 of 211 closed, 56 open points (#641 1 pt, #643 5 pts added), #214 unscored.
+Progress (`.superpowers/sdd/estimates/progress.py`, re-run 2026-12-14 15:16 WIB, unchanged): EXT first release 24 of 27 stories (89%), 21 points left; 0 closed since 2026-12-05, so no pace-based ETA. Board: 201 of 211 closed, 56 open points (#641 1 pt, #643 5 pts added), #214 unscored.
