@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-19 03:34 WIB (clock read), session Steadyhand (was steadyhand-5c), OVERNIGHT (Shyden asleep since about 00:10 WIB; follow `~/.claude/skills/goodnight/SKILL.md`, Overnight rules, until /goodmorning). Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-19 03:50 WIB (clock read), session Steadyhand (was steadyhand-5c), OVERNIGHT (Shyden asleep since about 00:10 WIB; follow `~/.claude/skills/goodnight/SKILL.md`, Overnight rules, until /goodmorning). Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07):** still holds for new work, except #636, which is now under way (Shyden, 2026-12-18: "Start #636 now").
 
@@ -47,14 +47,14 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 - 00:57 WIB: round 7 build red; round 8 (cb59916, minimist 1.2.5 devDependency) pushed. After it: `npm uninstall minimist` in extension/, retitle the PR `ci: …`, push, expect every check green but sonarcloud (needs Shyden's setup).
 - 01:00 WIB: round 8 audit + dependency review red. All probes removed (8d4da52), PR retitled `ci: …`; clean run started. Only sonarcloud is unproven (Shyden's setup).
 - 01:03 WIB: clean run on 8d4da52 green except sonarcloud (SONAR_TOKEN missing). Codecov upload succeeded without the app (item 2 may be unneeded). #636 waits on Shyden's setup (Parked) and on the template's extension release.
-- 03:2x-03:34 WIB: watcher resumed the session. The repo-template session is now `shydens-macbook-local-toasty-tower`; findings delivered. #661 moved to v0.4.3 (9467c87). **PR #662**, branch `636-extension-dev`, stacked on 636-template-ci: AC2. `extension/zip.ts`, `npm run release:build`, jobs `extension-dev` and `smoke-dev`. Red seen on run 50381901769, code pushed; smoke-dev still carries a PROBE step (`rm .../service-worker.js` in pull-request.yml) to REMOVE once its red is read.
+- 03:2x-03:34 WIB: watcher resumed the session. The repo-template session is now `shydens-macbook-local-toasty-tower`; findings delivered. #661 moved to v0.4.3 (9467c87). **PR #662**, branch `636-extension-dev`, stacked on 636-template-ci: AC2. `extension/zip.ts`, `npm run release:build`, jobs `extension-dev` and `smoke-dev`. Red seen on run 50381901769, code pushed; smoke-dev seen red on its probe, probe removed, clean run 50383532924 green but sonarcloud; the attached zip matches a local build byte for byte.
 - Store commands for AC3: `node "$TEMPLATE_ROOT/scripts/chrome-web-store.ts" ...`, copy nothing. `test:smoke` is taken by the Playwright smoke and the contract wants that name for the store status: rename then. RELEASING.md still describes the old develop to main cut: rewrite with AC3.
-- If this session is gone: its round-1 waiter died with it. Read round 1 with `gh run list --branch 636-template-ci`.
+- 03:50 WIB: third stacked branch `636-local-checks` (on 636-extension-dev): template formatting (181 files), lint rules, husky pre-commit. Merge order when Shyden's setup is done: #661, then the two on top (after each squash merge the next branch takes develop in). `core.hooksPath` is now `extension/.husky/_`.
 
 ## Resume steps
 
 1. `ListAgents`; read messages from repo-template-6e. Register with the night watcher if the night is on.
-2. `git switch 636-template-ci`; read PR #661's runs on the head (`gh run list --branch 636-template-ci`); continue the red-first rounds above.
+2. Read the three stacked PRs' runs on their heads (#661 `636-template-ci`, #662 `636-extension-dev`, `636-local-checks`); all should be green but sonarcloud. Then ACs 3 and 4 once the template release is out.
 3. Progress page: https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (public: `shared_live: public`, title "Steadyhand Road to Release"; edit_version). Refreshed 2026-12-19 00:56 WIB (version 1797616580-a0a4).
 
 Progress (`.superpowers/sdd/estimates/progress.py`, 2026-12-18 21:26 WIB): EXT first release 24 of 27 stories (89%), 21 points left; no pace-based ETA (the three left wait on the broker and store accounts). Board: 210 of 218 closed, 50 open points.
