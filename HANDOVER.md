@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-19 06:08 WIB (clock read), session Steadyhand (was steadyhand-5c), OVERNIGHT (Shyden asleep since about 00:10 WIB; follow `~/.claude/skills/goodnight/SKILL.md`, Overnight rules, until /goodmorning). Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-19 06:10 WIB (clock read), session Steadyhand (was steadyhand-5c), OVERNIGHT (Shyden asleep since about 00:10 WIB; follow `~/.claude/skills/goodnight/SKILL.md`, Overnight rules, until /goodmorning). Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07):** still holds for new work, except #636, which is now under way (Shyden, 2026-12-18: "Start #636 now").
 
@@ -57,6 +57,7 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 - 04:28 WIB: shyden-labs/repo-template#412 merged. #416 (P0: trailing environment name, RELEASE_TAG) is next there, then a release on Shyden's word. Fourth stacked branch `636-release` (6b5c9a2, pushed, no PR): RELEASING.md rewritten, Playwright smoke renamed `smoke:dev`. Still to add there once #416 is in: entry workflows `release-extension.yml` and `promote-extension.yml` (made with docs/adopting.md's sed at the released tag, `working-directory: extension`), and npm scripts `deploy:release`, `test:smoke`, `rollback:release` as that guide then writes them.
 - 05:26 WIB: SonarCloud's source list corrected (named the deleted audit.ts; lacked zip.ts) and carried up the stack. Heads: #661 79d0c39, #662 134de8b, #663 33821cc, `636-release` 6e978d8 (no PR). All three PRs green but sonarcloud. The template will add a `setup-command` to its browsers job (shyden-labs/repo-template#421, P3): extension-browsers.yml stays until then.
 - 06:08 WIB: PR #664 opened. Its 8 store-command tests were red on da00945 (run 50405606241), then green on abdab09 (run 50406993536).
+- 06:10 WIB: progress page refreshed. Nothing else can move until a repo-template release or Shyden's setup, so this session marks itself ready for a fresh one.
 
 ## Resume steps
 
@@ -64,6 +65,6 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 2. When a repo-template release carries #416: compare its docs/adopting.md store commands with the three scripts in `extension/package.json` on `636-release`; move every `uses:` pin up from v0.4.3 on #661 and carry it up the stack; on #664 add the entry workflows `release-extension.yml` and `promote-extension.yml` (the guide's sed, `working-directory: extension`), run `gh actions-lock`. No tag, no deploy.
 3. When Shyden has done parked items 1, 3 and 4: see `sonarcloud` red on a planted finding, remove it, then merge #661 to #664 in order; after each squash, bring develop into the next branch.
 4. Waits go in a Bash call of their own: a commit, push or test in the same call holds the machine-wide test lock.
-5. Progress page: https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (public: `shared_live: public`, title "Steadyhand Road to Release"; edit_version). Read its live version first.
+5. Progress page: https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (public: `shared_live: public`, title "Steadyhand Road to Release"; edit_version). Refreshed 2026-12-19 06:09 WIB (version 1797635359-b14b); read its live version first.
 
-Progress (`.superpowers/sdd/estimates/progress.py`, 2026-12-18 21:26 WIB): EXT first release 24 of 27 stories (89%), 21 points left; no pace-based ETA (the three left wait on the broker and store accounts). Board: 210 of 218 closed, 50 open points.
+Progress (`.superpowers/sdd/estimates/progress.py`, read again 2026-12-19 06:08 WIB, unchanged): EXT first release 24 of 27 stories (89%), 21 points left; no pace-based ETA (the three left wait on the broker and store accounts). Board: 210 of 218 closed, 50 open points.
