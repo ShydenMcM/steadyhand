@@ -44,5 +44,9 @@
   },
   "overrides": {
     "minimatch": "11.0.10"
+  },
+  "allowScripts": {
+    "esbuild": false,
+    "fsevents": false
   }
 }
