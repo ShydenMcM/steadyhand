@@ -33,6 +33,7 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 
 - 00:20 WIB: PR #661 opened (draft), probe round 1 pushed. Inventory and parked steps on #636.
 - 00:45 WIB: progress page refreshed. Probe files for rounds 2 to 4 drafted in the session scratchpad (lost on /clear; trivial to rewrite: a type error in a test file, a `let` never reassigned, an unformatted JSON file).
+- 01:05 WIB: round 1 read: workflow-lint, browsers and pr-title red on their probes; verify and integration failed at Install (npm install-scripts warning for esbuild). Fixed in 6248480 (`allowScripts` denies esbuild, fsevents); re-probing unit, coverage and integration on that head. Evidence on PR #661.
 - If this session is gone: its round-1 waiter died with it. Read round 1 with `gh run list --branch 636-template-ci`.
 
 ## Resume steps
