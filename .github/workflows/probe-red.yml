@@ -1,0 +1,9 @@
+# PROBE (Refs #636): an unquoted variable shellcheck reports (SC2086), to see workflow-lint red.
+name: probe-red
+on: workflow_dispatch
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-26.04
+    steps:
+      - run: echo $RUNNER_TEMP
