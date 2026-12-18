@@ -91,8 +91,6 @@ jobs:
         run: |
           echo "$SHA256  $DEPLOYED/extension.zip" | sha256sum --check
           unzip -q "$DEPLOYED/extension.zip" -d "$DEPLOYED/unpacked"
-          # PROBE (Refs #636): a zip with no service worker, to see the smoke red. Removed before merge.
-          rm "$DEPLOYED/unpacked/service-worker.js"
       # Chromium at the version the locked @playwright/test names, kept between runs under it (#610).
       - id: playwright
         run: |
