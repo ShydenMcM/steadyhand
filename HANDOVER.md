@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-19 04:28 WIB (clock read), session Steadyhand (was steadyhand-5c), OVERNIGHT (Shyden asleep since about 00:10 WIB; follow `~/.claude/skills/goodnight/SKILL.md`, Overnight rules, until /goodmorning). Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-19 05:26 WIB (clock read), session Steadyhand (was steadyhand-5c), OVERNIGHT (Shyden asleep since about 00:10 WIB; follow `~/.claude/skills/goodnight/SKILL.md`, Overnight rules, until /goodmorning). Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07):** still holds for new work, except #636, which is now under way (Shyden, 2026-12-18: "Start #636 now").
 
@@ -56,6 +56,7 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 - 04:01 WIB: PR #663 green but sonarcloud (run 50385654182). #636 moved to In Progress. The template's TEMPLATE_ROOT change is in its CI (PR shyden-labs/repo-template#412). Two more template bugs proven by dry run and reported to its session: the guide's store command as an npm script is refused for the appended environment name; the hotfix put-back on TEST sees the wrong tag.
 - 04:03 WIB: store setup list written from Google's docs. Raised with the repo-template session (now `shydens-macbook-local-generic-pnueli`): a `test` job's sign-in covers the PROD item, so a rollback needs no approval in principle. Versions checked: all newest (TypeScript 7 waits on typescript-eslint).
 - 04:28 WIB: shyden-labs/repo-template#412 merged. #416 (P0: trailing environment name, RELEASE_TAG) is next there, then a release on Shyden's word. Fourth stacked branch `636-release` (6b5c9a2, pushed, no PR): RELEASING.md rewritten, Playwright smoke renamed `smoke:dev`. Still to add there once #416 is in: entry workflows `release-extension.yml` and `promote-extension.yml` (made with docs/adopting.md's sed at the released tag, `working-directory: extension`), and npm scripts `deploy:release`, `test:smoke`, `rollback:release` as that guide then writes them.
+- 05:26 WIB: SonarCloud's source list corrected (named the deleted audit.ts; lacked zip.ts) and carried up the stack. Heads: #661 79d0c39, #662 134de8b, #663 33821cc, `636-release` 6e978d8 (no PR). All three PRs green but sonarcloud. The template will add a `setup-command` to its browsers job (shyden-labs/repo-template#421, P3): extension-browsers.yml stays until then.
 
 ## Resume steps
 
