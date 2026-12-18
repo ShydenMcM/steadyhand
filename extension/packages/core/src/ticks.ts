@@ -17,9 +17,9 @@ import {
   Where,
   type Dated,
   type Row,
-} from "./rules-file.ts";
+} from './rules-file.ts';
 
-export const TICKS_FILE = "tick_sizes.json";
+export const TICKS_FILE = 'tick_sizes.json';
 
 /** Prices from `fromPrice` (inclusive) up to the next tier trade on multiples of `tick`. */
 export interface TickTier {
@@ -35,26 +35,21 @@ export interface TickRow {
 }
 
 const parseTier = (tier: Row, where: Where): TickTier => {
-  onlyKeys(tier, new Set(["from_price", "tick"]), where);
+  onlyKeys(tier, new Set(['from_price', 'tick']), where);
   return {
-    fromPrice: getInt(tier, "from_price", where, 1n),
-    tick: getInt(tier, "tick", where, 1n),
+    fromPrice: getInt(tier, 'from_price', where, 1n),
+    tick: getInt(tier, 'tick', where, 1n),
   };
 };
 
 const parseRow = (row: Row, where: Where): TickRow => {
-  const tiers = getTables(row, "tiers", where, "tier").map(([tier, place]) =>
-    parseTier(tier, place),
-  );
+  const tiers = getTables(row, 'tiers', where, 'tier').map(([tier, place]) => parseTier(tier, place));
   if (tiers[0]?.fromPrice !== 1n) {
     throw new RulesFileError(`${where.toString()}: the first tier must start at a price of 1`);
   }
   for (const [lower, upper] of pairwise(tiers)) {
     if (upper.fromPrice <= lower.fromPrice) {
-      throw new RulesFileError(
-        `${where.toString()}: tiers must rise, got ${String(upper.fromPrice)} after ` +
-          String(lower.fromPrice),
-      );
+      throw new RulesFileError(`${where.toString()}: tiers must rise, got ${String(upper.fromPrice)} after ` + String(lower.fromPrice));
     }
     if (upper.fromPrice % lower.tick !== 0n || upper.fromPrice % upper.tick !== 0n) {
       throw new RulesFileError(
@@ -64,8 +59,8 @@ const parseRow = (row: Row, where: Where): TickRow => {
     }
   }
   return {
-    source: getStr(row, "source", where),
-    lotSize: getInt(row, "lot_size", where, 1n),
+    source: getStr(row, 'source', where),
+    lotSize: getInt(row, 'lot_size', where, 1n),
     tiers,
   };
 };
@@ -73,38 +68,28 @@ const parseRow = (row: Row, where: Where): TickRow => {
 export const parseTicks = (value: unknown, file: string = TICKS_FILE): Dated<TickRow> => {
   const contents = asDocument(value, file);
   requireSchema(contents, file, 1n);
-  onlyKeys(contents, new Set(["schema", "ticks", "settlement"]), new Where(file, "top level"));
-  return dated(contents, "ticks", ["lot_size", "tiers"], parseRow, file);
+  onlyKeys(contents, new Set(['schema', 'ticks', 'settlement']), new Where(file, 'top level'));
+  return dated(contents, 'ticks', ['lot_size', 'tiers'], parseRow, file);
 };
 
 /** Settlement, in trading days after the trade day, effective-dated. */
 export const parseSettlement = (value: unknown, file: string = TICKS_FILE): Dated<bigint> =>
-  dated(
-    asDocument(value, file),
-    "settlement",
-    ["trading_days"],
-    (row, where) => getInt(row, "trading_days", where, 1n),
-    file,
-  );
+  dated(asDocument(value, file), 'settlement', ['trading_days'], (row, where) => getInt(row, 'trading_days', where, 1n), file);
 
 /** The tick of the tier `price` falls in. */
 export const tickFor = (row: TickRow, price: bigint): bigint => {
-  if (typeof price !== "bigint" || price < 1n) {
-    throw new RangeError(
-      `price must be a whole number of rupiah of at least 1, got ${String(price)}`,
-    );
+  if (typeof price !== 'bigint' || price < 1n) {
+    throw new RangeError(`price must be a whole number of rupiah of at least 1, got ${String(price)}`);
   }
   // The loader requires a first tier from 1, so a price of at least 1 always finds one.
   const tier = row.tiers.findLast((candidate) => candidate.fromPrice <= price) as TickTier;
   return tier.tick;
 };
 
-export const isValidPrice = (row: TickRow, price: bigint): boolean =>
-  price % tickFor(row, price) === 0n;
+export const isValidPrice = (row: TickRow, price: bigint): boolean => price % tickFor(row, price) === 0n;
 
 /** The highest valid price at or below `price`. */
-export const roundDown = (row: TickRow, price: bigint): bigint =>
-  price - (price % tickFor(row, price));
+export const roundDown = (row: TickRow, price: bigint): bigint => price - (price % tickFor(row, price));
 
 /** The lowest valid price at or above `price`.
  *

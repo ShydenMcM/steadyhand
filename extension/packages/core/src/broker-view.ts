@@ -3,23 +3,23 @@
  * whichever route it was read by. Each part carries where it came from and the instant it was
  * read. A part the page does not show is absent from the view, never zero.
  */
-import type Decimal from "decimal.js";
-import type { Money } from "./money.ts";
+import type Decimal from 'decimal.js';
+import type { Money } from './money.ts';
 
 /** The kinds of page a reader reads, one part of the view each (the keys of `PartValues`). */
 export type PageKind = keyof PartValues;
 export const PAGE_KINDS: readonly PageKind[] = [
-  "portfolio",
-  "watchlist",
-  "stock-detail",
-  "dividends",
-  "cash-movements",
-  "corporate-actions",
-  "flags",
+  'portfolio',
+  'watchlist',
+  'stock-detail',
+  'dividends',
+  'cash-movements',
+  'corporate-actions',
+  'flags',
 ];
 
 /** How a part reached the reader: the broker's page, text the user pasted, or an export file. */
-export type Route = "page" | "paste" | "export";
+export type Route = 'page' | 'paste' | 'export';
 
 /** Where a part came from. */
 export interface Source {
@@ -102,7 +102,7 @@ export interface Dividends {
 
 export interface CashMovement {
   readonly day: Day;
-  readonly kind: "deposit" | "withdrawal";
+  readonly kind: 'deposit' | 'withdrawal';
   /** Always positive: `kind` says which way it moved. */
   readonly amount: Money;
   /** The broker's own reference for the row (a transaction number), where its page shows one:
@@ -145,7 +145,7 @@ export interface CorporateActions {
 /** A stock the page marks as suspended, or on the Special Monitoring Board. */
 export interface Flag {
   readonly symbol: string;
-  readonly flag: "suspended" | "special-monitoring";
+  readonly flag: 'suspended' | 'special-monitoring';
 }
 
 export interface Flags {
@@ -156,10 +156,10 @@ export interface Flags {
 export interface PartValues {
   readonly portfolio: Portfolio;
   readonly watchlist: Watchlist;
-  readonly "stock-detail": StockDetail;
+  readonly 'stock-detail': StockDetail;
   readonly dividends: Dividends;
-  readonly "cash-movements": CashMovements;
-  readonly "corporate-actions": CorporateActions;
+  readonly 'cash-movements': CashMovements;
+  readonly 'corporate-actions': CorporateActions;
   readonly flags: Flags;
 }
 

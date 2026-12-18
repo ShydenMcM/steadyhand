@@ -3,7 +3,7 @@
  * `steadyhand.money`. A `number` never holds money: it cannot hold most decimal amounts exactly,
  * and a figure that drifts by a rupiah a day is wrong.
  */
-import Decimal from "decimal.js";
+import Decimal from 'decimal.js';
 
 /** The most decimal places a currency's minor unit may have. */
 export const MAX_MINOR_UNITS = 4n;
@@ -14,7 +14,7 @@ const CURRENCY_CODE = /^[A-Z]{3}$/u;
 export class CurrencyMismatchError extends Error {
   constructor(left: Currency, right: Currency) {
     super(`cannot combine ${left.code} with ${right.code}`);
-    this.name = "CurrencyMismatchError";
+    this.name = 'CurrencyMismatchError';
   }
 }
 
@@ -24,18 +24,14 @@ export class Currency {
   readonly minorUnits: bigint;
 
   constructor(code: string, minorUnits: bigint) {
-    if (typeof code !== "string") {
+    if (typeof code !== 'string') {
       throw new TypeError(`currency code must be a string, got ${typeof code}`);
     }
     if (!CURRENCY_CODE.test(code)) {
-      throw new RangeError(
-        `currency code must be three capital letters, got ${JSON.stringify(code)}`,
-      );
+      throw new RangeError(`currency code must be three capital letters, got ${JSON.stringify(code)}`);
     }
-    if (typeof minorUnits !== "bigint" || minorUnits < 0n || minorUnits > MAX_MINOR_UNITS) {
-      throw new RangeError(
-        `minorUnits must be a bigint from 0 to ${String(MAX_MINOR_UNITS)}, got ${String(minorUnits)}`,
-      );
+    if (typeof minorUnits !== 'bigint' || minorUnits < 0n || minorUnits > MAX_MINOR_UNITS) {
+      throw new RangeError(`minorUnits must be a bigint from 0 to ${String(MAX_MINOR_UNITS)}, got ${String(minorUnits)}`);
     }
     this.code = code;
     this.minorUnits = minorUnits;
@@ -47,14 +43,14 @@ export class Currency {
 }
 
 /** Indonesian rupiah. It has no minor unit in practical use, so one unit is one rupiah. */
-export const IDR = new Currency("IDR", 0n);
+export const IDR = new Currency('IDR', 0n);
 
 /** Which way a rate calculation rounds to a whole minor unit. */
 export const Rounding = {
   /** Towards positive infinity. Use it for what you pay: costs and buy prices. */
-  UP: "up",
+  UP: 'up',
   /** Towards negative infinity. Use it for what you receive: proceeds and dividends. */
-  DOWN: "down",
+  DOWN: 'down',
 } as const;
 export type Rounding = (typeof Rounding)[keyof typeof Rounding];
 
@@ -78,7 +74,7 @@ export class Money {
   readonly currency: Currency;
 
   constructor(amount: bigint, currency: Currency) {
-    if (typeof amount !== "bigint") {
+    if (typeof amount !== 'bigint') {
       throw new TypeError(`Money amount must be a bigint of minor units, got ${typeof amount}`);
     }
     if (!(currency instanceof Currency)) {
@@ -108,11 +104,11 @@ export class Money {
   }
 
   plus(other: Money): Money {
-    return new Money(this.amount + this.same(other, "plus"), this.currency);
+    return new Money(this.amount + this.same(other, 'plus'), this.currency);
   }
 
   minus(other: Money): Money {
-    return new Money(this.amount - this.same(other, "minus"), this.currency);
+    return new Money(this.amount - this.same(other, 'minus'), this.currency);
   }
 
   negated(): Money {
@@ -120,27 +116,25 @@ export class Money {
   }
 
   lt(other: Money): boolean {
-    return this.amount < this.same(other, "lt");
+    return this.amount < this.same(other, 'lt');
   }
 
   le(other: Money): boolean {
-    return this.amount <= this.same(other, "le");
+    return this.amount <= this.same(other, 'le');
   }
 
   gt(other: Money): boolean {
-    return this.amount > this.same(other, "gt");
+    return this.amount > this.same(other, 'gt');
   }
 
   ge(other: Money): boolean {
-    return this.amount >= this.same(other, "ge");
+    return this.amount >= this.same(other, 'ge');
   }
 
   /** Multiply by a whole quantity, such as a share count. */
   times(quantity: bigint): Money {
-    if (typeof quantity !== "bigint") {
-      throw new TypeError(
-        `multiply Money by a bigint quantity, got ${typeof quantity}; use timesRate() for a rate`,
-      );
+    if (typeof quantity !== 'bigint') {
+      throw new TypeError(`multiply Money by a bigint quantity, got ${typeof quantity}; use timesRate() for a rate`);
     }
     return new Money(this.amount * quantity, this.currency);
   }
@@ -156,17 +150,17 @@ export class Money {
     }
     // The rate's digits as a whole number over a power of ten, so the product is exact in bigint
     // and rounded once, where a Decimal context could round it twice.
-    const [whole = "", fraction = ""] = rate.toFixed().split(".");
+    const [whole = '', fraction = ''] = rate.toFixed().split('.');
     const numerator = this.amount * BigInt(whole + fraction);
     return new Money(divide(numerator, 10n ** BigInt(fraction.length), rounding), this.currency);
   }
 
   toString(): string {
-    const sign = this.amount < 0n ? "-" : "";
+    const sign = this.amount < 0n ? '-' : '';
     const places = this.currency.minorUnits;
     const scale = 10n ** places;
     const magnitude = this.amount < 0n ? -this.amount : this.amount;
-    const units = (magnitude / scale).toLocaleString("en-US");
+    const units = (magnitude / scale).toLocaleString('en-US');
     if (places === 0n) {
       return `${this.currency.code} ${sign}${units}`;
     }

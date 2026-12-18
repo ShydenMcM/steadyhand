@@ -5,33 +5,33 @@
  * substitutions wrong in exactly the places a guard looks, so no guard strips text itself. This
  * module is the only one that imports the compiler (a guard checks it); guards take `ts` from here.
  */
-import { readFileSync } from "node:fs";
-import { extname, join, resolve } from "node:path";
-import ts from "typescript";
+import { readFileSync } from 'node:fs';
+import { extname, join, resolve } from 'node:path';
+import ts from 'typescript';
 
 export { ts };
 
 /** The workspace's root, `extension/`: every path a guard reports is relative to it. */
-export const EXTENSION = join(import.meta.dirname, "..", "..");
+export const EXTENSION = join(import.meta.dirname, '..', '..');
 
 /** A file the reader cannot classify, refused by name rather than skipped. */
 export class UnreadableSourceError extends Error {
-  override name = "UnreadableSourceError";
+  override name = 'UnreadableSourceError';
 }
 
 const KINDS: Readonly<Record<string, ts.ScriptKind>> = {
-  ".ts": ts.ScriptKind.TS,
-  ".mts": ts.ScriptKind.TS,
-  ".cts": ts.ScriptKind.TS,
-  ".js": ts.ScriptKind.JS,
-  ".mjs": ts.ScriptKind.JS,
-  ".cjs": ts.ScriptKind.JS,
+  '.ts': ts.ScriptKind.TS,
+  '.mts': ts.ScriptKind.TS,
+  '.cts': ts.ScriptKind.TS,
+  '.js': ts.ScriptKind.JS,
+  '.mjs': ts.ScriptKind.JS,
+  '.cjs': ts.ScriptKind.JS,
 };
 
 const FORMAT: ts.FormatDiagnosticsHost = {
   getCanonicalFileName: (name) => name,
   getCurrentDirectory: () => EXTENSION,
-  getNewLine: () => "\n",
+  getNewLine: () => '\n',
 };
 
 /** The compiler options of the one-file program `parse` reads syntax errors from: no library and
@@ -59,12 +59,10 @@ export const parse = (text: string, fileName: string): ts.SourceFile => {
 };
 
 /** The parse tree of the file at `path`, relative to `extension/`. */
-export const readSource = (path: string): ts.SourceFile =>
-  parse(readFileSync(join(EXTENSION, path), "utf8"), path);
+export const readSource = (path: string): ts.SourceFile => parse(readFileSync(join(EXTENSION, path), 'utf8'), path);
 
 /** The line `node` starts on, counted from 1. */
-export const lineOf = (file: ts.SourceFile, node: ts.Node): number =>
-  file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1;
+export const lineOf = (file: ts.SourceFile, node: ts.Node): number => file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1;
 
 /** Every node of `file`, depth first, by the compiler's child walk: the walk every guard judges. */
 export const nodes = (file: ts.SourceFile): ts.Node[] => {
@@ -77,8 +75,7 @@ export const nodes = (file: ts.SourceFile): ts.Node[] => {
   return found;
 };
 
-const isJSDoc = (node: ts.Node): boolean =>
-  node.kind >= ts.SyntaxKind.FirstJSDocNode && node.kind <= ts.SyntaxKind.LastJSDocNode;
+const isJSDoc = (node: ts.Node): boolean => node.kind >= ts.SyntaxKind.FirstJSDocNode && node.kind <= ts.SyntaxKind.LastJSDocNode;
 
 /**
  * Every token of `file` in order, read through the tree's token lists (`getChildren`), JSDoc and
@@ -104,11 +101,11 @@ export const tokens = (file: ts.SourceFile): ts.Node[] => {
 /** What each literal's content becomes in `codeText`, so a name inside one is never code. */
 const BLANKED: Partial<Record<ts.SyntaxKind, string>> = {
   [ts.SyntaxKind.StringLiteral]: '""',
-  [ts.SyntaxKind.NoSubstitutionTemplateLiteral]: "``",
-  [ts.SyntaxKind.TemplateHead]: "`${",
-  [ts.SyntaxKind.TemplateMiddle]: "}${",
-  [ts.SyntaxKind.TemplateTail]: "}`",
-  [ts.SyntaxKind.RegularExpressionLiteral]: "/(?:)/",
+  [ts.SyntaxKind.NoSubstitutionTemplateLiteral]: '``',
+  [ts.SyntaxKind.TemplateHead]: '`${',
+  [ts.SyntaxKind.TemplateMiddle]: '}${',
+  [ts.SyntaxKind.TemplateTail]: '}`',
+  [ts.SyntaxKind.RegularExpressionLiteral]: '/(?:)/',
 };
 
 /**
@@ -118,7 +115,7 @@ const BLANKED: Partial<Record<ts.SyntaxKind, string>> = {
 export const codeText = (file: ts.SourceFile): string =>
   tokens(file)
     .map((token) => BLANKED[token.kind] ?? token.getText(file))
-    .join(" ");
+    .join(' ');
 
 /**
  * The modules the compiler's own import pre-scanner finds in `text`, without building a tree: an
@@ -142,7 +139,7 @@ const libraryCachingHost = (options: ts.CompilerOptions): ts.CompilerHost => {
   const host = ts.createCompilerHost(options);
   const read = host.getSourceFile.bind(host);
   host.getSourceFile = (fileName, version, onError) => {
-    if (!fileName.split("/").includes("node_modules")) {
+    if (!fileName.split('/').includes('node_modules')) {
       return read(fileName, version, onError);
     }
     const key = `${JSON.stringify(version)} ${fileName}`;
@@ -162,7 +159,7 @@ const libraryCachingHost = (options: ts.CompilerOptions): ts.CompilerHost => {
  */
 export const typeChecked = (
   paths: readonly string[],
-  configPath: string = join(EXTENSION, "tsconfig.json"),
+  configPath: string = join(EXTENSION, 'tsconfig.json'),
 ): { checker: ts.TypeChecker; files: ts.SourceFile[]; program: ts.Program } => {
   let unreadable = `${configPath}: not read`;
   const config = ts.getParsedCommandLineOfConfigFile(configPath, undefined, {
@@ -184,10 +181,7 @@ export const typeChecked = (
     if (file === undefined) {
       throw new UnreadableSourceError(`${root}: not compiled`);
     }
-    const errors = [
-      ...program.getSyntacticDiagnostics(file),
-      ...program.getSemanticDiagnostics(file),
-    ];
+    const errors = [...program.getSyntacticDiagnostics(file), ...program.getSemanticDiagnostics(file)];
     if (errors.length > 0) {
       throw new UnreadableSourceError(ts.formatDiagnostics(errors, FORMAT).trim());
     }
@@ -208,7 +202,7 @@ export const compilerUse = (node: ts.Identifier): string => {
     return `ts.${parent.right.text}`;
   }
   if (ts.isImportSpecifier(parent) && parent.propertyName === undefined) {
-    return "import";
+    return 'import';
   }
-  return "another way";
+  return 'another way';
 };

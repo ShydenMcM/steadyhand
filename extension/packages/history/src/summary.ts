@@ -1,8 +1,8 @@
 /** What the History tab shows (#239 AC2): per stock, the days recorded, the chart reads and the
  * dividends kept. */
 
-import { rowsOf } from "./record.ts";
-import { STORES, type StoreName } from "./schema.ts";
+import { rowsOf } from './record.ts';
+import { STORES, type StoreName } from './schema.ts';
 
 export interface StockHistory {
   readonly symbol: string;
@@ -11,18 +11,18 @@ export interface StockHistory {
   readonly dividends: bigint;
 }
 
-type Counted = "days" | "chartReads" | "dividends";
+type Counted = 'days' | 'chartReads' | 'dividends';
 
 const COUNTED: readonly (readonly [StoreName, Counted])[] = [
-  [STORES.closes, "days"],
-  [STORES.series, "chartReads"],
-  [STORES.dividends, "dividends"],
+  [STORES.closes, 'days'],
+  [STORES.series, 'chartReads'],
+  [STORES.dividends, 'dividends'],
 ];
 
 /** The stock code `row` of `store` was recorded under; refused when it has none. */
 const symbolOf = (row: unknown, store: StoreName): string => {
   const symbol: unknown = (row as { symbol?: unknown }).symbol;
-  if (typeof symbol !== "string") {
+  if (typeof symbol !== 'string') {
     throw new TypeError(`${store} holds a row with no stock code`);
   }
   return symbol;
@@ -39,7 +39,5 @@ export const stockHistory = async (db: IDBDatabase): Promise<readonly StockHisto
       stocks.set(symbol, counts);
     }
   }
-  return [...stocks]
-    .sort(([one], [other]) => one.localeCompare(other))
-    .map(([symbol, counts]) => ({ symbol, ...counts }));
+  return [...stocks].sort(([one], [other]) => one.localeCompare(other)).map(([symbol, counts]) => ({ symbol, ...counts }));
 };

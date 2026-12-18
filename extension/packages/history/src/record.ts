@@ -19,11 +19,11 @@ import {
   type SessionRow,
   type StockDetail,
   type Watchlist,
-} from "@steadyhand/core";
-import { failure, requested, STORES, type StoreName } from "./schema.ts";
+} from '@steadyhand/core';
+import { failure, requested, STORES, type StoreName } from './schema.ts';
 
 /** How a broker's chart series is adjusted, as its reader declares (spec §5.2). */
-export type Adjustment = "none" | "splits" | "splits-and-dividends";
+export type Adjustment = 'none' | 'splits' | 'splits-and-dividends';
 
 /** The tables that say which trading day's close a read shows. */
 export interface ReadRules {
@@ -32,13 +32,10 @@ export interface ReadRules {
 }
 
 /** Write each store's rows in one transaction, settled when it commits. */
-const putEach = (
-  db: IDBDatabase,
-  writes: readonly (readonly [StoreName, readonly object[]])[],
-): Promise<void> =>
+const putEach = (db: IDBDatabase, writes: readonly (readonly [StoreName, readonly object[]])[]): Promise<void> =>
   new Promise((resolve, reject) => {
     const stores = writes.map(([store]) => store);
-    const write = db.transaction(stores, "readwrite");
+    const write = db.transaction(stores, 'readwrite');
     for (const [store, rows] of writes) {
       for (const row of rows) {
         write.objectStore(store).put(row);
@@ -48,21 +45,17 @@ const putEach = (
       resolve();
     };
     write.onerror = () => {
-      reject(failure(write.error, `writing ${stores.join(" and ")}`));
+      reject(failure(write.error, `writing ${stores.join(' and ')}`));
     };
   });
 
 /** Write `rows` to `store` in one transaction, settled when it commits. */
-export const putAll = (db: IDBDatabase, store: StoreName, rows: readonly object[]): Promise<void> =>
-  putEach(db, [[store, rows]]);
+export const putAll = (db: IDBDatabase, store: StoreName, rows: readonly object[]): Promise<void> => putEach(db, [[store, rows]]);
 
 /** `rows` each given its `entry` (#470): `ref` and the broker's reference where the row has one,
  * else `#` and its place among the rows of the same read with the same fields, so two equal
  * deposits on one day are two rows and reading the page again writes the same keys. */
-const entered = <T extends object>(
-  rows: readonly T[],
-  reference: (row: T) => string | undefined,
-): (T & { readonly entry: string })[] => {
+const entered = <T extends object>(rows: readonly T[], reference: (row: T) => string | undefined): (T & { readonly entry: string })[] => {
   const seen = new Map<string, bigint>();
   return rows.map((row) => {
     const own = reference(row);
@@ -78,23 +71,19 @@ const entered = <T extends object>(
 
 /** Every row of `store`, in key order. */
 export const rowsOf = (db: IDBDatabase, store: StoreName): Promise<unknown[]> =>
-  requested(db.transaction(store, "readonly").objectStore(store).getAll());
+  requested(db.transaction(store, 'readonly').objectStore(store).getAll());
 
 /** Record the close each stock shows in a portfolio or watchlist read, and return its day.
  *
  * A read from the second a trading day's close is final until the next trading day's
  * pre-opening shows that day's close; a read during a session shows none, records nothing and
  * returns `null`. A stock read twice for one day keeps the later read's close. */
-export const recordCloses = async (
-  db: IDBDatabase,
-  read: Part<Portfolio> | Part<Watchlist>,
-  rules: ReadRules,
-): Promise<Day | null> => {
+export const recordCloses = async (db: IDBDatabase, read: Part<Portfolio> | Part<Watchlist>, rules: ReadRules): Promise<Day | null> => {
   const day = adviceDayAt(read.readAt, rules.calendar, rules.sessions).adviceDay;
   if (day === null) {
     return null;
   }
-  const shown = "holdings" in read.value ? read.value.holdings : read.value.stocks;
+  const shown = 'holdings' in read.value ? read.value.holdings : read.value.stocks;
   await putAll(
     db,
     STORES.closes,
@@ -111,11 +100,7 @@ export const recordCloses = async (
 
 /** Record a stock detail read's chart series as shown, under the instant it was read, with the
  * adjustment its reader declares. */
-export const recordSeries = (
-  db: IDBDatabase,
-  read: Part<StockDetail>,
-  adjustment: Adjustment,
-): Promise<void> =>
+export const recordSeries = (db: IDBDatabase, read: Part<StockDetail>, adjustment: Adjustment): Promise<void> =>
   putAll(db, STORES.series, [
     {
       symbol: read.value.symbol,
@@ -146,7 +131,7 @@ export const recordDividends = (db: IDBDatabase, read: Part<Dividends>): Promise
           grossPerShare: dividend.grossPerShare.toString(),
           ...(dividend.reference === undefined ? {} : { reference: dividend.reference }),
         })),
-        (row) => ("reference" in row ? row.reference : undefined),
+        (row) => ('reference' in row ? row.reference : undefined),
       ),
     ],
   ]);
@@ -172,7 +157,7 @@ export const recordCashMovements = (db: IDBDatabase, read: Part<CashMovements>):
           currency: movement.amount.currency.code,
           ...(movement.reference === undefined ? {} : { reference: movement.reference }),
         })),
-        (row) => ("reference" in row ? row.reference : undefined),
+        (row) => ('reference' in row ? row.reference : undefined),
       ),
     ],
   ]);
@@ -180,10 +165,7 @@ export const recordCashMovements = (db: IDBDatabase, read: Part<CashMovements>):
 
 /** Record each split a page lists, once: keyed by its own fields and its entry, and the period
  * the read covers, in the same transaction (#480). */
-export const recordCorporateActions = (
-  db: IDBDatabase,
-  read: Part<CorporateActions>,
-): Promise<void> =>
+export const recordCorporateActions = (db: IDBDatabase, read: Part<CorporateActions>): Promise<void> =>
   putEach(db, [
     [STORES.corporateActionReads, [read.value.covered]],
     [
@@ -196,7 +178,7 @@ export const recordCorporateActions = (
           to: split.to.toString(),
           ...(split.reference === undefined ? {} : { reference: split.reference }),
         })),
-        (row) => ("reference" in row ? row.reference : undefined),
+        (row) => ('reference' in row ? row.reference : undefined),
       ),
     ],
   ]);
@@ -211,13 +193,9 @@ export const rememberedFor = async (db: IDBDatabase, strategy: string, day: Day)
   memoryFor(await storedMemory(db, strategy), day);
 
 /** `strategy`'s memory as last kept, or `undefined` before its first advice. */
-export const storedMemory = async (
-  db: IDBDatabase,
-  strategy: string,
-): Promise<StoredMemory | undefined> => {
-  const read = db.transaction(STORES.memory, "readonly").objectStore(STORES.memory);
-  const row = (await requested(read.get(strategy))) as
-    (StoredMemory & { readonly strategy: string }) | undefined;
+export const storedMemory = async (db: IDBDatabase, strategy: string): Promise<StoredMemory | undefined> => {
+  const read = db.transaction(STORES.memory, 'readonly').objectStore(STORES.memory);
+  const row = (await requested(read.get(strategy))) as (StoredMemory & { readonly strategy: string }) | undefined;
   if (row === undefined) {
     return undefined;
   }
@@ -225,5 +203,4 @@ export const storedMemory = async (
 };
 
 /** Keep one setting. */
-export const putSetting = (db: IDBDatabase, name: string, value: unknown): Promise<void> =>
-  putAll(db, STORES.settings, [{ name, value }]);
+export const putSetting = (db: IDBDatabase, name: string, value: unknown): Promise<void> => putAll(db, STORES.settings, [{ name, value }]);

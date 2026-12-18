@@ -5,14 +5,14 @@
  * (2026-10-06, #221) to judge all of core, by the written word AND by the type checker, because a
  * plain `const fee = 100` is a `number` that never writes the word.
  */
-import { lineOf, nodes, ts, UnreadableSourceError } from "./source.ts";
+import { lineOf, nodes, ts, UnreadableSourceError } from './source.ts';
 
 /** The browser's globals spec §3 names, and the objects they hang from. */
-export const BROWSER_GLOBALS = new Set(["window", "document", "chrome", "indexedDB"]);
-const GLOBAL_OBJECTS = new Set(["globalThis", "self", "window"]);
+export const BROWSER_GLOBALS = new Set(['window', 'document', 'chrome', 'indexedDB']);
+const GLOBAL_OBJECTS = new Set(['globalThis', 'self', 'window']);
 
 /** The globals that turn text into a `number`, or name its type. */
-export const NUMBER_GLOBALS = new Set(["Number", "parseFloat", "parseInt"]);
+export const NUMBER_GLOBALS = new Set(['Number', 'parseFloat', 'parseInt']);
 
 /** The declarations whose `name` is a key, not a reference to a value. */
 const KEYED = new Set([
@@ -36,8 +36,7 @@ const isReference = (node: ts.Identifier): boolean => {
   return !(ts.isQualifiedName(parent) && parent.right === node);
 };
 
-const at = (file: ts.SourceFile, node: ts.Node, what: string): string =>
-  `line ${String(lineOf(file, node))}: ${what}`;
+const at = (file: ts.SourceFile, node: ts.Node, what: string): string => `line ${String(lineOf(file, node))}: ${what}`;
 
 /** Every use of a browser global in `file`: by name, or as a property of a global object. */
 export const browserGlobals = (file: ts.SourceFile): string[] =>
@@ -48,9 +47,7 @@ export const browserGlobals = (file: ts.SourceFile): string[] =>
     if (ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression)) {
       const owner = node.expression.text;
       const name = node.name.text;
-      return GLOBAL_OBJECTS.has(owner) && BROWSER_GLOBALS.has(name)
-        ? [at(file, node, `${owner}.${name}`)]
-        : [];
+      return GLOBAL_OBJECTS.has(owner) && BROWSER_GLOBALS.has(name) ? [at(file, node, `${owner}.${name}`)] : [];
     }
     if (ts.isElementAccessExpression(node) && ts.isIdentifier(node.expression)) {
       const owner = node.expression.text;
@@ -60,8 +57,7 @@ export const browserGlobals = (file: ts.SourceFile): string[] =>
       const key = node.argumentExpression;
       if (!ts.isStringLiteralLike(key)) {
         throw new UnreadableSourceError(
-          `${file.fileName} line ${String(lineOf(file, node))}: ${owner}[…] with a computed key ` +
-            "cannot be judged",
+          `${file.fileName} line ${String(lineOf(file, node))}: ${owner}[…] with a computed key ` + 'cannot be judged',
         );
       }
       return BROWSER_GLOBALS.has(key.text) ? [at(file, node, `${owner}["${key.text}"]`)] : [];
@@ -76,7 +72,7 @@ const WHOLE = /^(?:0[xX][\da-fA-F_]+|0[oO][0-7_]+|0[bB][01_]+|\d[\d_]*)$/u;
 export const numberWords = (file: ts.SourceFile): string[] =>
   nodes(file).flatMap((node) => {
     if (node.kind === ts.SyntaxKind.NumberKeyword) {
-      return [at(file, node, "number")];
+      return [at(file, node, 'number')];
     }
     if (ts.isIdentifier(node) && NUMBER_GLOBALS.has(node.text) && isReference(node)) {
       return [at(file, node, node.text)];
@@ -103,17 +99,13 @@ const holdsNumber = (checker: ts.TypeChecker, type: ts.Type, seen: Set<ts.Type>)
   }
   const object = type as ts.ObjectType;
   if ((object.objectFlags & ts.ObjectFlags.Reference) !== 0) {
-    return checker
-      .getTypeArguments(object as ts.TypeReference)
-      .some((argument) => holdsNumber(checker, argument, seen));
+    return checker.getTypeArguments(object as ts.TypeReference).some((argument) => holdsNumber(checker, argument, seen));
   }
   // An object literal's declared type is anonymous, not flagged ObjectLiteral (measured on
   // 2026-10-06). A function type is anonymous too and has no properties: its result is judged
   // where the function is declared.
   if ((object.objectFlags & ts.ObjectFlags.Anonymous) !== 0) {
-    return checker
-      .getPropertiesOfType(object)
-      .some((property) => holdsNumber(checker, checker.getTypeOfSymbol(property), seen));
+    return checker.getPropertiesOfType(object).some((property) => holdsNumber(checker, checker.getTypeOfSymbol(property), seen));
   }
   return false;
 };
@@ -158,16 +150,13 @@ const isCallback = (node: ts.Node): boolean =>
 
 /** Every value in `file` the type pass judges: named declarations and the results of functions. */
 export const typedDeclarations = (file: ts.SourceFile): ts.Node[] =>
-  nodes(file).filter(
-    (node) =>
-      namedDeclaration(node) !== undefined || (RETURNING.has(node.kind) && !isCallback(node)),
-  );
+  nodes(file).filter((node) => namedDeclaration(node) !== undefined || (RETURNING.has(node.kind) && !isCallback(node)));
 
 /** Whether `type` is a decimal.js constructor, whose settings the library types as `number`. */
 const isDecimalConstructor = (type: ts.Type): boolean =>
   type.getConstructSignatures().length > 0 &&
   (type.getSymbol()?.getDeclarations() ?? []).some((declaration) =>
-    declaration.getSourceFile().fileName.includes("/node_modules/decimal.js/"),
+    declaration.getSourceFile().fileName.includes('/node_modules/decimal.js/'),
   );
 
 /** Whether `node` is a setting written straight into decimal.js's `clone`:
@@ -181,7 +170,7 @@ const isDecimalSetting = (checker: ts.TypeChecker, node: ts.Node): boolean => {
     ts.isCallExpression(call) &&
     call.arguments[0] === node.parent &&
     ts.isPropertyAccessExpression(call.expression) &&
-    call.expression.name.text === "clone" &&
+    call.expression.name.text === 'clone' &&
     isDecimalConstructor(checker.getTypeAtLocation(call.expression.expression))
   );
 };
@@ -197,9 +186,7 @@ export const numberTypes = (checker: ts.TypeChecker, file: ts.SourceFile): strin
       if (isDecimalConstructor(type) || isDecimalSetting(checker, node)) {
         return [];
       }
-      return holdsNumber(checker, type, new Set())
-        ? [at(file, node, `${name.text}: ${checker.typeToString(type)}`)]
-        : [];
+      return holdsNumber(checker, type, new Set()) ? [at(file, node, `${name.text}: ${checker.typeToString(type)}`)] : [];
     }
     return checker
       .getSignaturesOfType(checker.getTypeAtLocation(node), ts.SignatureKind.Call)

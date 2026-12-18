@@ -4,17 +4,17 @@
 
 export interface Span {
   readonly text: string;
-  readonly style: "plain" | "strong" | "code";
+  readonly style: 'plain' | 'strong' | 'code';
 }
 
 /** A list item, or a table cell: its spans. */
 export type Spans = readonly Span[];
 
 export type Block =
-  | { readonly kind: "paragraph"; readonly spans: Spans }
-  | { readonly kind: "list"; readonly ordered: boolean; readonly items: readonly Spans[] }
+  | { readonly kind: 'paragraph'; readonly spans: Spans }
+  | { readonly kind: 'list'; readonly ordered: boolean; readonly items: readonly Spans[] }
   | {
-      readonly kind: "table";
+      readonly kind: 'table';
       readonly heading: readonly Spans[];
       readonly rows: readonly (readonly Spans[])[];
     };
@@ -33,7 +33,7 @@ export interface Lesson {
   readonly blocks: readonly Block[];
 }
 
-const FENCE = "+++";
+const FENCE = '+++';
 const ITEM = /^(?:- |\d+\. )/u;
 const INLINE = /(\*\*[^*]+\*\*|`[^`]+`)/u;
 
@@ -45,11 +45,11 @@ const logicalLines = (lines: readonly string[]): string[] => {
   for (const line of lines) {
     if (open !== null) {
       open.push(line.trim());
-      if (line.trim() === "]") {
-        joined.push(open.join(" ").replace(/,\s*\]$/u, "]"));
+      if (line.trim() === ']') {
+        joined.push(open.join(' ').replace(/,\s*\]$/u, ']'));
         open = null;
       }
-    } else if (line.trimEnd().endsWith("= [")) {
+    } else if (line.trimEnd().endsWith('= [')) {
       open = [line.trimEnd()];
     } else {
       joined.push(line);
@@ -63,9 +63,9 @@ const logicalLines = (lines: readonly string[]): string[] => {
 const frontOf = (lines: readonly string[]): Map<string, unknown> => {
   const fields = new Map<string, unknown>();
   // The lesson a refusal names: its id, read the plain way, before any line is judged.
-  const named = /^id = "([^"]*)"$/mu.exec(lines.join("\n"))?.[1] ?? "a lesson";
-  for (const line of logicalLines(lines).filter((each) => each.trim() !== "")) {
-    const equals = line.indexOf(" = ");
+  const named = /^id = "([^"]*)"$/mu.exec(lines.join('\n'))?.[1] ?? 'a lesson';
+  for (const line of logicalLines(lines).filter((each) => each.trim() !== '')) {
+    const equals = line.indexOf(' = ');
     let value: unknown;
     try {
       value = JSON.parse(line.slice(equals + 3));
@@ -85,36 +85,36 @@ const frontOf = (lines: readonly string[]): Map<string, unknown> => {
 const spansOf = (text: string, id: string): Span[] =>
   text
     .split(INLINE)
-    .filter((part) => part !== "")
+    .filter((part) => part !== '')
     .map((part): Span => {
-      if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
-        return { text: part.slice(2, -2), style: "strong" };
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+        return { text: part.slice(2, -2), style: 'strong' };
       }
-      if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
-        return { text: part.slice(1, -1), style: "code" };
+      if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+        return { text: part.slice(1, -1), style: 'code' };
       }
-      if (part.includes("**") || part.includes("`")) {
+      if (part.includes('**') || part.includes('`')) {
         throw new SyntaxError(`${id}: unclosed ** or \` in: ${text}`);
       }
-      return { text: part, style: "plain" };
+      return { text: part, style: 'plain' };
     });
 
 const cellsOf = (line: string, id: string): Spans[] =>
   line
     .trim()
-    .replace(/^\||\|$/gu, "")
-    .split("|")
+    .replace(/^\||\|$/gu, '')
+    .split('|')
     .map((cell) => spansOf(cell.trim(), id));
 
 /** One block from a run of lines with no blank line in it. */
 const blockOf = (lines: readonly string[], id: string): Block => {
   // `^` without the `m` flag: the run's first line.
-  const opening = lines.join("\n");
-  if (lines.every((line) => line.trim().startsWith("|"))) {
+  const opening = lines.join('\n');
+  if (lines.every((line) => line.trim().startsWith('|'))) {
     // The heading row, then the rule line under it, then the rows.
     return {
-      kind: "table",
-      heading: cellsOf(lines.slice(0, 1).join(""), id),
+      kind: 'table',
+      heading: cellsOf(lines.slice(0, 1).join(''), id),
       rows: lines.slice(2).map((row) => cellsOf(row, id)),
     };
   }
@@ -123,24 +123,24 @@ const blockOf = (lines: readonly string[], id: string): Block => {
     let item: string[] = [];
     for (const line of lines) {
       if (ITEM.test(line)) {
-        item = [line.replace(ITEM, "")];
+        item = [line.replace(ITEM, '')];
         items.push(item);
       } else {
         item.push(line.trim());
       }
     }
     return {
-      kind: "list",
+      kind: 'list',
       ordered: /^\d/u.test(opening),
-      items: items.map((words) => spansOf(words.join(" "), id)),
+      items: items.map((words) => spansOf(words.join(' '), id)),
     };
   }
-  return { kind: "paragraph", spans: spansOf(lines.map((line) => line.trim()).join(" "), id) };
+  return { kind: 'paragraph', spans: spansOf(lines.map((line) => line.trim()).join(' '), id) };
 };
 
 const text = (fields: ReadonlyMap<string, unknown>, name: string, id: string): string => {
   const value = fields.get(name);
-  if (typeof value !== "string") {
+  if (typeof value !== 'string') {
     throw new TypeError(`${id}: the front matter has no text ${name}`);
   }
   return value;
@@ -148,7 +148,7 @@ const text = (fields: ReadonlyMap<string, unknown>, name: string, id: string): s
 
 const list = (fields: ReadonlyMap<string, unknown>, name: string, id: string): string[] => {
   const value = fields.get(name);
-  if (!Array.isArray(value) || !value.every((each) => typeof each === "string")) {
+  if (!Array.isArray(value) || !value.every((each) => typeof each === 'string')) {
     throw new TypeError(`${id}: the front matter has no list ${name}`);
   }
   return value;
@@ -157,21 +157,21 @@ const list = (fields: ReadonlyMap<string, unknown>, name: string, id: string): s
 /** Read the lesson written as `written`; refuse, naming the lesson and what is wrong, anything
  * it cannot read. */
 export const lessonFrom = (written: string): Lesson => {
-  const lines = written.split("\n");
+  const lines = written.split('\n');
   const close = lines.indexOf(FENCE, 1);
   if (lines[0] !== FENCE || close === -1) {
-    throw new SyntaxError("a lesson begins with +++ front matter");
+    throw new SyntaxError('a lesson begins with +++ front matter');
   }
   const fields = frontOf(lines.slice(1, close));
-  const id = text(fields, "id", "a lesson");
-  const position = fields.get("position");
+  const id = text(fields, 'id', 'a lesson');
+  const position = fields.get('position');
   if (!Number.isInteger(position)) {
     throw new TypeError(`${id}: the front matter has no whole-number position`);
   }
   let run: string[] = [];
   const runs = [run];
   for (const line of lines.slice(close + 1)) {
-    if (line.trim() === "") {
+    if (line.trim() === '') {
       run = [];
       runs.push(run);
     } else {
@@ -180,12 +180,12 @@ export const lessonFrom = (written: string): Lesson => {
   }
   return {
     id,
-    title: text(fields, "title", id),
-    summary: text(fields, "summary", id),
-    explains: list(fields, "explains", id),
-    module: text(fields, "module", id),
+    title: text(fields, 'title', id),
+    summary: text(fields, 'summary', id),
+    explains: list(fields, 'explains', id),
+    module: text(fields, 'module', id),
     position: position as number,
-    seeAlso: list(fields, "see_also", id),
+    seeAlso: list(fields, 'see_also', id),
     blocks: runs.filter((run) => run.length > 0).map((run) => blockOf(run, id)),
   };
 };

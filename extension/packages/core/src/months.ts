@@ -1,16 +1,15 @@
 /** Calendar months: their last days, and a day so many months before another. */
 
-const isLeap = (year: bigint): boolean =>
-  year % 4n === 0n && (year % 100n !== 0n || year % 400n === 0n);
+const isLeap = (year: bigint): boolean => year % 4n === 0n && (year % 100n !== 0n || year % 400n === 0n);
 
-const two = (value: bigint): string => value.toString().padStart(2, "0");
+const two = (value: bigint): string => value.toString().padStart(2, '0');
 
 /** `year-month-last day`, as an ISO day. */
 export const endOfMonth = (year: bigint, month: bigint): string => {
   const thirty = month === 4n || month === 6n || month === 9n || month === 11n;
   const february = isLeap(year) ? 29n : 28n;
   const last = month === 2n ? february : thirty ? 30n : 31n;
-  return `${year.toString().padStart(4, "0")}-${two(month)}-${two(last)}`;
+  return `${year.toString().padStart(4, '0')}-${two(month)}-${two(last)}`;
 };
 
 /** The day `months` calendar months before `day`: the same date that many months back, or that

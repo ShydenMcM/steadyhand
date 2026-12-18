@@ -3,7 +3,7 @@
  * back for advice. The portfolio, watchlist and flags reads stay in the panel's memory: advice
  * needs the latest of each, read together (spec §5.4). */
 
-import { IDR, Money, type PageKind, type Part, type PartValues } from "@steadyhand/core";
+import { IDR, Money, type PageKind, type Part, type PartValues } from '@steadyhand/core';
 import {
   corporateActionRecord,
   dividendRecord,
@@ -19,29 +19,28 @@ import {
   storedMemory,
   type Adjustment,
   type ValuationRules,
-} from "@steadyhand/history";
-import { FIXTURE_READERS, pageKindOf, type Refused } from "@steadyhand/readers";
-import type { PanelReads, Recorded } from "./advice-model.ts";
-import { refusedSetting } from "./settings.ts";
+} from '@steadyhand/history';
+import { FIXTURE_READERS, pageKindOf, type Refused } from '@steadyhand/readers';
+import type { PanelReads, Recorded } from './advice-model.ts';
+import { refusedSetting } from './settings.ts';
 
 /** The names Settings keeps its values under. */
 export const SETTINGS = {
   /** The stocks the user lists as the universe, as symbols. */
-  universe: "universe",
+  universe: 'universe',
   /** Each excluded stock and the user's reason, as [symbol, reason] pairs. */
-  excluded: "excluded",
+  excluded: 'excluded',
   /** The monthly income goal in whole rupiah, as decimal digits. */
-  goal: "income-goal",
+  goal: 'income-goal',
   /** The monthly amount the user adds, in whole rupiah, as decimal digits (spec §9.1). */
-  contribution: "monthly-contribution",
+  contribution: 'monthly-contribution',
 } as const;
 
 /** The fixture broker's chart is made from its own closes, unadjusted (spec §5.3, §6.5). */
-const FIXTURE_CHART: Adjustment = "none";
+const FIXTURE_CHART: Adjustment = 'none';
 
 /** A page read and recorded, with the panel's reads as they now stand, or why it was not. */
-export type Recording<K extends PageKind = PageKind> =
-  { readonly kind: K; readonly reads: PanelReads } | Refused;
+export type Recording<K extends PageKind = PageKind> = { readonly kind: K; readonly reads: PanelReads } | Refused;
 
 type Recorder<K extends PageKind> = (
   db: IDBDatabase,
@@ -60,7 +59,7 @@ const RECORDERS: { readonly [K in PageKind]: Recorder<K> } = {
     await recordCloses(db, part, rules);
     return { ...reads, watchlist: part };
   },
-  "stock-detail": async (db, part, reads) => {
+  'stock-detail': async (db, part, reads) => {
     await recordSeries(db, part, FIXTURE_CHART);
     return reads;
   },
@@ -68,11 +67,11 @@ const RECORDERS: { readonly [K in PageKind]: Recorder<K> } = {
     await recordDividends(db, part);
     return reads;
   },
-  "cash-movements": async (db, part, reads) => {
+  'cash-movements': async (db, part, reads) => {
     await recordCashMovements(db, part);
     return reads;
   },
-  "corporate-actions": async (db, part, reads) => {
+  'corporate-actions': async (db, part, reads) => {
     await recordCorporateActions(db, part);
     return reads;
   },
@@ -87,8 +86,8 @@ const recordAs = async <K extends PageKind>(
   reads: PanelReads,
   rules: ValuationRules,
 ): Promise<Recording<K>> => {
-  const read = FIXTURE_READERS[kind]({ route: "page", text: html }, readAt);
-  if ("refused" in read) {
+  const read = FIXTURE_READERS[kind]({ route: 'page', text: html }, readAt);
+  if ('refused' in read) {
     return read;
   }
   const record: Recorder<K> = RECORDERS[kind];
@@ -106,10 +105,10 @@ export const recordRead = async (
   rules: ValuationRules,
 ): Promise<Recording> => {
   const named = pageKindOf(html);
-  return "refused" in named ? named : recordAs(named.kind, db, html, readAt, reads, rules);
+  return 'refused' in named ? named : recordAs(named.kind, db, html, readAt, reads, rules);
 };
 
-const isText = (value: unknown): value is string => typeof value === "string";
+const isText = (value: unknown): value is string => typeof value === 'string';
 
 const universeOf = (value: unknown): readonly string[] | undefined => {
   if (value === undefined) {
@@ -164,8 +163,6 @@ export const recordedFrom = async (db: IDBDatabase, strategy: string): Promise<R
     universe: await keptUniverse(db),
     excluded: excludedOf(await settingOf(db, SETTINGS.excluded)),
     goal: rupiahOf(SETTINGS.goal, await settingOf(db, SETTINGS.goal)),
-    contribution:
-      rupiahOf(SETTINGS.contribution, await settingOf(db, SETTINGS.contribution)) ??
-      new Money(0n, IDR),
+    contribution: rupiahOf(SETTINGS.contribution, await settingOf(db, SETTINGS.contribution)) ?? new Money(0n, IDR),
   };
 };

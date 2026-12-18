@@ -7,11 +7,11 @@
  * Each sum is worked in Python's default context (`RuleDecimal`), in Python's order, so the digits
  * match.
  */
-import type Decimal from "decimal.js";
-import { Costs, Side } from "./costs.ts";
-import { IDR, Money, Rounding } from "./money.ts";
-import { endOfMonth } from "./months.ts";
-import { RuleDecimal } from "./ratio.ts";
+import type Decimal from 'decimal.js';
+import { Costs, Side } from './costs.ts';
+import { IDR, Money, Rounding } from './money.ts';
+import { endOfMonth } from './months.ts';
+import { RuleDecimal } from './ratio.ts';
 import {
   asDay,
   asDocument,
@@ -27,16 +27,16 @@ import {
   Where,
   type Dated,
   type Row,
-} from "./rules-file.ts";
+} from './rules-file.ts';
 
-export const FEES_FILE = "fees.json";
+export const FEES_FILE = 'fees.json';
 
 /** What a broker's quote may already contain. */
-export const INCLUDABLE: ReadonlySet<string> = new Set(["levy", "commission_vat", "sale_tax"]);
+export const INCLUDABLE: ReadonlySet<string> = new Set(['levy', 'commission_vat', 'sale_tax']);
 
 const MONTHS = 12n;
 
-const HUNDRED = new RuleDecimal("100");
+const HUNDRED = new RuleDecimal('100');
 
 /** The exchange-side charges per side, in percent of the gross value. */
 export interface Levy {
@@ -81,20 +81,20 @@ export interface FeeSchedule {
 }
 
 const levy = (row: Row, where: Where): Levy => ({
-  exchange: getDecimal(row, "exchange_percent", where),
-  clearing: getDecimal(row, "clearing_percent", where),
-  settlement: getDecimal(row, "settlement_percent", where),
-  guaranteeFund: getDecimal(row, "guarantee_fund_percent", where),
+  exchange: getDecimal(row, 'exchange_percent', where),
+  clearing: getDecimal(row, 'clearing_percent', where),
+  settlement: getDecimal(row, 'settlement_percent', where),
+  guaranteeFund: getDecimal(row, 'guarantee_fund_percent', where),
 });
 
-const rate = (row: Row, where: Where): Decimal => getDecimal(row, "rate_percent", where);
+const rate = (row: Row, where: Where): Decimal => getDecimal(row, 'rate_percent', where);
 
 const stampDuty = (row: Row, where: Where): StampDuty => ({
-  amount: getInt(row, "amount_rupiah", where, 1n),
-  exemptUpTo: getInt(row, "exempt_up_to_rupiah", where, 0n),
+  amount: getInt(row, 'amount_rupiah', where, 1n),
+  exemptUpTo: getInt(row, 'exempt_up_to_rupiah', where, 0n),
 });
 
-const COUNTS = ["reinvest_by_month", "hold_tax_years"];
+const COUNTS = ['reinvest_by_month', 'hold_tax_years'];
 
 const exemption = (row: Row, where: Where): Exemption | null => {
   const missing = COUNTS.filter((key) => !(key in row));
@@ -103,20 +103,16 @@ const exemption = (row: Row, where: Where): Exemption | null => {
   }
   const [lacks] = missing;
   if (lacks !== undefined) {
-    throw new RulesFileError(
-      `${where.toString()}: an exemption row gives both counts or neither, and lacks '${lacks}'`,
-    );
+    throw new RulesFileError(`${where.toString()}: an exemption row gives both counts or neither, and lacks '${lacks}'`);
   }
-  const month = getInt(row, "reinvest_by_month", where, 1n);
+  const month = getInt(row, 'reinvest_by_month', where, 1n);
   if (month > MONTHS) {
-    throw new RulesFileError(
-      `${where.toString()}: reinvest_by_month must be a month from 1 to 12, got ${String(month)}`,
-    );
+    throw new RulesFileError(`${where.toString()}: reinvest_by_month must be a month from 1 to 12, got ${String(month)}`);
   }
-  return { reinvestByMonth: month, holdTaxYears: getInt(row, "hold_tax_years", where, 1n) };
+  return { reinvestByMonth: month, holdTaxYears: getInt(row, 'hold_tax_years', where, 1n) };
 };
 
-const PRESET_KEYS = new Set(["source", "checked", "buy_percent", "sell_percent", "includes"]);
+const PRESET_KEYS = new Set(['source', 'checked', 'buy_percent', 'sell_percent', 'includes']);
 
 const preset = (name: string, row: unknown, file: string): BrokerPreset => {
   const where = new Where(file, `presets.${name}`);
@@ -124,59 +120,44 @@ const preset = (name: string, row: unknown, file: string): BrokerPreset => {
     throw new RulesFileError(`${where.toString()} must be a table`);
   }
   onlyKeys(row, PRESET_KEYS, where);
-  const checked = "checked" in row ? asDay(row.checked, `${where.toString()}: checked`) : null;
+  const checked = 'checked' in row ? asDay(row.checked, `${where.toString()}: checked`) : null;
   const includes = new Set<string>();
-  for (const item of getList(row, "includes", where)) {
-    if (typeof item !== "string" || !INCLUDABLE.has(item) || includes.has(item)) {
+  for (const item of getList(row, 'includes', where)) {
+    if (typeof item !== 'string' || !INCLUDABLE.has(item) || includes.has(item)) {
       throw new RulesFileError(
-        `${where.toString()}: includes may list each of ${[...INCLUDABLE].sort().join(", ")} ` +
-          `once, got ${JSON.stringify(item)}`,
+        `${where.toString()}: includes may list each of ${[...INCLUDABLE].sort().join(', ')} ` + `once, got ${JSON.stringify(item)}`,
       );
     }
     includes.add(item);
   }
   return {
     name,
-    source: getStr(row, "source", where),
+    source: getStr(row, 'source', where),
     checked,
-    buy: getDecimal(row, "buy_percent", where),
-    sell: getDecimal(row, "sell_percent", where),
+    buy: getDecimal(row, 'buy_percent', where),
+    sell: getDecimal(row, 'sell_percent', where),
     includes,
   };
 };
 
-const TABLES = [
-  "levy",
-  "vat",
-  "sale_tax",
-  "stamp_duty",
-  "dividend_tax",
-  "dividend_exemption",
-  "presets",
-];
+const TABLES = ['levy', 'vat', 'sale_tax', 'stamp_duty', 'dividend_tax', 'dividend_exemption', 'presets'];
 
 export const parseFees = (value: unknown, file: string = FEES_FILE): FeeSchedule => {
   const contents = asDocument(value, file);
   requireSchema(contents, file, 1n);
-  onlyKeys(contents, new Set(["schema", ...TABLES]), new Where(file, "top level"));
+  onlyKeys(contents, new Set(['schema', ...TABLES]), new Where(file, 'top level'));
   const { presets } = contents;
   if (!isRow(presets) || Object.keys(presets).length === 0) {
     throw new RulesFileError(`${file} [presets] must be a table with at least one preset`);
   }
-  const levyKeys = ["exchange_percent", "clearing_percent", "settlement_percent"];
+  const levyKeys = ['exchange_percent', 'clearing_percent', 'settlement_percent'];
   const schedule: FeeSchedule = {
-    levy: dated(contents, "levy", [...levyKeys, "guarantee_fund_percent"], levy, file),
-    vat: dated(contents, "vat", ["rate_percent"], rate, file),
-    saleTax: dated(contents, "sale_tax", ["rate_percent"], rate, file),
-    stampDuty: dated(
-      contents,
-      "stamp_duty",
-      ["amount_rupiah", "exempt_up_to_rupiah"],
-      stampDuty,
-      file,
-    ),
-    dividendTaxRate: dated(contents, "dividend_tax", ["rate_percent"], rate, file),
-    dividendExemption: dated(contents, "dividend_exemption", COUNTS, exemption, file),
+    levy: dated(contents, 'levy', [...levyKeys, 'guarantee_fund_percent'], levy, file),
+    vat: dated(contents, 'vat', ['rate_percent'], rate, file),
+    saleTax: dated(contents, 'sale_tax', ['rate_percent'], rate, file),
+    stampDuty: dated(contents, 'stamp_duty', ['amount_rupiah', 'exempt_up_to_rupiah'], stampDuty, file),
+    dividendTaxRate: dated(contents, 'dividend_tax', ['rate_percent'], rate, file),
+    dividendExemption: dated(contents, 'dividend_exemption', COUNTS, exemption, file),
     presets: new Map(Object.entries(presets).map(([name, row]) => [name, preset(name, row, file)])),
   };
   for (const found of schedule.presets.values()) {
@@ -204,7 +185,7 @@ export const levyWithVat = (levy: Levy, vat: Decimal): Decimal => {
 export const feePreset = (schedule: FeeSchedule, name: string): BrokerPreset => {
   const found = schedule.presets.get(name);
   if (found === undefined) {
-    const known = [...schedule.presets.keys()].toSorted().join(", ");
+    const known = [...schedule.presets.keys()].toSorted().join(', ');
     throw new RangeError(`no broker fee preset named '${name}'; ${FEES_FILE} has ${known}`);
   }
   return found;
@@ -218,23 +199,18 @@ export interface Percentages {
 }
 
 /** The fee, levy and tax on one trade, in percent of its gross value. */
-export const feePercentages = (
-  schedule: FeeSchedule,
-  quote: BrokerPreset,
-  side: Side,
-  on: string,
-): Percentages => {
+export const feePercentages = (schedule: FeeSchedule, quote: BrokerPreset, side: Side, on: string): Percentages => {
   const vat = schedule.vat.on(on);
   const levy = levyWithVat(schedule.levy.on(on), vat);
-  const tax = side === Side.SELL ? schedule.saleTax.on(on) : new RuleDecimal("0");
+  const tax = side === Side.SELL ? schedule.saleTax.on(on) : new RuleDecimal('0');
   let commission = side === Side.BUY ? quote.buy : quote.sell;
-  if (quote.includes.has("levy")) {
+  if (quote.includes.has('levy')) {
     commission = commission.minus(levy);
   }
-  if (quote.includes.has("sale_tax")) {
+  if (quote.includes.has('sale_tax')) {
     commission = commission.minus(tax);
   }
-  if (!quote.includes.has("commission_vat")) {
+  if (!quote.includes.has('commission_vat')) {
     commission = commission.plus(commission.times(vat).div(HUNDRED));
   }
   return { fee: commission, levy, tax };
@@ -248,19 +224,10 @@ const requireRupiah = (money: Money, name: string): void => {
 
 /** The costs of one trade worth `gross`, rounded once, against the trader. The fee comes from a
  * broker preset, so it is marked an estimate. */
-export const tradeCosts = (
-  schedule: FeeSchedule,
-  quote: BrokerPreset,
-  side: Side,
-  gross: Money,
-  on: string,
-): Costs => {
-  requireRupiah(gross, "gross");
+export const tradeCosts = (schedule: FeeSchedule, quote: BrokerPreset, side: Side, gross: Money, on: string): Costs => {
+  requireRupiah(gross, 'gross');
   const rates = feePercentages(schedule, quote, side, on);
-  const total = gross.timesRate(
-    rates.fee.plus(rates.levy).plus(rates.tax).div(HUNDRED),
-    Rounding.UP,
-  );
+  const total = gross.timesRate(rates.fee.plus(rates.levy).plus(rates.tax).div(HUNDRED), Rounding.UP);
   const levy = gross.timesRate(rates.levy.div(HUNDRED), Rounding.DOWN);
   const tax = gross.timesRate(rates.tax.div(HUNDRED), Rounding.DOWN);
   return new Costs(total.minus(levy).minus(tax), levy, tax, true);
@@ -268,7 +235,7 @@ export const tradeCosts = (
 
 /** Stamp duty on the day's trade confirmation, given the day's buys plus sells. */
 export const dailyCosts = (schedule: FeeSchedule, traded: Money, on: string): Money => {
-  requireRupiah(traded, "traded");
+  requireRupiah(traded, 'traded');
   const duty = schedule.stampDuty.on(on);
   return traded.amount <= duty.exemptUpTo ? Money.zero(IDR) : new Money(duty.amount, IDR);
 };
@@ -277,7 +244,7 @@ export const dailyCosts = (schedule: FeeSchedule, traded: Money, on: string): Mo
  *
  * The reinvestment exemption is the engine's claim bookkeeping, not a discount here. */
 export const dividendTax = (schedule: FeeSchedule, gross: Money, on: string): Money => {
-  requireRupiah(gross, "gross");
+  requireRupiah(gross, 'gross');
   return gross.timesRate(schedule.dividendTaxRate.on(on).div(HUNDRED), Rounding.UP);
 };
 
@@ -303,11 +270,7 @@ export const protectionEnd = (schedule: FeeSchedule, purchaseDay: string): strin
 
 /** An all-in quote smaller than the levy and tax it claims to contain is a data error, checked on
  * the first day all three tables answer and on every day one of them changes after it. */
-const checkQuoteCoversWhatItIncludes = (
-  schedule: FeeSchedule,
-  quote: BrokerPreset,
-  file: string,
-): void => {
+const checkQuoteCoversWhatItIncludes = (schedule: FeeSchedule, quote: BrokerPreset, file: string): void => {
   const tables: readonly Dated<unknown>[] = [schedule.levy, schedule.vat, schedule.saleTax];
   const first = tables.map((table) => table.first).reduce((a, b) => (b > a ? b : a));
   const days = new Set([first]);
@@ -322,8 +285,7 @@ const checkQuoteCoversWhatItIncludes = (
     for (const side of [Side.BUY, Side.SELL]) {
       if (feePercentages(schedule, quote, side, day).fee.isNegative()) {
         throw new RulesFileError(
-          `${file} preset '${quote.name}': its ${side} quote is smaller than the costs it says ` +
-            `it includes on ${day}`,
+          `${file} preset '${quote.name}': its ${side} quote is smaller than the costs it says ` + `it includes on ${day}`,
         );
       }
     }

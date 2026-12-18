@@ -1,11 +1,11 @@
-import { expect, test } from "vitest";
-import type { Dividends, Split } from "../src/broker-view.ts";
-import { runRate } from "../src/income.ts";
-import { IDR, Money } from "../src/money.ts";
-import { incomeGrowth, project } from "../src/projection.ts";
-import { RuleDecimal } from "../src/ratio.ts";
-import { IdxMarketRules } from "../src/rules.ts";
-import fixture from "./parity-projection.json" with { type: "json" };
+import { expect, test } from 'vitest';
+import type { Dividends, Split } from '../src/broker-view.ts';
+import { runRate } from '../src/income.ts';
+import { IDR, Money } from '../src/money.ts';
+import { incomeGrowth, project } from '../src/projection.ts';
+import { RuleDecimal } from '../src/ratio.ts';
+import { IdxMarketRules } from '../src/rules.ts';
+import fixture from './parity-projection.json' with { type: 'json' };
 
 // The parity harness for the income projection (#254 AC1, spec §9.1): seeded holdings with five
 // years of dividends, falling, steady and growing past the optimistic cap, some with nothing in
@@ -57,7 +57,7 @@ const rp = (amount: string): Money => new Money(BigInt(amount), IDR);
 
 const readOf = (stock: Stock, asOf: string): Dividends => ({
   symbol: stock.symbol,
-  covered: { from: "2000-01-01", to: asOf },
+  covered: { from: '2000-01-01', to: asOf },
   dividends: stock.dividends.map((row) => ({
     symbol: stock.symbol,
     exDate: row.exDate,
@@ -79,9 +79,7 @@ test(`the harness compares ${CASES.length.toString()} portfolios from seed ${fix
 });
 
 test.each(CASES)("core's growth and projection for $name are Python's", (parity) => {
-  const dividends = new Map(
-    parity.stocks.map((stock) => [stock.symbol, readOf(stock, parity.asOf)]),
-  );
+  const dividends = new Map(parity.stocks.map((stock) => [stock.symbol, readOf(stock, parity.asOf)]));
   const splits = parity.stocks.flatMap(splitsOf);
   const read = runRate({
     rules: RULES,
@@ -100,14 +98,9 @@ test.each(CASES)("core's growth and projection for $name are Python's", (parity)
   }
   const growth = grown.growth;
   expect(
-    growth.holdings.map((holding) => [
-      holding.symbol,
-      holding.recent.toString(),
-      holding.earlier.toString(),
-      holding.growth.toString(),
-    ]),
+    growth.holdings.map((holding) => [holding.symbol, holding.recent.toString(), holding.earlier.toString(), holding.growth.toString()]),
   ).toEqual(
-    parity.growth.map(([symbol = "", recent = "", earlier = "", rate = ""]) => [
+    parity.growth.map(([symbol = '', recent = '', earlier = '', rate = '']) => [
       symbol,
       new RuleDecimal(recent).toString(),
       new RuleDecimal(earlier).toString(),
@@ -115,7 +108,7 @@ test.each(CASES)("core's growth and projection for $name are Python's", (parity)
     ]),
   );
   expect(growth.portfolio.toString()).toBe(new RuleDecimal(parity.portfolioGrowth).toString());
-  expect(growth.notes.map((found) => found.text.split(":")[0])).toEqual(parity.shortHistory);
+  expect(growth.notes.map((found) => found.text.split(':')[0])).toEqual(parity.shortHistory);
   const projection = project({
     rate: read.rate,
     growth,

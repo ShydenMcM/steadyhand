@@ -8,14 +8,14 @@
  * sells. Top-ups and dividends go in with the next instalment; after the last one it spends all
  * its cash each month. A month in which nothing can be bought is not counted. */
 
-import type Decimal from "decimal.js";
-import { ratioDown } from "./ratio.ts";
-import { plus, weightOf, type Strategy } from "./strategy.ts";
+import type Decimal from 'decimal.js';
+import { ratioDown } from './ratio.ts';
+import { plus, weightOf, type Strategy } from './strategy.ts';
 
-const NAME = "monthly-savings";
-const INSTALMENT = "instalment";
-const DUE = "due";
-const MONTH = "month";
+const NAME = 'monthly-savings';
+const INSTALMENT = 'instalment';
+const DUE = 'due';
+const MONTH = 'month';
 
 /** The fewest and the most instalments Settings allows (#229 AC4), and the default. */
 export const INSTALMENTS = { least: 1n, most: 120n, default: 12n } as const;
@@ -58,10 +58,7 @@ export const monthlySavings = (instalments: bigint = INSTALMENTS.default): Month
       const buying = [...view.tradable.buyable];
       if (buying.length > 0 && bought !== month) {
         const reserve = due > 0n ? (due - 1n) * instalment : 0n;
-        const each = ratioDown(
-          larger(cash - reserve, 0n) / BigInt(buying.length),
-          portfolio.value.amount,
-        );
+        const each = ratioDown(larger(cash - reserve, 0n) / BigInt(buying.length), portfolio.value.amount);
         for (const symbol of buying) {
           weights.set(symbol, plus(weights.get(symbol), each));
           reasons.set(symbol, `${NAME}: this month's instalment, split equally`);

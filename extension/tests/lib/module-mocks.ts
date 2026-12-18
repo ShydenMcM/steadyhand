@@ -7,21 +7,13 @@
  * takes its bundler). `vi` and `vitest` may be used only by reading a member written as a name,
  * so a mock cannot hide behind a rename, a whole import or `vi` passed around.
  */
-import { lineOf, nodes, ts, UnreadableSourceError } from "./source.ts";
+import { lineOf, nodes, ts, UnreadableSourceError } from './source.ts';
 
 /** The members of `vi` that mock a module, or that make Vitest rewrite the file. */
-export const MODULE_MOCKS = new Set([
-  "mock",
-  "unmock",
-  "hoisted",
-  "doMock",
-  "doUnmock",
-  "importActual",
-  "importMock",
-]);
+export const MODULE_MOCKS = new Set(['mock', 'unmock', 'hoisted', 'doMock', 'doUnmock', 'importActual', 'importMock']);
 
 /** The names Vitest exports its mocking object under. */
-export const HOLDERS = new Set(["vi", "vitest"]);
+export const HOLDERS = new Set(['vi', 'vitest']);
 
 /** The declarations whose `name` is a key, not a use of a value. */
 const KEYED = new Set([
@@ -51,10 +43,7 @@ const holderOf = (node: ts.Node): string | undefined => {
 /** Whether `node` is the object a member is read from, the member written as a name or a key. */
 const isMemberRoot = (node: ts.Node): boolean => {
   const { parent } = node;
-  return (
-    (ts.isPropertyAccessExpression(parent) || ts.isElementAccessExpression(parent)) &&
-    parent.expression === node
-  );
+  return (ts.isPropertyAccessExpression(parent) || ts.isElementAccessExpression(parent)) && parent.expression === node;
 };
 
 /** Whether the holder name `node` is a key, a type's name or an import's name, not a value. */
@@ -71,9 +60,7 @@ const isNotAValue = (node: ts.Identifier): boolean => {
 
 /** The module a static import or export names, if it is written. */
 const moduleOf = (node: ts.ImportDeclaration | ts.ExportDeclaration): string | undefined =>
-  node.moduleSpecifier !== undefined && ts.isStringLiteral(node.moduleSpecifier)
-    ? node.moduleSpecifier.text
-    : undefined;
+  node.moduleSpecifier !== undefined && ts.isStringLiteral(node.moduleSpecifier) ? node.moduleSpecifier.text : undefined;
 
 /** What `node` does that this guard refuses, if anything. */
 const refusal = (file: ts.SourceFile, node: ts.Node): string | undefined => {
@@ -89,19 +76,14 @@ const refusal = (file: ts.SourceFile, node: ts.Node): string | undefined => {
       const key = node.argumentExpression;
       if (!ts.isStringLiteralLike(key)) {
         throw new UnreadableSourceError(
-          `${file.fileName} line ${String(lineOf(file, node))}: ${holder}[…] with a computed ` +
-            "key cannot be judged",
+          `${file.fileName} line ${String(lineOf(file, node))}: ${holder}[…] with a computed ` + 'key cannot be judged',
         );
       }
       return MODULE_MOCKS.has(key.text) ? `${holder}["${key.text}"]` : undefined;
     }
   }
   const holder = holderOf(node);
-  if (
-    holder !== undefined &&
-    !isMemberRoot(node) &&
-    !(ts.isIdentifier(node) && isNotAValue(node))
-  ) {
+  if (holder !== undefined && !isMemberRoot(node) && !(ts.isIdentifier(node) && isNotAValue(node))) {
     return `${holder} held, passed or declared, so its members cannot be judged`;
   }
   if ((ts.isImportSpecifier(node) || ts.isExportSpecifier(node)) && node.propertyName) {
@@ -109,30 +91,26 @@ const refusal = (file: ts.SourceFile, node: ts.Node): string | undefined => {
     const to = node.name.text;
     const renamed = [from, to].find((name) => HOLDERS.has(name));
     if (renamed !== undefined && from !== to) {
-      return `${renamed} renamed on ${ts.isImportSpecifier(node) ? "import" : "export"}`;
+      return `${renamed} renamed on ${ts.isImportSpecifier(node) ? 'import' : 'export'}`;
     }
   }
-  if (ts.isImportDeclaration(node) && moduleOf(node) === "vitest") {
+  if (ts.isImportDeclaration(node) && moduleOf(node) === 'vitest') {
     const { name, namedBindings } = node.importClause ?? {};
-    if (
-      name !== undefined ||
-      (namedBindings !== undefined && ts.isNamespaceImport(namedBindings))
-    ) {
-      return "vitest imported whole";
+    if (name !== undefined || (namedBindings !== undefined && ts.isNamespaceImport(namedBindings))) {
+      return 'vitest imported whole';
     }
   }
-  if (ts.isExportDeclaration(node) && moduleOf(node) === "vitest") {
+  if (ts.isExportDeclaration(node) && moduleOf(node) === 'vitest') {
     if (node.exportClause === undefined || ts.isNamespaceExport(node.exportClause)) {
-      return "vitest exported whole";
+      return 'vitest exported whole';
     }
   }
   if (ts.isCallExpression(node)) {
     const isImport =
-      node.expression.kind === ts.SyntaxKind.ImportKeyword ||
-      (ts.isIdentifier(node.expression) && node.expression.text === "require");
+      node.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(node.expression) && node.expression.text === 'require');
     const [module] = node.arguments;
     if (isImport && module !== undefined && ts.isStringLiteralLike(module)) {
-      return module.text === "vitest" ? "vitest imported by a call" : undefined;
+      return module.text === 'vitest' ? 'vitest imported by a call' : undefined;
     }
   }
   return undefined;
@@ -147,6 +125,4 @@ export const moduleMocks = (file: ts.SourceFile): string[] =>
 
 /** Every `vi` or `vitest` name in `file`, as the parse tree holds it: the guard's population. */
 export const holderNames = (file: ts.SourceFile): ts.Identifier[] =>
-  nodes(file).filter(
-    (node): node is ts.Identifier => ts.isIdentifier(node) && HOLDERS.has(node.text),
-  );
+  nodes(file).filter((node): node is ts.Identifier => ts.isIdentifier(node) && HOLDERS.has(node.text));

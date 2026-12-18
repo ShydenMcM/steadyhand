@@ -5,16 +5,16 @@
  * A strategy that lacks data for any stock it must judge gives no orders at all and lists every
  * gap, never advice on partial data. */
 
-import type Decimal from "decimal.js";
-import type { Day, Portfolio, Watchlist } from "./broker-view.ts";
-import { Side, type Costs } from "./costs.ts";
-import { Money } from "./money.ts";
-import { RuleDecimal } from "./ratio.ts";
-import type { Note } from "./notes.ts";
-import { checkOrders, type Cut, type Rejected, type RiskLimits } from "./risk.ts";
-import type { IdxMarketRules } from "./rules.ts";
-import { priceOf, sizeOrders, type HeldView, type Order } from "./sizing.ts";
-import type { Tradable } from "./tradable.ts";
+import type Decimal from 'decimal.js';
+import type { Day, Portfolio, Watchlist } from './broker-view.ts';
+import { Side, type Costs } from './costs.ts';
+import { Money } from './money.ts';
+import { RuleDecimal } from './ratio.ts';
+import type { Note } from './notes.ts';
+import { checkOrders, type Cut, type Rejected, type RiskLimits } from './risk.ts';
+import type { IdxMarketRules } from './rules.ts';
+import { priceOf, sizeOrders, type HeldView, type Order } from './sizing.ts';
+import type { Tradable } from './tradable.ts';
 
 /** A strategy's answer for one advice day. A stock missing from `weights` is targeted at zero;
  * `reasons` says why, for every stock it orders; `missing` lists every gap in its data. */
@@ -66,9 +66,7 @@ const checkWeights = (weights: ReadonlyMap<string, Decimal>): void => {
   let total = new RuleDecimal(0);
   for (const [symbol, weight] of weights) {
     if (!weight.isFinite() || weight.isNegative()) {
-      throw new RangeError(
-        `${symbol}: a weight must be finite and not negative, got ${weight.toString()}`,
-      );
+      throw new RangeError(`${symbol}: a weight must be finite and not negative, got ${weight.toString()}`);
     }
     total = total.plus(weight);
   }
@@ -122,10 +120,7 @@ export const advise = (inputs: AdviceInputs): Advice => {
 
 /** The advice day's close of each holding and each watched stock: its last price on pages read
  * after the close (spec §4.3). A stock whose two pages disagree is refused by name. */
-export const closesFrom = (
-  portfolio: Portfolio,
-  watchlist: Watchlist,
-): ReadonlyMap<string, Money> => {
+export const closesFrom = (portfolio: Portfolio, watchlist: Watchlist): ReadonlyMap<string, Money> => {
   const closes = new Map<string, Money>();
   for (const holding of portfolio.holdings) {
     closes.set(holding.symbol, holding.lastPrice);
@@ -139,8 +134,7 @@ export const closesFrom = (
     const held = closes.get(watched.symbol);
     if (held !== undefined && !held.equals(watched.lastPrice)) {
       throw new Error(
-        `${watched.symbol}'s last price is ${held.toString()} on the portfolio and ` +
-          `${watched.lastPrice.toString()} on the watchlist`,
+        `${watched.symbol}'s last price is ${held.toString()} on the portfolio and ` + `${watched.lastPrice.toString()} on the watchlist`,
       );
     }
     closes.set(watched.symbol, watched.lastPrice);
