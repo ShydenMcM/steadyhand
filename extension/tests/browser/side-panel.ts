@@ -17,7 +17,8 @@ import { findImage, type Picture, type Point } from "../lib/find-image.ts";
 // on the toolbar is never clicked. The pictures were cut from CI screenshots
 // (Xvfb 1280x800) with the pointer away from them: a hovered or pressed button is drawn on grey,
 // not the toolbar's white (Edge's first cut was hovered and never matched, PR #509). When a
-// browser redraws them, the test fails naming the picture it cannot find.
+// browser redraws them, the test fails naming the picture it cannot find; Edge 159 redrew its
+// Extensions button, cut again from CI's screen of run 50261577677 (#643).
 
 const TOOLBAR = new URL("fixtures/toolbar/", import.meta.url);
 /** The extension's tile, 16x16, as the browser draws it for an extension with no icon. */
@@ -91,7 +92,10 @@ const lookFor = async (
   top = 0,
 ): Promise<{ name: string; at: Point }> => {
   const seen: string[] = [];
-  for (let waited = 0; waited <= SCREEN_CEILING_MS; waited += LOOK_EVERY_MS) {
+  // Wall time, not loop steps: one look at the screen takes longer than LOOK_EVERY_MS, and
+  // counting steps ran past the test's own timeout with no error and no screen saved (#643).
+  const started = Date.now();
+  for (let waited = 0; waited <= SCREEN_CEILING_MS; waited = Date.now() - started) {
     const now = screen();
     seen.length = 0;
     for (const { name, picture } of wanted) {
@@ -111,7 +115,8 @@ const lookFor = async (
 
 /** The panel's page as the browser opened it, reached over DevTools within the ceiling. */
 const panelIn = async (browser: Browser, path: string): Promise<Page> => {
-  for (let waited = 0; waited <= SCREEN_CEILING_MS; waited += LOOK_EVERY_MS) {
+  const started = Date.now();
+  for (let waited = 0; waited <= SCREEN_CEILING_MS; waited = Date.now() - started) {
     for (const context of browser.contexts()) {
       const panel = context.pages().find((page) => page.url().endsWith(path));
       if (panel !== undefined) {
