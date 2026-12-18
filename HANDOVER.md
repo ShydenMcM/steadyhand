@@ -32,11 +32,13 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 ## Night log
 
 - 00:20 WIB: PR #661 opened (draft), probe round 1 pushed. Inventory and parked steps on #636.
+- 00:45 WIB: progress page refreshed. Probe files for rounds 2 to 4 drafted in the session scratchpad (lost on /clear; trivial to rewrite: a type error in a test file, a `let` never reassigned, an unformatted JSON file).
+- If this session is gone: its round-1 waiter died with it. Read round 1 with `gh run list --branch 636-template-ci`.
 
 ## Resume steps
 
 1. `ListAgents`; read messages from repo-template-6e. Register with the night watcher if the night is on.
 2. `git switch 636-template-ci`; read PR #661's runs on the head (`gh run list --branch 636-template-ci`); continue the red-first rounds above.
-3. Progress page: https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (public: `shared_live: public`, title "Steadyhand Road to Release"; edit_version). Not yet refreshed for 2026-12-19.
+3. Progress page: https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (public: `shared_live: public`, title "Steadyhand Road to Release"; edit_version). Refreshed 2026-12-19 00:45 WIB (version 1797614766-2ed5).
 
 Progress (`.superpowers/sdd/estimates/progress.py`, 2026-12-18 21:26 WIB): EXT first release 24 of 27 stories (89%), 21 points left; no pace-based ETA (the three left wait on the broker and store accounts). Board: 210 of 218 closed, 50 open points.
