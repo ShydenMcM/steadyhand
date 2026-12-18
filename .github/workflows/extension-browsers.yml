@@ -38,7 +38,8 @@ jobs:
       # The runner image's version names the apt cache, so a new image downloads afresh (#610).
       - id: image
         run: |
-          echo "version=${ImageOS}-${ImageVersion}" >> "$GITHUB_OUTPUT"
+          # The runner sets ImageOS and ImageVersion; printenv reads them without shellcheck taking them for unset.
+          echo "version=$(printenv ImageOS)-$(printenv ImageVersion)" >> "$GITHUB_OUTPUT"
       # Chromium at the version the locked @playwright/test names, kept between runs under it
       # (#610). Chrome and Edge are the stable channels, so they still come from their source.
       - id: playwright
