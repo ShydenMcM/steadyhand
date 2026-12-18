@@ -45,6 +45,7 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 - 00:57 WIB: round 7 build red; round 8 (cb59916, minimist 1.2.5 devDependency) pushed. After it: `npm uninstall minimist` in extension/, retitle the PR `ci: …`, push, expect every check green but sonarcloud (needs Shyden's setup).
 - 01:00 WIB: round 8 audit + dependency review red. All probes removed (8d4da52), PR retitled `ci: …`; clean run started. Only sonarcloud is unproven (Shyden's setup).
 - 01:03 WIB: clean run on 8d4da52 green except sonarcloud (SONAR_TOKEN missing). Codecov upload succeeded without the app (item 2 may be unneeded). #636 waits on Shyden's setup (Parked) and on the template's extension release.
+- Unsent: repo-template-6e is gone (restarted overnight; new name unknown). Tell the repo-template session: #661 green but SonarCloud; npm-ci.ts needs `allowScripts` for esbuild, which docs/adopting.md does not say; the Codecov upload passed without the app; auto-merge is wired but needs repo-setup.ts first.
 - If this session is gone: its round-1 waiter died with it. Read round 1 with `gh run list --branch 636-template-ci`.
 
 ## Resume steps
