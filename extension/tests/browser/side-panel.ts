@@ -85,6 +85,22 @@ const pause = (ms: number): Promise<void> =>
     setTimeout(resolve, ms);
   });
 
+/** SCREEN_CEILING_MS of real time, counted by a timer: one look at the screen takes longer than
+ * LOOK_EVERY_MS, so counting loop steps ran past the test's own timeout with no error and no
+ * screen saved (#643). A timer, not a clock read, which unit files may not do. */
+const startCeiling = (): { passed: () => boolean; stop: () => void } => {
+  let passed = false;
+  const timer = setTimeout(() => {
+    passed = true;
+  }, SCREEN_CEILING_MS);
+  return {
+    passed: () => passed,
+    stop: () => {
+      clearTimeout(timer);
+    },
+  };
+};
+
 /** The one place each picture shows below *top* (pixels from the screen's top), looked for until
  * one of them shows or the ceiling passes. */
 const lookFor = async (
@@ -92,21 +108,23 @@ const lookFor = async (
   top = 0,
 ): Promise<{ name: string; at: Point }> => {
   const seen: string[] = [];
-  // Wall time, not loop steps: one look at the screen takes longer than LOOK_EVERY_MS, and
-  // counting steps ran past the test's own timeout with no error and no screen saved (#643).
-  const started = Date.now();
-  for (let waited = 0; waited <= SCREEN_CEILING_MS; waited = Date.now() - started) {
-    const now = screen();
-    seen.length = 0;
-    for (const { name, picture } of wanted) {
-      const places = findImage(now, picture).filter((place) => place.y > top);
-      seen.push(`${name}: ${String(places.length)}`);
-      const [at] = places;
-      if (places.length === 1 && at !== undefined) {
-        return { name, at };
+  const ceiling = startCeiling();
+  try {
+    do {
+      const now = screen();
+      seen.length = 0;
+      for (const { name, picture } of wanted) {
+        const places = findImage(now, picture).filter((place) => place.y > top);
+        seen.push(`${name}: ${String(places.length)}`);
+        const [at] = places;
+        if (places.length === 1 && at !== undefined) {
+          return { name, at };
+        }
       }
-    }
-    await pause(LOOK_EVERY_MS);
+      await pause(LOOK_EVERY_MS);
+    } while (!ceiling.passed());
+  } finally {
+    ceiling.stop();
   }
   throw new Error(
     `after ${String(SCREEN_CEILING_MS)} ms the screen shows none of these exactly once (${seen.join(", ")}): the browser drew its toolbar differently, so the pictures in tests/browser/fixtures/toolbar need cutting again`,
@@ -115,15 +133,19 @@ const lookFor = async (
 
 /** The panel's page as the browser opened it, reached over DevTools within the ceiling. */
 const panelIn = async (browser: Browser, path: string): Promise<Page> => {
-  const started = Date.now();
-  for (let waited = 0; waited <= SCREEN_CEILING_MS; waited = Date.now() - started) {
-    for (const context of browser.contexts()) {
-      const panel = context.pages().find((page) => page.url().endsWith(path));
-      if (panel !== undefined) {
-        return panel;
+  const ceiling = startCeiling();
+  try {
+    do {
+      for (const context of browser.contexts()) {
+        const panel = context.pages().find((page) => page.url().endsWith(path));
+        if (panel !== undefined) {
+          return panel;
+        }
       }
-    }
-    await pause(LOOK_EVERY_MS);
+      await pause(LOOK_EVERY_MS);
+    } while (!ceiling.passed());
+  } finally {
+    ceiling.stop();
   }
   throw new Error(
     `the click on the extension's button opened no page ending ${path} within ${String(SCREEN_CEILING_MS)} ms`,
