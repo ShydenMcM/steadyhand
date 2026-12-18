@@ -1,83 +1,82 @@
+# Dependency updates for every ecosystem this repo carries, plus the Actions themselves, as repo-template's
+# v0.4.3 lays them out (docs/adopting.md step 2). No updater names a target-branch: every pull request goes to
+# the default branch. Each waits 7 days before proposing a new version (zizmor's dependabot-cooldown audit);
+# security updates are not delayed. Refs #636.
 version: 2
 updates:
-  - package-ecosystem: "uv"
-    directory: "/"
-    target-branch: "develop"
+  # The extension and its npm workspaces, each listed by name: GitHub's docs say an entry reads its listed
+  # directories, and are silent on workspaces (shyden-labs/repo-template#359).
+  - package-ecosystem: 'npm'
+    directories:
+      ['/extension', '/extension/packages/core', '/extension/packages/readers', '/extension/packages/history', '/extension/packages/shell']
     schedule:
-      interval: "weekly"
-    commit-message:
-      prefix: "chore(deps)"
-    groups:
-      python-minor-and-patch:
-        update-types: ["minor", "patch"]
-
-  - package-ecosystem: "github-actions"
-    directory: "/"
-    target-branch: "develop"
-    schedule:
-      interval: "weekly"
-    commit-message:
-      prefix: "chore(deps)"
-    groups:
-      # Dependabot treats actions/cache, actions/cache/restore and actions/cache/save as
-      # separate dependencies. This group moves every sub-path of one repo together. Dependabot
-      # does not take the first group that matches: it scores them, and a group with no patterns
-      # outranks any wildcard, so the patch group excludes these by the same pattern (#349).
-      actions-cache:
-        patterns: ["actions/cache*"]
-      actions-patch:
-        update-types: ["patch"]
-        exclude-patterns: ["actions/cache*"]
-
-  - package-ecosystem: "npm"
-    directory: "/extension"
-    target-branch: "develop"
-    schedule:
-      interval: "weekly"
-    commit-message:
-      prefix: "chore(deps)"
-    # @types/node describes the Node that CI runs (docker/node/Dockerfile, read before
-    # setup-node), so a new major
-    # would let tsc accept an API CI's Node lacks (#270). It moves with the runtime, by hand.
+      interval: 'weekly'
+    # @types/node describes the Node that CI runs (docker/node/Dockerfile), so a new major would let tsc
+    # accept an API CI's Node lacks (#270). It moves with the runtime, by hand.
     ignore:
-      - dependency-name: "@types/node"
-        update-types: ["version-update:semver-major"]
-      # Each next breaking line below is refused by a peer range in the lock, so a pull request
-      # moving to it cannot install (#350). The supply-chain guard turns red when the peer widens
-      # its range, and the entry goes. Dependabot reads 0.28 to 0.29 as minor, hence `versions`.
-      - dependency-name: "esbuild" # vite: ^0.27.0 || ^0.28.0
-        versions: [">=0.29.0"]
-      - dependency-name: "@playwright/test" # @shyden-labs/playwright-devices: ^1.65.1
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "acorn" # acorn-jsx: ^6.0.0 || ^7.0.0 || ^8.0.0
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "eslint" # typescript-eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "typescript" # typescript-eslint: >=4.8.4 <6.1.0
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "vite" # vitest: ^6.0.0 || ^7.0.0 || ^8.0.0
-        update-types: ["version-update:semver-major"]
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      # Each next breaking line below is refused by a peer range in the lock, so a pull request moving to it
+      # cannot install (#350). Dependabot reads 0.28 to 0.29 as minor, hence `versions`.
+      - dependency-name: 'esbuild' # vite: ^0.27.0 || ^0.28.0
+        versions: ['>=0.29.0']
+      - dependency-name: '@playwright/test' # @shyden-labs/playwright-devices: ^1.65.1
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'acorn' # acorn-jsx: ^6.0.0 || ^7.0.0 || ^8.0.0
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'eslint' # typescript-eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'typescript' # typescript-eslint: >=4.8.4 <6.1.0
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'vite' # vitest: ^6.0.0 || ^7.0.0 || ^8.0.0
+        update-types: ['version-update:semver-major']
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 10
     groups:
-      # vitest and @vitest/coverage-v8 each pin the other's exact version, so a PR moving one
-      # alone cannot install. This group moves them together. Dependabot scores the groups that
-      # match rather than taking the first, and a group with no patterns outranks any wildcard,
-      # so the catch-all excludes them by the same patterns (#349).
+      # Vitest and @vitest/coverage-v8 each pin the other's exact version, so they move in one pull request.
       vitest:
-        patterns: ["vitest", "@vitest/*"]
-      npm-minor-and-patch:
-        update-types: ["minor", "patch"]
-        exclude-patterns: ["vitest", "@vitest/*"]
+        patterns:
+          - 'vitest'
+          - '@vitest/*'
+      # Dependabot scores groups rather than reading them in order, so the catch-all names what each
+      # pattern group holds, or a patch bump of one of them could land here alone.
+      patch-updates:
+        update-types:
+          - 'patch'
+        exclude-patterns:
+          - 'vitest'
+          - '@vitest/*'
 
-  # The exact Node CI runs (#443, as shyden-labs/repo-template#143): Dependabot opens one pull
-  # request per Node release. A new major moves by hand, with @types/node, through the
-  # aligning-versions-across-projects skill.
-  - package-ecosystem: "docker"
-    directory: "/docker/node"
-    target-branch: "develop"
+  # Keeps repo-template current: Dependabot reads each reusable-workflow call's SHA and version comment and
+  # opens a pull request when the template releases (shyden-labs/repo-template#361).
+  - package-ecosystem: 'github-actions'
+    directories: ['/']
     schedule:
-      interval: "weekly"
-    commit-message:
-      prefix: "chore(deps)"
+      interval: 'weekly'
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 10
+    groups:
+      # Dependabot treats actions/cache, actions/cache/restore and actions/cache/save as three dependencies;
+      # this group moves every sub-path together, and patch-updates excludes its pattern so only it can.
+      actions-subpaths:
+        patterns:
+          - 'actions/cache*'
+      patch-updates:
+        update-types:
+          - 'patch'
+        exclude-patterns:
+          - 'actions/cache*'
+
+  # The exact Node CI runs: one pull request per Node release. Majors are chosen.
+  - package-ecosystem: 'docker'
+    directory: '/docker/node'
+    schedule:
+      interval: 'weekly'
     ignore:
-      - dependency-name: "node"
-        update-types: ["version-update:semver-major"]
+      - dependency-name: 'node'
+        update-types:
+          - 'version-update:semver-major'
+    cooldown:
+      default-days: 7

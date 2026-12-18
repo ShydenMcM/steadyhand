@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { NOTE_CODES } from "@steadyhand/core";
 import { expect, test } from "vitest";
 import { lessonFrom, type Lesson } from "../src/lesson-text.ts";
@@ -7,7 +6,7 @@ import { catalogue, LESSONS } from "../src/lessons.ts";
 // The lessons the extension ships (#244, spec §13): the Python course's lessons, less those that
 // describe what the extension does not do, eighteen rewritten for it, and eight new.
 
-/** Kept as written: their text is the Python lesson's, word for word. */
+/** Kept as written from the Python course (removed in #636; git history keeps it). */
 const AS_WRITTEN = [
   "costs.sale_tax",
   "costs.stamp_duty",
@@ -57,22 +56,13 @@ const NEW = [
 
 const ALL: readonly Lesson[] = LESSONS.flatMap((module) => module.lessons);
 
-/** Where the Python course keeps each lesson, by its package. */
-const PYTHON = new URL("../../../../packages/", import.meta.url);
-const pythonLesson = (id: string): Lesson => {
-  for (const place of [
-    "steadyhand-idx/src/steadyhand_idx/training/lessons/en/",
-    "steadyhand/src/steadyhand/training/lessons/en/",
-  ]) {
-    try {
-      return lessonFrom(readFileSync(new URL(`${place}${id}.md`, PYTHON), "utf8"));
-    } catch (failure) {
-      if (!String(failure).includes("ENOENT")) {
-        throw failure;
-      }
-    }
+/** The shipped lesson with this id; a missing one fails the test naming it. */
+const shippedLesson = (id: string): Lesson => {
+  const lesson = ALL.find((one) => one.id === id);
+  if (lesson === undefined) {
+    throw new Error(`no shipped lesson ${id}`);
   }
-  throw new Error(`no Python lesson ${id}`);
+  return lesson;
 };
 
 /** Every piece of text a lesson shows, its title and summary first. */
@@ -152,27 +142,15 @@ test("every note a lesson explains is one of the core's codes", () => {
   expect(ALL.flatMap((lesson) => lesson.explains.filter((code) => !codes.has(code)))).toEqual([]);
 });
 
-test.each(AS_WRITTEN)("%s is the Python lesson's text, word for word", (id) => {
-  const shipped = ALL.find((lesson) => lesson.id === id);
-  const python = pythonLesson(id);
-  expect([shipped?.title, shipped?.summary, shipped?.blocks]).toEqual([
-    python.title,
-    python.summary,
-    python.blocks,
-  ]);
-});
-
 test.each(ALL.map((lesson) => lesson.id))(
   "%s names no backtest, paper trading, Yahoo, command line, configuration or data folder",
   (id) => {
-    expect(
-      forbiddenIn(ALL.find((lesson) => lesson.id === id) ?? ALL[0] ?? pythonLesson(id)),
-    ).toEqual([]);
+    expect(forbiddenIn(shippedLesson(id))).toEqual([]);
   },
 );
 
 test.each(ALL.map((lesson) => lesson.id))("%s never advises, nor speaks as we or me", (id) => {
-  const words = textsOf(ALL.find((lesson) => lesson.id === id) ?? pythonLesson(id)).flatMap(
+  const words = textsOf(shippedLesson(id)).flatMap(
     (text) => text.match(/recommend|we\s+suggest|\b(?:we|us|our|ours|me|my)\b/giu) ?? [],
   );
   expect(words).toEqual([]);
@@ -227,7 +205,7 @@ test("a lesson in a module the course does not have is refused, naming both", ()
 test.each(ALL.map((lesson) => lesson.id))(
   "%s sends the reader to no next lesson that does not ship",
   (id) => {
-    const lesson = ALL.find((one) => one.id === id) ?? pythonLesson(id);
+    const lesson = shippedLesson(id);
     const next = ALL.some(
       (one) => one.module === lesson.module && one.position === lesson.position + 1,
     );
@@ -238,7 +216,7 @@ test.each(ALL.map((lesson) => lesson.id))(
 // The exemption ships (#255): the dividend tax lesson sends the reader to it, and no longer says
 // steadyhand does not track it (#573).
 test("tax.dividend sends the reader to the exemption lesson and never says it is untracked", () => {
-  const lesson = ALL.find((one) => one.id === "tax.dividend") ?? pythonLesson("tax.dividend");
+  const lesson = shippedLesson("tax.dividend");
   const next = ALL.find(
     (one) => one.module === lesson.module && one.position === lesson.position + 1,
   );
