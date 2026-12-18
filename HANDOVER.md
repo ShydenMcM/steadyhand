@@ -48,6 +48,6 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 
 1. `ListAgents`; read messages from repo-template-6e. Register with the night watcher if the night is on.
 2. `git switch 636-template-ci`; read PR #661's runs on the head (`gh run list --branch 636-template-ci`); continue the red-first rounds above.
-3. Progress page: https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (public: `shared_live: public`, title "Steadyhand Road to Release"; edit_version). Refreshed 2026-12-19 00:35 WIB (version 1797615261-8a6c).
+3. Progress page: https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (public: `shared_live: public`, title "Steadyhand Road to Release"; edit_version). Refreshed 2026-12-19 00:56 WIB (version 1797616580-a0a4).
 
 Progress (`.superpowers/sdd/estimates/progress.py`, 2026-12-18 21:26 WIB): EXT first release 24 of 27 stories (89%), 21 points left; no pace-based ETA (the three left wait on the broker and store accounts). Board: 210 of 218 closed, 50 open points.
