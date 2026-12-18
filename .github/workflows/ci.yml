@@ -583,7 +583,7 @@ jobs:
         working-directory: extension
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: reports/msedge.json
-        run: npm run test:browser -- --project=msedge --reporter=list,json
+        run: npm run test:browser -- --project=msedge --reporter=list,json --trace on -g "day.s reading names"
       # One suite, unchanged on every browser (#579, shyden-labs/playwright-devices#16): what each
       # browser should run, from the spec files, against what each ran: nothing skipped, failed or
       # flaky, and a test only some browsers run carries its group's tag and a reason.
