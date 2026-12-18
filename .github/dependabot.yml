@@ -32,6 +32,9 @@ updates:
         update-types: ['version-update:semver-major']
     cooldown:
       default-days: 7
+      # Shyden Labs' own packages are taken at once (#579); the wait is for other people's releases.
+      exclude:
+        - '@shyden-labs/*'
     open-pull-requests-limit: 10
     groups:
       # Vitest and @vitest/coverage-v8 each pin the other's exact version, so they move in one pull request.
@@ -56,6 +59,10 @@ updates:
       interval: 'weekly'
     cooldown:
       default-days: 7
+      # The template's own releases are proven by its self-test and arrive at once; the wait is for other
+      # people's releases (shyden-labs/repo-template#413).
+      exclude:
+        - 'shyden-labs/*'
     open-pull-requests-limit: 10
     groups:
       # Dependabot treats actions/cache, actions/cache/restore and actions/cache/save as three dependencies;
@@ -63,11 +70,16 @@ updates:
       actions-subpaths:
         patterns:
           - 'actions/cache*'
+      # Every template workflow called moves in one pull request, minor releases included.
+      repo-template:
+        patterns:
+          - 'shyden-labs/repo-template*'
       patch-updates:
         update-types:
           - 'patch'
         exclude-patterns:
           - 'actions/cache*'
+          - 'shyden-labs/repo-template*'
 
   # The exact Node CI runs: one pull request per Node release. Majors are chosen.
   - package-ecosystem: 'docker'
