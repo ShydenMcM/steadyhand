@@ -37,6 +37,7 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 - Round 1 read: workflow-lint, browsers and pr-title red on their probes; verify and integration failed at Install (npm install-scripts warning for esbuild). Fixed in 6248480 (`allowScripts` denies esbuild, fsevents); re-probing unit, coverage and integration on that head. Evidence on PR #661.
 - #245 rewording drafted and parked on #245.
 - Round 1b: unit and integration red on their probes; build, format, lint, typecheck passed on CI. Round 2 (389d6bd, uncovered `packages/core/src/probe-uncovered.ts`) pushed for the coverage threshold. Next: R3 guards (a `number` declaration in core, covered by a probe test), R4 typecheck, R5 lint, R6 format, R7 build, R8 audit + dependency review.
+- 00:38 WIB (clock read): round 2 coverage threshold red; a real SC2154 finding in extension-browsers.yml fixed (printenv). Round 3 (4007868, guards: `number` in core) pushed.
 - If this session is gone: its round-1 waiter died with it. Read round 1 with `gh run list --branch 636-template-ci`.
 
 ## Resume steps
