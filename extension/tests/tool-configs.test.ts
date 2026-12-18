@@ -53,6 +53,25 @@ test('ESLint ignores the build and coverage output, then applies each rule set i
         parserOptions: { projectService: true, tsconfigRootDir: join(import.meta.dirname, '..') },
       },
     },
+    // repo-template's own entries (#636): an unused disable comment is an error, and these two rules.
+    { linterOptions: { reportUnusedDisableDirectives: 'error' } },
+    {
+      rules: {
+        '@typescript-eslint/restrict-template-expressions': [
+          'error',
+          {
+            allowAny: false,
+            allowArray: false,
+            allowBoolean: false,
+            allowNever: false,
+            allowNullish: false,
+            allowNumber: true,
+            allowRegExp: false,
+          },
+        ],
+        '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
+      },
+    },
   ]);
 });
 
