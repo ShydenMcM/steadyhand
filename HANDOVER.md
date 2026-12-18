@@ -36,6 +36,7 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 - 00:45 WIB: progress page refreshed. Probe files for rounds 2 to 4 drafted in the session scratchpad (lost on /clear; trivial to rewrite: a type error in a test file, a `let` never reassigned, an unformatted JSON file).
 - 01:05 WIB: round 1 read: workflow-lint, browsers and pr-title red on their probes; verify and integration failed at Install (npm install-scripts warning for esbuild). Fixed in 6248480 (`allowScripts` denies esbuild, fsevents); re-probing unit, coverage and integration on that head. Evidence on PR #661.
 - 01:15 WIB: #245 rewording drafted and parked on #245.
+- 01:35 WIB: round 1b: unit and integration red on their probes; build, format, lint, typecheck passed on CI. Round 2 (389d6bd, uncovered `packages/core/src/probe-uncovered.ts`) pushed for the coverage threshold. Next: R3 guards (a `number` declaration in core, covered by a probe test), R4 typecheck, R5 lint, R6 format, R7 build, R8 audit + dependency review.
 - If this session is gone: its round-1 waiter died with it. Read round 1 with `gh run list --branch 636-template-ci`.
 
 ## Resume steps
