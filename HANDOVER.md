@@ -43,6 +43,7 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 - 00:51 WIB: round 5 lint red (prefer-const); round 6 (716ba65, format: extension/probe-format.json) pushed. Round 7 plan: a missing import in packages/shell/src/content-script.ts so esbuild fails.
 - 00:54 WIB: round 6 format red; round 7 (a2e4d63, build: missing import in content-script.ts, REVERT that line) pushed. Round 8: a devDependency with a known advisory, for npm audit and dependency review.
 - 00:57 WIB: round 7 build red; round 8 (cb59916, minimist 1.2.5 devDependency) pushed. After it: `npm uninstall minimist` in extension/, retitle the PR `ci: …`, push, expect every check green but sonarcloud (needs Shyden's setup).
+- 01:00 WIB: round 8 audit + dependency review red. All probes removed (8d4da52), PR retitled `ci: …`; clean run started. Only sonarcloud is unproven (Shyden's setup).
 - If this session is gone: its round-1 waiter died with it. Read round 1 with `gh run list --branch 636-template-ci`.
 
 ## Resume steps
