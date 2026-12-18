@@ -24,8 +24,8 @@ Record each round's run id and the failing step's name on PR #661.
 ## Parked for Shyden
 
 On #636 (comment 7848080175). Admin steps before #661 can merge:
-1. SonarCloud organization for ShydenMcM (key assumed `shydenmcm`, project `ShydenMcM_steadyhand`), import steadyhand, `SONAR_TOKEN` repo secret.
-2. Install the Codecov app on ShydenMcM/steadyhand.
+1. SonarCloud organization for ShydenMcM (key assumed `shydenmcm`, project `ShydenMcM_steadyhand`), import steadyhand, `SONAR_TOKEN` as a repo secret and as a Dependabot secret (the template's check says both).
+2. Install the Codecov app on ShydenMcM/steadyhand (the upload already succeeded without it on 8d4da52: check whether Codecov shows the report before doing this).
 3. Settings > Actions > Policies: "Require lockfile".
 4. After the checks have run: repo-template's `repo-setup.ts` for ShydenMcM/steadyhand `--kind starter` (replaces develop's classic required checks).
 5. **#245 rewording (#636 AC6)**: proposed on #245 (comment 7848189180) for the template's extension kind, with questions A (drop the build-twice check for attestation, recommended) and B (drop the old logs-workflow AC6, recommended). Approve or change before it is edited.
@@ -44,6 +44,7 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 - 00:54 WIB: round 6 format red; round 7 (a2e4d63, build: missing import in content-script.ts, REVERT that line) pushed. Round 8: a devDependency with a known advisory, for npm audit and dependency review.
 - 00:57 WIB: round 7 build red; round 8 (cb59916, minimist 1.2.5 devDependency) pushed. After it: `npm uninstall minimist` in extension/, retitle the PR `ci: …`, push, expect every check green but sonarcloud (needs Shyden's setup).
 - 01:00 WIB: round 8 audit + dependency review red. All probes removed (8d4da52), PR retitled `ci: …`; clean run started. Only sonarcloud is unproven (Shyden's setup).
+- 01:03 WIB: clean run on 8d4da52 green except sonarcloud (SONAR_TOKEN missing). Codecov upload succeeded without the app (item 2 may be unneeded). #636 waits on Shyden's setup (Parked) and on the template's extension release.
 - If this session is gone: its round-1 waiter died with it. Read round 1 with `gh run list --branch 636-template-ci`.
 
 ## Resume steps
