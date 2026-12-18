@@ -41,6 +41,17 @@ jobs:
     secrets:
       sonar-token: ${{ secrets.SONAR_TOKEN }}
 
+  # DEV: the extension built from this pull request, kept on the run as the `extension-dev` artifact, to
+  # download, unzip and load unpacked (#636 AC2).
+  extension-dev:
+    permissions:
+      contents: read
+    uses: shyden-labs/repo-template/.github/workflows/extension-dev.yml@892bd9e2015e871368263fc0d5718189d58faafe # v0.4.3
+    with:
+      working-directory: extension
+      build-command: npm run release:build
+      artifact-path: release/extension.zip
+
   # GitHub's checker and shellcheck, zizmor and the lockfile check, on every workflow and action.
   workflow-lint:
     permissions:

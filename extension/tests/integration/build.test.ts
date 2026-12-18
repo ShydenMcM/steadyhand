@@ -1,9 +1,11 @@
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { mkdtemp, readdir, readFile, rm, utimes } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import * as esbuild from "esbuild";
 import { build, ENTRY_POINTS } from "../../build.ts";
+import { zip } from "../../zip.ts";
 import { adviceWords, scan, webScripts } from "../lib/bundle-scan.ts";
 
 let outdir = "";
@@ -35,6 +37,25 @@ test("the build emits each entry point's bundle, the manifest and the panel page
     "side-panel.html",
     "side-panel.js",
   ]);
+});
+
+// The one zip DEV, TEST and PROD take (#636 AC2), made by the real zip program: the manifest at its
+// root, where Chrome looks for it, and the same bytes whenever the same files are packed.
+test("the zip holds every built file at its root, with the same bytes however late it is packed", async () => {
+  const folder = await output();
+  const release = await mkdtemp(join(tmpdir(), "steadyhand-release-"));
+  try {
+    const target = join(release, "extension.zip");
+    zip(folder, target, execFileSync);
+    const first = await readFile(target);
+    const listed = execFileSync("unzip", ["-Z1", target], { encoding: "utf8" }).trim().split("\n");
+    expect(listed).toEqual((await readdir(folder)).sort());
+    await utimes(join(folder, "manifest.json"), new Date(), new Date());
+    zip(folder, target, execFileSync);
+    expect(first.equals(await readFile(target))).toBe(true);
+  } finally {
+    await rm(release, { recursive: true, force: true });
+  }
 });
 
 test.each(ENTRY_POINTS)("%s is one self-contained script, no module syntax left", async (name) => {
