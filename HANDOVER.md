@@ -1,27 +1,42 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-18 20:15 WIB, session steadyhand-5c close-out, fully auto. Current state only. Older content: `git show f2a38ad:HANDOVER.md`.
+**Updated:** 2026-12-19 00:40 WIB, session steadyhand-5c, OVERNIGHT (Shyden asleep since about 00:10 WIB; follow `~/.claude/skills/goodnight/SKILL.md`, Overnight rules, until /goodmorning). Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
-**FREEZE (Shyden, 2026-12-07)** still holds for new work until the new CI (#636). Lifted on 2026-12-18 for #643, #646, #647 (follow-ups #651, #654, #656), #657 (Shyden: "Yes, take #657") and PR 637 as #659 (Shyden: "Update and merge"). repo-template-6e: when it messages that v0.3.2 is out, implement #636 at once. Checked 2026-12-18: latest repo-template release v0.3.1; repo-template#318 and #361 open.
-
-**Direction (#214):** a TypeScript Chrome extension reading the user's broker page. The broker readers (#242, #243) and the release (#245) wait on the broker account; #245 also waits on the Chrome Web Store developer account (Shyden registers it; tell repo-template-6e when it is open).
+**Freeze (Shyden, 2026-12-07):** still holds for new work, except #636, which is now under way (Shyden, 2026-12-18: "Start #636 now").
 
 ## State
 
-- develop = origin/develop (c7116c2). This file is on `docs/handover-2026-12-08` (develop merged in).
-- **#659 done**: PR 637 merged green on head 13a23877, shut by hand with evidence.
-- **#657 done**: PR #660 merged (c7116c2): `shippedTables()` reads the rule files once; a profile had put 45% of the slowest panel test in re-parsing the holiday calendar on every redraw. Panel tests ~10x faster at equal load; slowest unit test 924 → 248 ms. Shut by hand with each AC's evidence (AC1 reworded with Shyden's approval).
-- Board: #635 Priority set P1, #657 set P0 (a defect, filed P3 by mistake).
-- Clean-up pass done 2026-12-18: 8 expired backups removed.
+- develop = origin/develop (c7116c2). This file is on `docs/handover-2026-12-08`.
+- **#636 in PR #661 (draft)**, branch `636-template-ci`, base develop:
+  - f3b130c: the switch. `pull-request.yml` calls repo-template v0.4.2 (`b3d8e18d…`) checks, sonarcloud, workflow-lint and dependabot-automerge on `working-directory: extension`. Temporary `extension-browsers.yml` holds the browser suite until shyden-labs/repo-template#379. New `dependabot.yml` (template layout), `actions.lock`. Removed: `ci.yml`, `deploy-test.yml`, `release-cut.yml`, `.githooks`, all Python (packages, pyproject, uv.lock, tests, scripts), `extension/audit.ts`. `extension/package.json`: `test:coverage` = unit then guards; coverage writes lcov. Two shell tests lost only their Python parity checks. README rewritten.
+  - 2f8f07c: **probe round 1 (to revert before merge)**: failing unit, integration and browser tests, `.github/workflows/probe-red.yml` (shellcheck SC2086), and the PR title has no Conventional Commits prefix (pr-title probe).
+  - Local on f3b130c: lint, format, typecheck, unit (4326 passed) green. Guards were not run locally (CI's suite); one guards hook timed out at load 20 locally, so CI judges it.
+- Shyden's rulings this session: checks now, release later (ACs 2 to 4 wait on the template's extension kind, shyden-labs/repo-template#318, merged to its main, not released; repo-template-6e sends the tag); delete the Python code; drop the old release path, keep the browser suite; SonarCloud in a new organization for ShydenMcM.
+
+## Red-first plan for AC1 (each new check seen red)
+
+The template's verify job runs its steps in order and stops at the first failure, so each round's probe targets the last step still unproven:
+- R1 (2f8f07c): unit/coverage, integration, browsers, workflow-lint, pr-title.
+- R2: typecheck. R3: lint. R4: format. R5: build. R6: npm audit and dependency review (a devDependency with a known advisory).
+- Then revert every probe, retitle the PR with a `ci:` prefix, and get a green run. SonarCloud can't run until Shyden's setup is done (parked).
+Record each round's run id and the failing step's name on PR #661.
+
+## Parked for Shyden
+
+On #636 (comment 7848080175). Admin steps before #661 can merge:
+1. SonarCloud organization for ShydenMcM (key assumed `shydenmcm`, project `ShydenMcM_steadyhand`), import steadyhand, `SONAR_TOKEN` repo secret.
+2. Install the Codecov app on ShydenMcM/steadyhand.
+3. Settings > Actions > Policies: "Require lockfile".
+4. After the checks have run: repo-template's `repo-setup.ts` for ShydenMcM/steadyhand `--kind starter` (replaces develop's classic required checks).
+
+## Night log
+
+- 00:20 WIB: PR #661 opened (draft), probe round 1 pushed. Inventory and parked steps on #636.
 
 ## Resume steps
 
-1. `ListAgents`; read messages from repo-template-6e.
-2. When repo-template sends the #636 steps: #636 at once, tests red first; ask Shyden about #612/#635 then.
-3. Otherwise nothing is unfrozen: ask Shyden.
+1. `ListAgents`; read messages from repo-template-6e. Register with the night watcher if the night is on.
+2. `git switch 636-template-ci`; read PR #661's runs on the head (`gh run list --branch 636-template-ci`); continue the red-first rounds above.
+3. Progress page: https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (public: `shared_live: public`, title "Steadyhand Road to Release"; edit_version). Not yet refreshed for 2026-12-19.
 
-## Progress page
-
-https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (public: edits need `shared_live: public` and the title "Steadyhand Road to Release"; use edit_version).
-
-Progress (`.superpowers/sdd/estimates/progress.py`, 2026-12-18 20:03 WIB): EXT first release 24 of 27 stories (89%), 21 points left; 0 EXT stories closed in 7 days, so no pace-based ETA (the three left wait on the broker and store accounts). Board: 210 of 218 closed, 50 open points; 9 items / 19 points closed since 2026-12-11.
+Progress (`.superpowers/sdd/estimates/progress.py`, 2026-12-18 21:26 WIB): EXT first release 24 of 27 stories (89%), 21 points left; no pace-based ETA (the three left wait on the broker and store accounts). Board: 210 of 218 closed, 50 open points.
