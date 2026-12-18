@@ -27,8 +27,8 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 1. SonarCloud organization for ShydenMcM (key assumed `shydenmcm`, project `ShydenMcM_steadyhand`), import steadyhand, `SONAR_TOKEN` repo secret.
 2. Install the Codecov app on ShydenMcM/steadyhand.
 3. Settings > Actions > Policies: "Require lockfile".
-5. **#245 rewording (#636 AC6)**: proposed on #245 (comment 7848189180) for the template's extension kind, with questions A (drop the build-twice check for attestation, recommended) and B (drop the old logs-workflow AC6, recommended). Approve or change before it is edited.
 4. After the checks have run: repo-template's `repo-setup.ts` for ShydenMcM/steadyhand `--kind starter` (replaces develop's classic required checks).
+5. **#245 rewording (#636 AC6)**: proposed on #245 (comment 7848189180) for the template's extension kind, with questions A (drop the build-twice check for attestation, recommended) and B (drop the old logs-workflow AC6, recommended). Approve or change before it is edited.
 
 ## Night log
 
