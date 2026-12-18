@@ -22,7 +22,7 @@
     "test:coverage": "vitest run --project unit --coverage && vitest run --project guards --mode guards --coverage --coverage.reportsDirectory=coverage/guards",
     "test:integration": "vitest run --project integration",
     "test:browser": "playwright test",
-    "test:smoke": "playwright test --config playwright.smoke.config.ts",
+    "smoke:dev": "playwright test --config playwright.smoke.config.ts",
     "build": "node build.ts",
     "release:build": "npm run build && node zip.ts"
   },
