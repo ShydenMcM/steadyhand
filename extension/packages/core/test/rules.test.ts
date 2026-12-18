@@ -301,3 +301,9 @@ test("a day that is not an ISO date is refused before it is compared", () => {
     rules().requireSupported("2021-1-5");
   }).toThrow(new RulesFileError('day must be a date such as 2021-01-04, got "2021-1-5"'));
 });
+
+test("the shipped rule tables are read once and the same tables are given to every caller", () => {
+  // #657: the side panel asked for them on every redraw, and parsing the holiday calendar
+  // each time took almost half of a panel test's time.
+  expect(shippedTables()).toBe(shippedTables());
+});
