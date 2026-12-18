@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-19 03:50 WIB (clock read), session Steadyhand (was steadyhand-5c), OVERNIGHT (Shyden asleep since about 00:10 WIB; follow `~/.claude/skills/goodnight/SKILL.md`, Overnight rules, until /goodmorning). Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-19 04:01 WIB (clock read), session Steadyhand (was steadyhand-5c), OVERNIGHT (Shyden asleep since about 00:10 WIB; follow `~/.claude/skills/goodnight/SKILL.md`, Overnight rules, until /goodmorning). Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07):** still holds for new work, except #636, which is now under way (Shyden, 2026-12-18: "Start #636 now").
 
@@ -27,10 +27,11 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 1. SonarCloud organization for ShydenMcM (key assumed `shydenmcm`, project `ShydenMcM_steadyhand`), import steadyhand, `SONAR_TOKEN` as a repo secret and as a Dependabot secret (the template's check says both).
 2. Codecov: the report already arrives and shows without the app (API: 100%, 70 files, 9467c87); no status is posted, so install the app only if a Codecov status is to be a required check.
 3. Settings > Actions > Policies: "Require lockfile".
-4. After the checks have run: repo-template's `repo-setup.ts` for ShydenMcM/steadyhand `--kind starter` (replaces develop's classic required checks).
+4. **Corrected:** replace develop's 11 old required checks with the new names: the exact command is in #636's newest comment. (`repo-setup.ts` does not touch develop, and `--kind starter` is wrong for a repo with environments; `--kind web` comes with the switch to one `main`, AC5.)
 5. **#245 rewording (#636 AC6)**: proposed on #245 (comment 7848189180) for the template's extension kind, with questions A (drop the build-twice check for attestation, recommended) and B (drop the old logs-workflow AC6, recommended). Approve or change before it is edited.
 6. **#636 AC2 says "attested"; the template leaves DEV zips unattested on purpose.** Reword AC2 (recommended) or ask the template to attest them. On #636.
 7. **repo-template's next release** (Shyden's word): #636 ACs 3 and 4 wait on it (the store steps will hand projects TEMPLATE_ROOT).
+8. **#612 and #635** describe the old develop/main release model: shut both as not planned when #636 is done (recommended). On #612.
 
 ## Night log
 
@@ -50,11 +51,12 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 - 03:2x-03:34 WIB: watcher resumed the session. The repo-template session is now `shydens-macbook-local-toasty-tower`; findings delivered. #661 moved to v0.4.3 (9467c87). **PR #662**, branch `636-extension-dev`, stacked on 636-template-ci: AC2. `extension/zip.ts`, `npm run release:build`, jobs `extension-dev` and `smoke-dev`. Red seen on run 50381901769, code pushed; smoke-dev seen red on its probe, probe removed, clean run 50383532924 green but sonarcloud; the attached zip matches a local build byte for byte.
 - Store commands for AC3: `node "$TEMPLATE_ROOT/scripts/chrome-web-store.ts" ...`, copy nothing. `test:smoke` is taken by the Playwright smoke and the contract wants that name for the store status: rename then. RELEASING.md still describes the old develop to main cut: rewrite with AC3.
 - 03:50 WIB: third stacked branch `636-local-checks` (on 636-extension-dev): template formatting (181 files), lint rules, husky pre-commit. Merge order when Shyden's setup is done: #661, then the two on top (after each squash merge the next branch takes develop in). `core.hooksPath` is now `extension/.husky/_`.
+- 04:01 WIB: PR #663 green but sonarcloud (run 50385654182). #636 moved to In Progress. The template's TEMPLATE_ROOT change is in its CI (PR shyden-labs/repo-template#412). Two more template bugs proven by dry run and reported to its session: the guide's store command as an npm script is refused for the appended environment name; the hotfix put-back on TEST sees the wrong tag.
 
 ## Resume steps
 
 1. `ListAgents`; read messages from repo-template-6e. Register with the night watcher if the night is on.
 2. Read the three stacked PRs' runs on their heads (#661 `636-template-ci`, #662 `636-extension-dev`, `636-local-checks`); all should be green but sonarcloud. Then ACs 3 and 4 once the template release is out.
-3. Progress page: https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (public: `shared_live: public`, title "Steadyhand Road to Release"; edit_version). Refreshed 2026-12-19 00:56 WIB (version 1797616580-a0a4).
+3. Progress page: https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (public: `shared_live: public`, title "Steadyhand Road to Release"; edit_version). Refreshed 2026-12-19 03:54 WIB (version 1797627201-8ac6).
 
 Progress (`.superpowers/sdd/estimates/progress.py`, 2026-12-18 21:26 WIB): EXT first release 24 of 27 stories (89%), 21 points left; no pace-based ETA (the three left wait on the broker and store accounts). Board: 210 of 218 closed, 50 open points.
