@@ -1,18 +1,19 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-14 15:16 WIB, before a laptop shutdown. Current state only. Older content: `git show d66c859:HANDOVER.md`, and closed handover PR #562.
+**Updated:** 2026-12-18 (WIB), mid-session, fully auto. Current state only. Older content: `git show 3610f3c:HANDOVER.md`.
 
-**FREEZE (Shyden, 2026-12-07):** start NO new work, product or CI, until the new CI is handed over from repo-template and #636 is unblocked. A P0 security fix that can't wait goes to Shyden first. Parked: Dependabot #632 (unchecked, not merged), #612, #635, the steadyhand-release App key step.
+**FREEZE (Shyden, 2026-12-07), lifted for #643 and #646 only** (Shyden 2026-12-18: "yes do what's necessary"): every other new work still waits for the new CI (#636). repo-template-6e (2026-12-18, from Shyden): carry on; when it messages that v0.3.2 is out (after repo-template#390, #382), implement it at once.
 
 **Direction (#214):** a TypeScript Chrome extension reading the user's broker page. The broker readers (#242, #243) and the release (#245) wait on the broker account; #245 also waits on Shyden approving the Chrome Web Store fee.
 
 ## State
 
-- This file is committed on branch `docs/handover-2026-12-08` (pushed; no PR, so no CI). The main checkout is left on that branch. `develop` and `main` match origin (develop d66c859). Run `git switch develop` before any ticket work.
-- `240/slip-backup-2026-11-07` deleted 2026-12-10 (30 days passed; tip c4a8055 in `.superpowers/sdd/backup-240-tip-2026-12-10.txt`). Clean-up pass recorded 2026-12-10 (next due 2026-12-17).
-- 2026-12-12: the shutdown commit is pushed (the four Finder `.DS_Store` files were deleted; pre-push refused them). One docs ticket taken at the Hands-On session's request (shyden-labs/hands-on#5, Shyden approved for every project): #641, the player card under the README title, PR #642 into develop (branch `641/readme-player-card`, head d9556dd, read from git). Judged outside the freeze (docs, not product or CI); tell Shyden if that is wrong. CI result: red only on Edge: 4 browser journeys time out on Edge 159.0.4402.55 (2026-12-10 passed on Edge 158, same runner image). Filed #643 (P0, 5 pts, cause unproven); #641 is blocked by it, Shyden ruled 2026-12-12: #643 WAITS for the new CI (#636); every PR stays red on Edge until then. Hands-On has been told the merge is delayed. Shyden chose fully auto (2026-12-12). With his OK ("you can do it"), GitHub "Blocked by" links were added and read back 2026-12-14: #636 by repo-template#292, #318 and shyden.co.uk#1419; #641 by #643; #643 by #636. Dependabot #632 is closed (not by this session). Blockers #292, #318 and #1419 were all still open at 2026-12-12.
-- No worktrees, stashes, background jobs, Colima or simulator claims. Nothing DEAD.
-- New global rule (2026-12-08): a new branch is made with `git switch -c` in this checkout; no `git worktree add`.
+- **#643** (P0, Edge journeys time out): diagnosis draft PR #648 (branch `643/edge-diagnosis`, never merged) traces one Edge journey on CI (`--trace on -g`). Measured so far (run 50100336543, 2026-12-17, Edge 159.0.4402.55): history passes, every journey hits the 30 s test timeout with no other error and no screen saved, so the hang is not in openSidePanel's screen search (that throws and saves a screen). Next: download `browser-suite-failure` from #648's run, open `trace.zip` (`npx playwright show-trace` or unzip and read `trace.trace`), name the hanging call, fix test-first on a fresh `643/...` branch, close #648 and delete its branch.
+- **#646** (P0, Node 26.13.1 to 26.15.1): branch `646/node-26-15-1`, draft PR #649. Commit 1 changes only the pin test (tests/guards/test_supply_chain.py) to 26.15.1, red first on CI. Next: read `test_the_node_dockerfile_names_node_26_15_1` failing by name on #649, then change `docker/node/Dockerfile` to `FROM node:26.15.1`, push, all green except Edge (#643). Close Dependabot #644 as superseded. Merge waits for #643.
+- **#647** (P2, other packages) filed; blocked by #643.
+- **#636** reworded 2026-12-18 to call repo-template's reusable workflows at a release tag (Shyden approved).
+- Clean-up pass due (~global, last 2026-12-08): not started; local branches checked 2026-12-18, nothing stale.
+- No worktrees, stashes, Colima or simulator claims. A background CI waiter (`scratchpad/wait-runs.sh`) dies with the session: re-read the runs instead.
 
 ## Waiting on
 
@@ -29,10 +30,11 @@
 
 ## Resume steps
 
-1. `ListAgents`; read messages from repo-template-ce and shyden-co-uk-ea (#292, #318, #1419 closed?). At #636's turn: check whether the new CI's browser suite still fails on Edge (#643); fix it test-first if so. Then PR #642: merge develop in, `~/.claude/scripts/pr-verdict.sh 642`; when every required check passed on its head, squash-merge, close #641 by hand after checking line 3 of README on develop, delete the branch, and message hands-on-9c (or the Hands-On session) that it landed.
-2. `git switch develop`. If the handover branch is no longer needed, merge it via a one-commit docs PR or delete it once develop carries a newer handover.
-3. When #636 unblocks: read #636 and the design (repo-template `docs/superpowers/specs/2026-12-07-ci-and-environments-design.md`), ask Shyden about #612/#635, then copy from tag v0.1.0, tests red first.
-4. Dependabot #632: after the switch, or close it in favour of a fresh run.
+1. `ListAgents`. Read #648's run (above), then #649's red run.
+2. #646: Dockerfile change, push, read CI by name; #643: fix from the trace.
+3. When both are green: merge #643's fix, then #646, then #642 (`pr-verdict.sh 642`), close tickets by hand after checking.
+4. When repo-template messages v0.3.2: start #636 at once.
+5. Clean-up pass (`cleanup-done.sh --claim '~global'`).
 
 ## Progress page
 
