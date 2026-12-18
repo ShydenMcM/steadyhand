@@ -26,6 +26,8 @@ const TILE = new URL("extension-tile.png", TOOLBAR);
 /** The Extensions (puzzle) button at rest, 18x20, as each browser draws it: one shows. */
 const EXTENSIONS_BUTTONS = [
   { name: "Chromium's Extensions button", file: "chromium-extensions-button.png" },
+  // Chromium 161 (Playwright 1.66.1) redrew it; Chrome 159 still draws the one above (#647).
+  { name: "Chromium 161's Extensions button", file: "chromium-161-extensions-button.png" },
   { name: "Edge's Extensions button", file: "edge-extensions-button.png" },
 ] as const;
 
