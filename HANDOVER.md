@@ -1,35 +1,37 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-18 19:31 WIB, session close-out, fully auto. Current state only. Older content: `git show 3610f3c:HANDOVER.md`.
+**Updated:** 2026-12-18 2026-12-18 ~20:10 WIB, session steadyhand-5c, fully auto. Current state only. Older content: `git show f2a38ad:HANDOVER.md`.
 
-**FREEZE (Shyden, 2026-12-07)** still holds for new work until the new CI (#636). Shyden lifted it on 2026-12-18 for #643, #646 and #647 only (the follow-ups #651, #654 and #656 came out of those). repo-template-6e (from Shyden): when it messages that v0.3.2 is out (after repo-template#390, #382), implement #636 at once.
+**FREEZE (Shyden, 2026-12-07)** still holds for new work until the new CI (#636). Lifted on 2026-12-18 for #643, #646, #647 (follow-ups #651, #654, #656), then the same day for #657 (Shyden: "Yes, take #657") and for PR 637 as #659 (Shyden: "Update and merge"). repo-template-6e: when it messages that v0.3.2 is out (after repo-template#390, #382), implement #636 at once. Checked 2026-12-18: latest repo-template release v0.3.1; repo-template#318 and #361 open.
 
-**Direction (#214):** a TypeScript Chrome extension reading the user's broker page. The broker readers (#242, #243) and the release (#245) wait on the broker account; #245 also waits on the Chrome Web Store developer account (Shyden approved the US$5 fee in repo-template's session, 2026-12-17; he registers it himself; tell repo-template-6e when it is open).
+**Direction (#214):** a TypeScript Chrome extension reading the user's broker page. The broker readers (#242, #243) and the release (#245) wait on the broker account; #245 also waits on the Chrome Web Store developer account (Shyden registers it; tell repo-template-6e when it is open).
 
 ## State
 
-- develop = origin/develop (915be53). This file is on `docs/handover-2026-12-08` (develop merged in). Only branches: develop, main, this one. No worktrees, stashes, Colima, simulators or background jobs.
-- **Done 2026-12-18, each merged green and shut by hand with evidence:** #643 (Edge 159 button re-cut, timer-based screen ceilings, PR #650), #646 (Node 26.15.1, PR #649), #641 (player card, PR #642), #651 (card at progress.shyden.co.uk, PR #653), #647 (newest setup-node, Playwright 1.66.1 with Chromium 161's button and menu tile, playwright-devices, @types/node, eslint, typescript-eslint, vite; PR #652), #654 (rest of Dependabot 645, PR #655), #656 (fast-check 5; unused amaro and ast-v8-to-istanbul removed; PR #658). Dependabot PRs 638, 644, 645 shut as superseded. #636 reworded to reusable workflows (Shyden approved).
-- **Open, frozen:** #657 (P3, 2 pts): a panel.test.ts unit test failed once in a full local run under load, error text not kept; cause unknown. TypeScript 7 stays held (#350).
-- Clean-up pass ~global recorded 2026-12-18 (nothing removed).
+- develop = origin/develop (915be53). Branches: develop, main, `docs/handover-2026-12-08` (this file), `657/panel-risk-limits` (local, from 915be53, no commits yet). Remote: those plus Dependabot's PR 637 branch.
+- **#659 (P2, 1 pt)**: PR 637 (setup-uv 10.4.0 → 10.4.2). `@dependabot rebase` asked; merge when every check is green on the new head (pr-verdict.sh 637), then shut #659 by hand with the evidence.
+- **#657 (now P0: a defect; it was filed P3 by mistake, corrected on board and ticket)**: in progress. Notes: `.superpowers/sdd/657/notes.md`. Measured: three full unit runs at load 11 to 16 all passed (4361); the target test took 312, 321 and 489 ms. But other panel tests reach 850 to 924 ms against the 1 s limit (strategy saved, deposits and withdrawals, side-panel start), so the defect is the panel suite's margin, not one test. Each test redraws the whole panel 3 to 5 times (open, each snapshot, each save).
+- Board: #635 had no Priority (set P1, per its text); #657 none (set P0).
+- Clean-up pass done 2026-12-18 (`cleanup-done.sh steadyhand`): 8 expired backups removed; the "stale" remote branches were already gone on GitHub.
 
 ## Waiting on
 
-- **#636** (P1, 13 pts, the CI switch): calls repo-template's reusable workflows at a release tag (repo-template#361, Shyden 2026-12-18). Waits on repo-template#318 (extension kind, B4/B6 left) and #361; repo-template#292 is closed. When steadyhand switches: add it to `~/.claude/one-main-repos.json`; first release v0.1.0; the steadyhand-release App step (`--release-app`, repo-template#337) is needed then.
-- At #636's turn, Shyden's call: do #612 and #635 close in favour of #636.
-- Shyden's auto-mode rule still treats merges into `main` as releases (rewording draft pending); may block main merges after the switch.
-- The broker account (POEMS or BIONS) for #242 and #243; the Chrome Web Store account for #245.
-- Steadyhand hosts nothing on Cloudflare (no `cf` move needed, checked 2026-12-17).
+- **#636** (P1, 13 pts): repo-template's reusable workflows at a release tag. Waits on repo-template#318, #361 and v0.3.2. When steadyhand switches: add it to `~/.claude/one-main-repos.json`; first release v0.1.0; the steadyhand-release App step is needed then. At its turn, ask Shyden whether #612 and #635 close in favour of #636.
+- The broker account (POEMS or BIONS) for #242/#243; the Chrome Web Store account for #245.
+
+## Jobs at close-out (DEAD after /clear)
+
+- Waiter on PR 637 (local): dies with the session; re-run `~/.claude/scripts/pr-verdict.sh 637`. Last read: head 13a23877, every required check green except integration (running) and coverage (not yet reported).
+- #657 loaded run (local, queued on the test lock): dies with the session; re-run by step 3.
 
 ## Resume steps
 
-1. `ListAgents`; read messages from repo-template-6e (v0.3.2 and #318/#361 steps) and hands-on-a7.
-2. When repo-template sends the steps: #636 at once (call repo-template's reusable workflows at the release tag), tests red first. Ask Shyden about #612/#635 at that turn.
-3. When Shyden says the Chrome Web Store account is open: tell repo-template-6e, then the listing (#245).
-4. Otherwise nothing is unfrozen: ask Shyden before taking #657.
+1. `ListAgents`; read messages from repo-template-6e.
+2. PR 637: `~/.claude/scripts/pr-verdict.sh 637`; merge when green on its head, shut #659.
+3. #657: reproduce under load (scratchpad script `load657.sh` is gone after a reboot: run the full unit suite while two loops run panel.test.ts), keep the timeout text, profile one redraw, fix test-first (no raised limit, no retry).
 
 ## Progress page
 
-https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (seq 122, version 1797597119-eab3, 2026-12-18 19:31 WIB). Public: edits need `shared_live: public` and the title "Steadyhand Road to Release". Use edit_version; no local copy is current.
+https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe. Public: edits need `shared_live: public` and the title "Steadyhand Road to Release". Use edit_version.
 
-Progress (`.superpowers/sdd/estimates/progress.py`, 2026-12-18 19:31 WIB): EXT first release 24 of 27 stories (89%), 21 points left; 0 EXT stories closed in 7 days, so no pace-based ETA (the three left wait on the broker account and the store account). Board: 208 of 217 closed, 52 open points, 7 items / 16 points closed since 2026-12-11; #214 (epic) unscored.
+Progress (`.superpowers/sdd/estimates/progress.py`, 2026-12-18): EXT first release 24 of 27 stories (89%), 21 points left; 0 EXT stories closed in 7 days, so no pace-based ETA. Board: 208 of 218 closed, 53 open points (#659 added).
