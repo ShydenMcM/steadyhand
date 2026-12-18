@@ -36,7 +36,7 @@ jobs:
       sonar-project-key: ShydenMcM_steadyhand
       # Relative to the extension folder. Every tracked path but the tests and their fixtures is code, so the
       # two sets are disjoint with nothing excluded.
-      sonar-sources: packages/core/src,packages/core/rules,packages/history/src,packages/readers/src,packages/shell/src,packages/shell/lessons,build.ts,eslint.config.js,vitest.config.ts,playwright.config.ts,playwright.smoke.config.ts
+      sonar-sources: packages/core/src,packages/core/rules,packages/history/src,packages/readers/src,packages/shell/src,packages/shell/lessons,build.ts,zip.ts,eslint.config.js,vitest.config.ts,playwright.config.ts,playwright.smoke.config.ts
       sonar-tests: packages/core/test,packages/history/test,packages/readers/test,packages/readers/fixtures,packages/shell/test,tests
     secrets:
       sonar-token: ${{ secrets.SONAR_TOKEN }}
