@@ -48,14 +48,23 @@ export interface RuleTables {
   readonly fees: FeeSchedule;
 }
 
-/** The tables from the release's own rule files. */
-export const shippedTables = (): RuleTables => ({
-  calendar: IdxCalendar.shipped(),
-  ticks: parseTicks(ticksFile),
-  settlement: parseSettlement(ticksFile),
-  bands: parseBands(bandsFile),
-  fees: parseFees(feesFile),
-});
+let shipped: RuleTables | undefined;
+
+/**
+ * The tables from the release's own rule files. They are read on the first call and the same
+ * read-only tables are given to every later caller: the files never change within a release,
+ * and parsing them again on each side-panel redraw was most of its time (#657).
+ */
+export const shippedTables = (): RuleTables => {
+  shipped ??= {
+    calendar: IdxCalendar.shipped(),
+    ticks: parseTicks(ticksFile),
+    settlement: parseSettlement(ticksFile),
+    bands: parseBands(bandsFile),
+    fees: parseFees(feesFile),
+  };
+  return shipped;
+};
 
 /** Each table's first day, with the table's name, calendar first. */
 const firstDates = (tables: RuleTables): (readonly [string, string])[] => [
