@@ -41,6 +41,7 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 - 00:45 WIB: round 3 guards red (core-rules, 2 failed); round 4 (c22fc94, typecheck) pushed, with .gitignore trimmed.
 - 00:48 WIB: round 4 typecheck red (TS2322); round 5 (9e3e57c, lint: prefer-const in extension/probe-lint.ts) pushed.
 - 00:51 WIB: round 5 lint red (prefer-const); round 6 (716ba65, format: extension/probe-format.json) pushed. Round 7 plan: a missing import in packages/shell/src/content-script.ts so esbuild fails.
+- 00:54 WIB: round 6 format red; round 7 (a2e4d63, build: missing import in content-script.ts, REVERT that line) pushed. Round 8: a devDependency with a known advisory, for npm audit and dependency review.
 - If this session is gone: its round-1 waiter died with it. Read round 1 with `gh run list --branch 636-template-ci`.
 
 ## Resume steps
