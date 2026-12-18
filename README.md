@@ -1,6 +1,6 @@
 # steadyhand
 
-[![Shyden's coding progress](https://shyden-labs.github.io/hands-on/card.svg)](https://progress.shyden.co.uk)
+[![Shyden's coding progress](https://progress.shyden.co.uk/card.svg)](https://progress.shyden.co.uk)
 
 Self-hosted, open-source toolkit for building a **dividend income portfolio**, starting with the Indonesia Stock Exchange (IDX).
 
