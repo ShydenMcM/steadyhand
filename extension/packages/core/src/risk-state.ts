@@ -15,12 +15,12 @@
  * One recorded after the read may not be in it, so the judging stops before that read and the
  * panel lists `missing.reread` until a later read of the same day replaces it. */
 
-import type { CashMovement, Covered, Day } from "./broker-view.ts";
-import { dayAfter, type IdxCalendar } from "./calendar.ts";
-import { Money } from "./money.ts";
-import { missingDeposits, missingReread, type Note } from "./notes.ts";
-import { Ratio } from "./ratio.ts";
-import { haltOn, percent, UnitValue, type Halt, type RiskLimits } from "./risk.ts";
+import type { CashMovement, Covered, Day } from './broker-view.ts';
+import { dayAfter, type IdxCalendar } from './calendar.ts';
+import { Money } from './money.ts';
+import { missingDeposits, missingReread, type Note } from './notes.ts';
+import { Ratio } from './ratio.ts';
+import { haltOn, percent, UnitValue, type Halt, type RiskLimits } from './risk.ts';
 
 /** The portfolio's value on a read after `day`'s close: all cash plus every holding. */
 export interface Valuation {
@@ -80,8 +80,7 @@ export interface RiskState {
 
 export type ResumeAnswer = { readonly resumed: Resumed } | { readonly refused: string };
 
-const inside = (spans: readonly Covered[], day: Day): boolean =>
-  spans.some((span) => span.from <= day && day <= span.to);
+const inside = (spans: readonly Covered[], day: Day): boolean => spans.some((span) => span.from <= day && day <= span.to);
 
 /** Whether `spans` together cover every calendar day from `from` to `to`. */
 const covers = (spans: readonly Covered[], from: Day, to: Day): boolean => {
@@ -99,14 +98,11 @@ const covers = (spans: readonly Covered[], from: Day, to: Day): boolean => {
 /** Deposits less withdrawals dated from `from` to `to`: every row a page read listed, and each
  * typed entry on a day no page read covers. */
 const netFlow = (record: RiskRecord, from: Day, to: Day, start: Money): Money => {
-  const counted = [
-    ...record.movements,
-    ...record.typed.filter((entry) => !inside(record.movementReads, entry.day)),
-  ];
+  const counted = [...record.movements, ...record.typed.filter((entry) => !inside(record.movementReads, entry.day))];
   let net = start;
   for (const movement of counted) {
     if (from <= movement.day && movement.day <= to) {
-      net = movement.kind === "deposit" ? net.plus(movement.amount) : net.minus(movement.amount);
+      net = movement.kind === 'deposit' ? net.plus(movement.amount) : net.minus(movement.amount);
     }
   }
   return net;
@@ -117,18 +113,11 @@ const netFlow = (record: RiskRecord, from: Day, to: Day, start: Money): Money =>
 const recordedAfter = (record: RiskRecord, valuation: Valuation): boolean => {
   const day = valuation.day;
   const typedLate = record.typed.some(
-    (entry) =>
-      entry.day === day && entry.typedAt > valuation.readAt && !inside(record.movementReads, day),
+    (entry) => entry.day === day && entry.typedAt > valuation.readAt && !inside(record.movementReads, day),
   );
   const pageLate =
     record.movements.some((movement) => movement.day === day) &&
-    record.movementReads.some(
-      (read) =>
-        read.from <= day &&
-        day <= read.to &&
-        read.readAt !== undefined &&
-        read.readAt > valuation.readAt,
-    );
+    record.movementReads.some((read) => read.from <= day && day <= read.to && read.readAt !== undefined && read.readAt > valuation.readAt);
   return typedLate || pageLate;
 };
 
@@ -140,21 +129,14 @@ interface Raised {
 /** Whether a resume of `raised` was made after its read and before `before`; with `before`
  * `null`, at any time since. */
 const resumedBefore = (record: RiskRecord, raised: Raised, before: Date | null): boolean =>
-  record.resumes.some(
-    (entry) =>
-      entry.haltDay === raised.halt.day &&
-      entry.at > raised.readAt &&
-      (before === null || entry.at < before),
-  );
+  record.resumes.some((entry) => entry.haltDay === raised.halt.day && entry.at > raised.readAt && (before === null || entry.at < before));
 
 const inOrder = (valuations: readonly Valuation[], calendar: IdxCalendar): Valuation[] => {
   const sorted = [...valuations].sort((first, second) => first.day.localeCompare(second.day));
   let last: Day | null = null;
   for (const valuation of sorted) {
     if (!calendar.isTradingDay(valuation.day)) {
-      throw new RangeError(
-        `${valuation.day} is not a trading day: an after-close read shows a trading day's close`,
-      );
+      throw new RangeError(`${valuation.day} is not a trading day: an after-close read shows a trading day's close`);
     }
     if (valuation.day === last) {
       throw new RangeError(`two after-close reads for ${valuation.day}`);
@@ -165,11 +147,7 @@ const inOrder = (valuations: readonly Valuation[], calendar: IdxCalendar): Valua
 };
 
 /** The unit value, the halt in force and what is missing, from everything recorded. */
-export const riskState = (
-  limits: RiskLimits,
-  calendar: IdxCalendar,
-  record: RiskRecord,
-): RiskState => {
+export const riskState = (limits: RiskLimits, calendar: IdxCalendar, record: RiskRecord): RiskState => {
   const superseded = record.typed.filter((entry) => inside(record.movementReads, entry.day));
   const sorted = inOrder(record.valuations, calendar);
   const [first, ...later] = sorted;
@@ -191,8 +169,7 @@ export const riskState = (
     latest = valuation.day;
   }
   let raised: Raised | null = null;
-  const halted = (before: Date | null): Halt | null =>
-    raised === null || resumedBefore(record, raised, before) ? null : raised.halt;
+  const halted = (before: Date | null): Halt | null => (raised === null || resumedBefore(record, raised, before) ? null : raised.halt);
   for (const valuation of later) {
     const from = dayAfter(previous.day);
     if (!covers(recorded, from, valuation.day)) {
@@ -221,20 +198,16 @@ export const riskState = (
       throw new RangeError(
         `the value read on ${valuation.day}, ${valuation.value.toString()}, is less than the ` +
           `deposits less withdrawals recorded after ${previous.day}, ${net.toString()}: is a ` +
-          "deposit dated wrongly?",
+          'deposit dated wrongly?',
       );
     }
     const revalued = fund.revalue(market);
     if (halted(valuation.readAt) === null) {
-      const since =
-        calendar.previousTradingDay(valuation.day) === previous.day ? undefined : previous.day;
+      const since = calendar.previousTradingDay(valuation.day) === previous.day ? undefined : previous.day;
       const halt = haltOn(limits, fund, revalued, valuation.day, since);
       raised = halt === null ? null : { halt, readAt: valuation.readAt };
     }
-    fund =
-      valuation.value.amount === 0n
-        ? new UnitValue(new Ratio(0), revalued.price, revalued.highWater)
-        : revalued.deposit(net);
+    fund = valuation.value.amount === 0n ? new UnitValue(new Ratio(0), revalued.price, revalued.highWater) : revalued.deposit(net);
     previous = valuation;
   }
   const done = { unitValue: fund, judgedTo: previous.day, halt: halted(null), missing: [] };
@@ -243,21 +216,14 @@ export const riskState = (
 
 /** What stops buy advice: the halt in force, and every fact a halt needs that is missing. Sell
  * orders are still given. */
-export const buyStops = (state: RiskState): readonly Note[] =>
-  state.halt === null ? state.missing : [state.halt.cause, ...state.missing];
+export const buyStops = (state: RiskState): readonly Note[] => (state.halt === null ? state.missing : [state.halt.cause, ...state.missing]);
 
 /** Resume the halt in force once the user types `strategy`'s name, as Python's `resume` does:
  * refused while a fact the halt needs is missing, or while the drawdown is still at or past its
  * limit, where ordering would only halt again. */
-export const resume = (
-  limits: RiskLimits,
-  state: RiskState,
-  strategy: string,
-  typed: string,
-  at: Date,
-): ResumeAnswer => {
+export const resume = (limits: RiskLimits, state: RiskState, strategy: string, typed: string, at: Date): ResumeAnswer => {
   if (state.halt === null) {
-    return { refused: "nothing is halted; there is nothing to resume" };
+    return { refused: 'nothing is halted; there is nothing to resume' };
   }
   if (typed !== strategy) {
     return { refused: `you typed '${typed}', not '${strategy}'; nothing was changed` };

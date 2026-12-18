@@ -10,25 +10,22 @@
  * its file path, a native load asks with the package's name (measured 2026-10-23). The real tools
  * load them in `tests/integration/tool-configs.test.ts`.
  */
-import { registerHooks } from "node:module";
-import { join } from "node:path";
-import { expect, test } from "vitest";
+import { registerHooks } from 'node:module';
+import { join } from 'node:path';
+import { expect, test } from 'vitest';
 
 /** Each tool the configurations import, by the URL it resolves to, and its stand-in's source. */
 const STAND_INS = new Map(
   Object.entries({
-    "@eslint/js":
-      'export default { configs: { recommended: { name: "stood-in js recommended" } } };',
-    "typescript-eslint":
-      'export default { configs: { strictTypeChecked: [{ name: "stood-in strict, type-checked" }] } };',
-    "eslint/config":
-      "export const defineConfig = (...configs) => configs;\n" +
-      "export const globalIgnores = (ignores) => ({ stoodInIgnores: ignores });",
-    "@playwright/test": "export const defineConfig = (config) => ({ stoodIn: config });",
-    "@shyden-labs/playwright-devices/desktop":
+    '@eslint/js': 'export default { configs: { recommended: { name: "stood-in js recommended" } } };',
+    'typescript-eslint': 'export default { configs: { strictTypeChecked: [{ name: "stood-in strict, type-checked" }] } };',
+    'eslint/config':
+      'export const defineConfig = (...configs) => configs;\n' + 'export const globalIgnores = (ignores) => ({ stoodInIgnores: ignores });',
+    '@playwright/test': 'export const defineConfig = (config) => ({ stoodIn: config });',
+    '@shyden-labs/playwright-devices/desktop':
       // Each shared project as the package builds it: a desktop descriptor, and Chrome and Edge's
       // channel (measured on CI 2026-11-22, run 45052602463).
-      "export const desktopProjects = (chosen) => chosen.map((name) => ({ name, use: {" +
+      'export const desktopProjects = (chosen) => chosen.map((name) => ({ name, use: {' +
       " deviceScaleFactor: 1, viewport: { width: 1280, height: 720 }, userAgent: 'stood-in'," +
       " ...(name === 'chromium' ? {} : { channel: name }) } }));",
   }).map(([tool, source]) => [import.meta.resolve(tool), source]),
@@ -38,33 +35,31 @@ const hooks = registerHooks({
   resolve(specifier, context, nextResolve) {
     const resolved = nextResolve(specifier, context);
     const source = STAND_INS.get(resolved.url);
-    return source === undefined
-      ? resolved
-      : { url: `data:text/javascript,${encodeURIComponent(source)}`, shortCircuit: true };
+    return source === undefined ? resolved : { url: `data:text/javascript,${encodeURIComponent(source)}`, shortCircuit: true };
   },
 });
-const { default: eslint } = await import("../eslint.config.js");
-const { default: playwright } = await import("../playwright.config.ts");
-const { default: smoke } = await import("../playwright.smoke.config.ts");
+const { default: eslint } = await import('../eslint.config.js');
+const { default: playwright } = await import('../playwright.config.ts');
+const { default: smoke } = await import('../playwright.smoke.config.ts');
 hooks.deregister();
 
-test("ESLint ignores the build and coverage output, then applies each rule set in order", () => {
+test('ESLint ignores the build and coverage output, then applies each rule set in order', () => {
   expect(eslint).toEqual([
-    { stoodInIgnores: ["dist/", "coverage/"] },
-    { name: "stood-in js recommended" },
-    [{ name: "stood-in strict, type-checked" }],
+    { stoodInIgnores: ['dist/', 'coverage/'] },
+    { name: 'stood-in js recommended' },
+    [{ name: 'stood-in strict, type-checked' }],
     {
       languageOptions: {
-        parserOptions: { projectService: true, tsconfigRootDir: join(import.meta.dirname, "..") },
+        parserOptions: { projectService: true, tsconfigRootDir: join(import.meta.dirname, '..') },
       },
     },
   ]);
 });
 
-test("Playwright runs the browser tests on the shared Chromium, Chrome and Edge, with no retry and no focused test", () => {
+test('Playwright runs the browser tests on the shared Chromium, Chrome and Edge, with no retry and no focused test', () => {
   expect(playwright).toEqual({
     stoodIn: {
-      testDir: "tests/browser",
+      testDir: 'tests/browser',
       retries: 0,
       forbidOnly: true,
       // The shared desktop browsers (#579); a Chrome extension runs on the Chromium family only.
@@ -72,26 +67,26 @@ test("Playwright runs the browser tests on the shared Chromium, Chrome and Edge,
       // device descriptor may set (CI run 45052602463: "deviceScaleFactor" option is not
       // supported with null "viewport").
       projects: [
-        { name: "chromium", use: {} },
-        { name: "chrome", use: { channel: "chrome" } },
-        { name: "msedge", use: { channel: "msedge" } },
+        { name: 'chromium', use: {} },
+        { name: 'chrome', use: { channel: 'chrome' } },
+        { name: 'msedge', use: { channel: 'msedge' } },
       ],
     },
   });
 });
 
-test("The after-deploy smoke runs headless on the shared Chromium, Chrome and Edge, with no retry and no focused test", () => {
+test('The after-deploy smoke runs headless on the shared Chromium, Chrome and Edge, with no retry and no focused test', () => {
   expect(smoke).toEqual({
     stoodIn: {
-      testDir: "tests/smoke",
+      testDir: 'tests/smoke',
       retries: 0,
       forbidOnly: true,
       // Chromium names its channel too: only the full Chromium build loads an extension headless,
       // never Playwright's headless shell (#614).
       projects: [
-        { name: "chromium", use: { channel: "chromium", headless: true } },
-        { name: "chrome", use: { channel: "chrome", headless: true } },
-        { name: "msedge", use: { channel: "msedge", headless: true } },
+        { name: 'chromium', use: { channel: 'chromium', headless: true } },
+        { name: 'chrome', use: { channel: 'chrome', headless: true } },
+        { name: 'msedge', use: { channel: 'msedge', headless: true } },
       ],
     },
   });

@@ -2,12 +2,12 @@
  * total its page shows. A page cut short to one of two equal deposits would otherwise record a
  * deposit too few, and the risk halt's unit value would read the missing deposit as a gain. */
 
-import type { CashMovement, CashMovements } from "./broker-view.ts";
+import type { CashMovement, CashMovements } from './broker-view.ts';
 
 const KINDS = [
-  ["deposit", "deposits"],
-  ["withdrawal", "withdrawals"],
-] as const satisfies readonly (readonly [CashMovement["kind"], keyof CashMovements["totals"]])[];
+  ['deposit', 'deposits'],
+  ['withdrawal', 'withdrawals'],
+] as const satisfies readonly (readonly [CashMovement['kind'], keyof CashMovements['totals']])[];
 
 /** Why `read`'s rows do not add up to its totals, the first kind that misses; `undefined` when
  * both do. */

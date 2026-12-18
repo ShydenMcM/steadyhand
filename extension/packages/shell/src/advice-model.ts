@@ -45,10 +45,10 @@ import {
   type StoredMemory,
   type Strategy,
   type Watchlist,
-} from "@steadyhand/core";
+} from '@steadyhand/core';
 
 /** The reads the panel keeps while it is open: advice needs them made together (spec §5.4). */
-export type PanelReads = Pick<BrokerView, "portfolio" | "watchlist" | "flags">;
+export type PanelReads = Pick<BrokerView, 'portfolio' | 'watchlist' | 'flags'>;
 
 /** What the history record and Settings hold. */
 export interface Recorded {
@@ -85,26 +85,26 @@ export interface ModelInputs {
 
 /** The goal's projection (spec §9.1), or the dividend pages it still needs. */
 export type GoalProjection =
-  | { readonly state: "missing"; readonly missing: readonly Note[] }
+  | { readonly state: 'missing'; readonly missing: readonly Note[] }
   | {
-      readonly state: "projected";
+      readonly state: 'projected';
       readonly projection: Projection;
       /** The growth's notes, then the projection's. */
       readonly notes: readonly Note[];
     };
 
 export type Goal =
-  | { readonly state: "no goal set" }
-  | { readonly state: "missing"; readonly missing: readonly Note[] }
+  | { readonly state: 'no goal set' }
+  | { readonly state: 'missing'; readonly missing: readonly Note[] }
   | {
-      readonly state: "progress";
+      readonly state: 'progress';
       readonly progress: GoalProgress;
       readonly projection: GoalProjection;
     };
 
 export type AdviceModel =
   | {
-      readonly state: "read again";
+      readonly state: 'read again';
       readonly reason: string;
       /** Each page to read again, named as the panel says it. */
       readonly missing: readonly Note[];
@@ -112,9 +112,9 @@ export type AdviceModel =
       readonly nextClose: Date;
     }
   /** No universe is listed: advising would sell every holding as outside it. */
-  | { readonly state: "no universe" }
+  | { readonly state: 'no universe' }
   | (Advice & {
-      readonly state: "advice";
+      readonly state: 'advice';
       /** The strategy's notes about the day. */
       readonly warnings: readonly Note[];
       readonly goal: Goal;
@@ -124,20 +124,12 @@ export type AdviceModel =
 
 /** How long the holdings take to meet `target`, from their value alone: idle cash is not
  * assumed invested (spec §9.1). */
-const projectionOf = (
-  rate: RunRate,
-  target: Money,
-  inputs: ModelInputs,
-  held: HeldView,
-): GoalProjection => {
+const projectionOf = (rate: RunRate, target: Money, inputs: ModelInputs, held: HeldView): GoalProjection => {
   const read = incomeGrowth(rate, inputs.recorded.dividends, inputs.recorded.splits);
   if (read.growth === null) {
-    return { state: "missing", missing: read.missing };
+    return { state: 'missing', missing: read.missing };
   }
-  const holdingsValue = [...held.holdings.values()].reduce(
-    (total, worth) => total.plus(worth),
-    new Money(0n, target.currency),
-  );
+  const holdingsValue = [...held.holdings.values()].reduce((total, worth) => total.plus(worth), new Money(0n, target.currency));
   const projection = project({
     rate,
     growth: read.growth,
@@ -147,7 +139,7 @@ const projectionOf = (
     rules: inputs.rules,
   });
   return {
-    state: "projected",
+    state: 'projected',
     projection,
     notes: [...read.growth.notes, ...projection.notes],
   };
@@ -162,7 +154,7 @@ const goalOf = (
   day: Day,
 ): Goal => {
   if (target === undefined) {
-    return { state: "no goal set" };
+    return { state: 'no goal set' };
   }
   const read = runRate({
     rules: inputs.rules,
@@ -173,9 +165,9 @@ const goalOf = (
     asOf: day,
   });
   return read.rate === null
-    ? { state: "missing", missing: read.missing }
+    ? { state: 'missing', missing: read.missing }
     : {
-        state: "progress",
+        state: 'progress',
         progress: goalProgress(target, read.rate),
         projection: projectionOf(read.rate, target, inputs, held),
       };
@@ -186,25 +178,22 @@ export const adviceModel = (inputs: ModelInputs): AdviceModel => {
   const fresh = freshness(reads, calendar, sessions);
   if (!fresh.fresh) {
     return {
-      state: "read again",
+      state: 'read again',
       reason: fresh.reason,
       missing: fresh.readAgain.map((page) => missingPage(page)),
       nextClose: adviceDayAt(inputs.now, calendar, sessions).nextClose,
     };
   }
   if (recorded.universe === undefined) {
-    return { state: "no universe" };
+    return { state: 'no universe' };
   }
   const day = fresh.adviceDay;
   // Fresh means both were read.
   const portfolio = (reads.portfolio as Part<Portfolio>).value;
   const watchlist = (reads.watchlist as Part<Watchlist>).value;
   // A flags read for another day still freezes what it flags, but buys need today's (#238).
-  const flagsDay =
-    reads.flags === undefined
-      ? null
-      : adviceDayAt(reads.flags.readAt, calendar, sessions).adviceDay;
-  const flagStops = flagsDay === day ? [] : [missingPage("flags")];
+  const flagsDay = reads.flags === undefined ? null : adviceDayAt(reads.flags.readAt, calendar, sessions).adviceDay;
+  const flagStops = flagsDay === day ? [] : [missingPage('flags')];
 
   const universe = universeOf(recorded.universe, new Set(recorded.excluded.keys()), watchlist);
   const held = portfolioView(rules, portfolio, day);
@@ -218,14 +207,7 @@ export const adviceModel = (inputs: ModelInputs): AdviceModel => {
   const closes = closesFrom(portfolio, watchlist);
   const unknownActions = new Map<string, Day>();
   for (const symbol of new Set([...universe.members, ...held.held.keys()])) {
-    const found = lastUnknownAction(
-      symbol,
-      recorded.closes.get(symbol) ?? [],
-      recorded.splits,
-      recorded.actionReads,
-      rules,
-      calendar,
-    );
+    const found = lastUnknownAction(symbol, recorded.closes.get(symbol) ?? [], recorded.splits, recorded.actionReads, rules, calendar);
     if (found !== undefined) {
       unknownActions.set(symbol, found);
     }
@@ -263,7 +245,7 @@ export const adviceModel = (inputs: ModelInputs): AdviceModel => {
   });
   return {
     ...advice,
-    state: "advice",
+    state: 'advice',
     warnings: decision.notes,
     goal: goalOf(recorded.goal, inputs, held, unknownActions, day),
     remember: storedAfter(day, memory, decision.memory),

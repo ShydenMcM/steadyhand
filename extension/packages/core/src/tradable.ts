@@ -5,9 +5,9 @@
  * Either is neither bought nor sold, so frozen beats a strategy's sell. Frozen is set first, so it
  * wins over excluded, as Python's `setdefault` order gives. */
 
-import type { Day, Flag } from "./broker-view.ts";
-import { Side } from "./costs.ts";
-import { NOTE_CODES, note, type Note } from "./notes.ts";
+import type { Day, Flag } from './broker-view.ts';
+import { Side } from './costs.ts';
+import { NOTE_CODES, note, type Note } from './notes.ts';
 
 export interface Tradable {
   readonly day: Day;
@@ -29,19 +29,16 @@ export interface TradableInputs {
   readonly excluded: ReadonlyMap<string, string>;
 }
 
-const FLAG_TEXT: Readonly<Record<Flag["flag"], string>> = {
-  suspended: "suspended",
-  "special-monitoring": "on the Special Monitoring Board",
+const FLAG_TEXT: Readonly<Record<Flag['flag'], string>> = {
+  suspended: 'suspended',
+  'special-monitoring': 'on the Special Monitoring Board',
 };
 
 export const tradableOn = (inputs: TradableInputs): Tradable => {
   const reasons = new Map<string, Note>();
   for (const flagged of inputs.flags) {
     if (!reasons.has(flagged.symbol)) {
-      reasons.set(
-        flagged.symbol,
-        note(NOTE_CODES.TRADE_FROZEN, `frozen: ${FLAG_TEXT[flagged.flag]}`),
-      );
+      reasons.set(flagged.symbol, note(NOTE_CODES.TRADE_FROZEN, `frozen: ${FLAG_TEXT[flagged.flag]}`));
     }
   }
   for (const [symbol, reason] of inputs.excluded) {
@@ -72,5 +69,5 @@ export const whyNot = (tradable: Tradable, symbol: string, side: Side): Note | n
   if (side === Side.BUY) {
     return note(NOTE_CODES.TRADE_NOT_IN_UNIVERSE, `not in the universe on ${tradable.day}`);
   }
-  return note(NOTE_CODES.TRADE_NOT_HELD, "not held");
+  return note(NOTE_CODES.TRADE_NOT_HELD, 'not held');
 };

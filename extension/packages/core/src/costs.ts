@@ -2,11 +2,11 @@
  * Which way a trade goes, and what it costs on top of its gross value, ported from Python's
  * `steadyhand.types.Side` and `Costs`.
  */
-import { CurrencyMismatchError, Money, type Currency } from "./money.ts";
+import { CurrencyMismatchError, Money, type Currency } from './money.ts';
 
 export const Side = {
-  BUY: "buy",
-  SELL: "sell",
+  BUY: 'buy',
+  SELL: 'sell',
 } as const;
 export type Side = (typeof Side)[keyof typeof Side];
 
@@ -22,9 +22,9 @@ export class Costs {
     readonly estimate = false,
   ) {
     for (const [name, part] of [
-      ["fee", fee],
-      ["levy", levy],
-      ["tax", tax],
+      ['fee', fee],
+      ['levy', levy],
+      ['tax', tax],
     ] as const) {
       if (!part.currency.equals(fee.currency)) {
         throw new CurrencyMismatchError(fee.currency, part.currency);

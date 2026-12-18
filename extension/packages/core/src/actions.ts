@@ -7,21 +7,14 @@
  * percentage or a fixed number of rupiah, and each step reads the band rows effective on its own
  * day. A false alarm costs the user one chart read; a missed action would corrupt the series. */
 
-import type { DailyClose } from "./broker-view.ts";
-import type { IdxCalendar } from "./calendar.ts";
-import type { Money } from "./money.ts";
-import type { IdxMarketRules } from "./rules.ts";
-import { instrument } from "./sizing.ts";
+import type { DailyClose } from './broker-view.ts';
+import type { IdxCalendar } from './calendar.ts';
+import type { Money } from './money.ts';
+import type { IdxMarketRules } from './rules.ts';
+import { instrument } from './sizing.ts';
 
 /** The furthest `from` can move by `to`'s trading day, rising or falling, stepping the band. */
-const reach = (
-  symbol: string,
-  earlier: DailyClose,
-  to: string,
-  rising: boolean,
-  rules: IdxMarketRules,
-  calendar: IdxCalendar,
-): Money => {
+const reach = (symbol: string, earlier: DailyClose, to: string, rising: boolean, rules: IdxMarketRules, calendar: IdxCalendar): Money => {
   const stock = instrument(symbol, rules);
   let price = earlier.close;
   let day = earlier.day;

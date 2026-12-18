@@ -3,22 +3,12 @@
  * regular-market times in `rules/sessions.json` and the trading days in `rules/holidays.json`.
  * Times in the file are Jakarta time (WIB, UTC+7, with no daylight saving).
  */
-import {
-  asDay,
-  asDocument,
-  dated,
-  getStr,
-  getTime,
-  onlyKeys,
-  requireSchema,
-  RulesFileError,
-  Where,
-} from "./rules-file.ts";
-import type { Dated, Row } from "./rules-file.ts";
-import type { IdxCalendar } from "./calendar.ts";
-import shipped from "../rules/sessions.json" with { type: "json" };
+import { asDay, asDocument, dated, getStr, getTime, onlyKeys, requireSchema, RulesFileError, Where } from './rules-file.ts';
+import type { Dated, Row } from './rules-file.ts';
+import type { IdxCalendar } from './calendar.ts';
+import shipped from '../rules/sessions.json' with { type: 'json' };
 
-export const SESSIONS_FILE = "sessions.json";
+export const SESSIONS_FILE = 'sessions.json';
 
 /** When pre-opening starts and the last second of closing-price matching, as `HH:MM:SS` WIB. */
 export interface SessionRow {
@@ -28,22 +18,21 @@ export interface SessionRow {
 }
 
 const parseRow = (row: Row, where: Where): SessionRow => {
-  const preOpeningFrom = getTime(row, "pre_opening_from", where);
-  const closingMatchUntil = getTime(row, "closing_match_until", where);
+  const preOpeningFrom = getTime(row, 'pre_opening_from', where);
+  const closingMatchUntil = getTime(row, 'closing_match_until', where);
   if (preOpeningFrom >= closingMatchUntil) {
     throw new RulesFileError(
-      `${where.toString()}: pre-opening must start before the closing match ends, ` +
-        `got ${preOpeningFrom} and ${closingMatchUntil}`,
+      `${where.toString()}: pre-opening must start before the closing match ends, ` + `got ${preOpeningFrom} and ${closingMatchUntil}`,
     );
   }
-  return { source: getStr(row, "source", where), preOpeningFrom, closingMatchUntil };
+  return { source: getStr(row, 'source', where), preOpeningFrom, closingMatchUntil };
 };
 
 export const parseSessions = (value: unknown, file: string = SESSIONS_FILE): Dated<SessionRow> => {
   const contents = asDocument(value, file);
   requireSchema(contents, file, 1n);
-  onlyKeys(contents, new Set(["schema", "sessions"]), new Where(file, "top level"));
-  return dated(contents, "sessions", ["pre_opening_from", "closing_match_until"], parseRow, file);
+  onlyKeys(contents, new Set(['schema', 'sessions']), new Where(file, 'top level'));
+  return dated(contents, 'sessions', ['pre_opening_from', 'closing_match_until'], parseRow, file);
 };
 
 /** The sessions from the release's own rule file. */
@@ -65,11 +54,7 @@ export const closeFinalAt = (day: string, sessions: Dated<SessionRow>): Date =>
 
 /** When the trading day after `day` starts its pre-opening (08:45:00 WIB in the current table),
  * after which a page no longer shows `day`'s close. */
-export const nextPreOpeningAt = (
-  day: string,
-  calendar: IdxCalendar,
-  sessions: Dated<SessionRow>,
-): Date => {
+export const nextPreOpeningAt = (day: string, calendar: IdxCalendar, sessions: Dated<SessionRow>): Date => {
   const next = calendar.nextTradingDay(day);
   return atJakarta(next, sessions.on(next).preOpeningFrom);
 };
@@ -85,11 +70,7 @@ export interface AdviceDayRead {
 
 /** The advice day of a read at `at`, and the next close (spec §4.3, §6.2). A day outside the
  * holiday or session tables is refused with `UnsupportedDateError`. */
-export const adviceDayAt = (
-  at: Date,
-  calendar: IdxCalendar,
-  sessions: Dated<SessionRow>,
-): AdviceDayRead => {
+export const adviceDayAt = (at: Date, calendar: IdxCalendar, sessions: Dated<SessionRow>): AdviceDayRead => {
   const { day, time } = inJakarta(at);
   if (!calendar.isTradingDay(day)) {
     const next = calendar.nextTradingDay(day);
@@ -105,15 +86,15 @@ export const adviceDayAt = (
 };
 
 /** How often a strategy reviews: on the first trading day of each year, quarter or month. */
-export type ReviewEvery = "year" | "quarter" | "month";
+export type ReviewEvery = 'year' | 'quarter' | 'month';
 
 const periodOf = (day: string, every: ReviewEvery): string => {
   switch (every) {
-    case "year":
+    case 'year':
       return day.slice(0, 4);
-    case "quarter":
+    case 'quarter':
       return `${day.slice(0, 4)}-Q${String((BigInt(day.slice(5, 7)) - 1n) / 3n)}`;
-    case "month":
+    case 'month':
       return day.slice(0, 7);
   }
 };
@@ -122,16 +103,12 @@ const periodOf = (day: string, every: ReviewEvery): string => {
  * period's first trading day), or a strategy's first advice day (`previous` of `null`). Every
  * day before a period's first trading day lies in an earlier period, so an advice day reviews
  * exactly when the previous advice day is in an earlier period. */
-export const isReviewDay = (
-  adviceDay: string,
-  previous: string | null,
-  every: ReviewEvery,
-): boolean => {
-  asDay(adviceDay, "advice day");
+export const isReviewDay = (adviceDay: string, previous: string | null, every: ReviewEvery): boolean => {
+  asDay(adviceDay, 'advice day');
   if (previous === null) {
     return true;
   }
-  if (asDay(previous, "previous advice day") >= adviceDay) {
+  if (asDay(previous, 'previous advice day') >= adviceDay) {
     throw new RangeError(`the previous advice day ${previous} must come before ${adviceDay}`);
   }
   return periodOf(previous, every) !== periodOf(adviceDay, every);

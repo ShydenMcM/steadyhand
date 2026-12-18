@@ -4,7 +4,7 @@
  * which days a page shows prices for. A year with no holiday data is refused, naming the year,
  * rather than assumed to have no holidays. Days are ISO strings (`2026-09-28`).
  */
-import shipped from "../rules/holidays.json" with { type: "json" };
+import shipped from '../rules/holidays.json' with { type: 'json' };
 import {
   asDay,
   asDocument,
@@ -18,11 +18,11 @@ import {
   UnsupportedDateError,
   Where,
   type Row,
-} from "./rules-file.ts";
+} from './rules-file.ts';
 
-export const HOLIDAYS_FILE = "holidays.json";
+export const HOLIDAYS_FILE = 'holidays.json';
 
-export { MISSING_RULES_YEAR, UnsupportedDateError } from "./rules-file.ts";
+export { MISSING_RULES_YEAR, UnsupportedDateError } from './rules-file.ts';
 
 /** One year's IDX non-trading weekdays, the contents they come from, and IDX's stated total. */
 export interface HolidayYear {
@@ -34,7 +34,7 @@ export interface HolidayYear {
 
 /** `day` at midnight UTC, once it is known to be an ISO date: an Invalid Date would read as no
  * weekend and no holiday, so as a trading day. */
-const midnight = (day: string): Date => new Date(`${asDay(day, "day")}T00:00:00Z`);
+const midnight = (day: string): Date => new Date(`${asDay(day, 'day')}T00:00:00Z`);
 
 const isWeekend = (day: string): boolean => [0, 6].includes(midnight(day).getUTCDay());
 
@@ -64,33 +64,29 @@ const weekdays = (year: string): bigint => {
   return count;
 };
 
-const YEAR_KEYS = new Set(["year", "source", "trading_days", "holidays"]);
+const YEAR_KEYS = new Set(['year', 'source', 'trading_days', 'holidays']);
 
 const parseYear = (row: Row, where: Where): HolidayYear => {
   onlyKeys(row, YEAR_KEYS, where);
-  const year = String(getInt(row, "year", where, 1n));
+  const year = String(getInt(row, 'year', where, 1n));
   const days: string[] = [];
   let position = 0n;
-  for (const value of getList(row, "holidays", where)) {
+  for (const value of getList(row, 'holidays', where)) {
     position += 1n;
     const day = asDay(value, `${where.toString()}: holiday ${String(position)}`);
     if (yearOf(day) !== year) {
       throw new RulesFileError(`${where.toString()}: ${day} is not in ${year}`);
     }
     if (isWeekend(day)) {
-      throw new RulesFileError(
-        `${where.toString()}: ${day} is a weekend, which is never a trading day anyway`,
-      );
+      throw new RulesFileError(`${where.toString()}: ${day} is a weekend, which is never a trading day anyway`);
     }
     const last = days.at(-1);
     if (last !== undefined && day <= last) {
-      throw new RulesFileError(
-        `${where.toString()}: holidays must be listed once each, in order; ${day} is not`,
-      );
+      throw new RulesFileError(`${where.toString()}: holidays must be listed once each, in order; ${day} is not`);
     }
     days.push(day);
   }
-  const stated = getInt(row, "trading_days", where, 0n);
+  const stated = getInt(row, 'trading_days', where, 0n);
   const counted = weekdays(year) - BigInt(days.length);
   if (counted !== stated) {
     throw new RulesFileError(
@@ -100,30 +96,28 @@ const parseYear = (row: Row, where: Where): HolidayYear => {
   }
   return {
     year,
-    source: getStr(row, "source", where),
+    source: getStr(row, 'source', where),
     tradingDays: stated,
     holidays: new Set(days),
   };
 };
 
-const TOP_KEYS = new Set(["schema", "year"]);
+const TOP_KEYS = new Set(['schema', 'year']);
 
 /** Validate a holidays contents: consecutive years, each one's arithmetic checked. */
 export const parseHolidays = (value: unknown, file: string = HOLIDAYS_FILE): HolidayYear[] => {
   const contents = asDocument(value, file);
   requireSchema(contents, file, 1n);
-  onlyKeys(contents, TOP_KEYS, new Where(file, "top level"));
-  const where = new Where(file, "year");
+  onlyKeys(contents, TOP_KEYS, new Where(file, 'top level'));
+  const where = new Where(file, 'year');
   const years: HolidayYear[] = [];
   let position = 0n;
-  for (const row of rows(contents, "year", where)) {
+  for (const row of rows(contents, 'year', where)) {
     position += 1n;
     const later = parseYear(row, where.at(position));
     const earlier = years.at(-1);
     if (earlier !== undefined && BigInt(later.year) !== BigInt(earlier.year) + 1n) {
-      throw new RulesFileError(
-        `${file}: years must be consecutive, got ${later.year} after ${earlier.year}`,
-      );
+      throw new RulesFileError(`${file}: years must be consecutive, got ${later.year} after ${earlier.year}`);
     }
     years.push(later);
   }
@@ -132,7 +126,7 @@ export const parseHolidays = (value: unknown, file: string = HOLIDAYS_FILE): Hol
 
 /** Refuse a count of trading days that is not a bigint of at least 1. */
 const requireCount = (count: bigint): void => {
-  if (typeof count !== "bigint" || count < 1n) {
+  if (typeof count !== 'bigint' || count < 1n) {
     throw new RangeError(`count must be a bigint of at least 1, got ${String(count)}`);
   }
 };
@@ -187,11 +181,11 @@ export class IdxCalendar {
 
   /** Refuse, with `UnsupportedDateError`, unless `day`'s year has holiday data. */
   requireCovered(day: string): void {
-    this.year(yearOf(asDay(day, "day")));
+    this.year(yearOf(asDay(day, 'day')));
   }
 
   isTradingDay(day: string): boolean {
-    const { holidays } = this.year(yearOf(asDay(day, "day")));
+    const { holidays } = this.year(yearOf(asDay(day, 'day')));
     return !isWeekend(day) && !holidays.has(day);
   }
 
@@ -236,7 +230,7 @@ export class IdxCalendar {
 
   /** Every trading day from `start` to `end`, inclusive. */
   tradingDays(start: string, end: string): string[] {
-    if (asDay(end, "day") < asDay(start, "day")) {
+    if (asDay(end, 'day') < asDay(start, 'day')) {
       throw new RangeError(`end ${end} is before start ${start}`);
     }
     const found: string[] = [];

@@ -13,17 +13,16 @@ import {
   type Rejected,
   type Scenario,
   type ScenarioProjection,
-} from "@steadyhand/core";
-import type { AdviceModel, Goal, GoalProjection } from "./advice-model.ts";
+} from '@steadyhand/core';
+import type { AdviceModel, Goal, GoalProjection } from './advice-model.ts';
 
 /** Core §9.8's disclaimer, word for word as Python's `steadyhand.DISCLAIMER`. */
 export const DISCLAIMER =
-  "steadyhand is example software that you run yourself, on your own account, and you make " +
-  "your own decisions with it. It is not financial advice. You can lose money.";
+  'steadyhand is example software that you run yourself, on your own account, and you make ' +
+  'your own decisions with it. It is not financial advice. You can lose money.';
 
 /** The line the panel shows beside the disclaimer (spec §10.3, §12.3). */
-export const CHOICE_LINE =
-  "steadyhand computes what the strategy you chose implies; the choice and the orders are yours";
+export const CHOICE_LINE = 'steadyhand computes what the strategy you chose implies; the choice and the orders are yours';
 
 /** A heading and the lines under it. */
 export interface Section {
@@ -31,23 +30,21 @@ export interface Section {
   readonly lines: readonly string[];
 }
 
-const SIDE_NAMES: Readonly<Record<Side, string>> = { [Side.BUY]: "Buy", [Side.SELL]: "Sell" };
+const SIDE_NAMES: Readonly<Record<Side, string>> = { [Side.BUY]: 'Buy', [Side.SELL]: 'Sell' };
 
 /** WIB is seven hours ahead of UTC all year. */
 const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
 
 /** `text` with its full stop: a note written as a whole sentence already has one. */
-const stopped = (text: string): string => (text.endsWith(".") ? text : `${text}.`);
+const stopped = (text: string): string => (text.endsWith('.') ? text : `${text}.`);
 
 /** `text` as a sentence: capitalised, with its full stop. */
-export const sentence = (text: string): string =>
-  stopped(`${text.charAt(0).toUpperCase()}${text.slice(1)}`);
+export const sentence = (text: string): string => stopped(`${text.charAt(0).toUpperCase()}${text.slice(1)}`);
 
 /** `text` after a colon: as written, with its full stop. */
 const clause = stopped;
 
-const noteLines = (notes: readonly Note[]): readonly string[] =>
-  notes.map((each) => sentence(each.text));
+const noteLines = (notes: readonly Note[]): readonly string[] => notes.map((each) => sentence(each.text));
 
 const lotsOf = (order: Order, quantity: bigint, rules: IdxMarketRules): bigint =>
   quantity / rules.lotSize(instrument(order.symbol, rules), order.day);
@@ -80,12 +77,12 @@ const wibTime = (instant: Date): string => {
 };
 
 /** The label every projection carries (spec §9.1): years, never a date. */
-const PROJECTION = "Projection, not a promise";
+const PROJECTION = 'Projection, not a promise';
 
 const SCENARIO_NAMES: Readonly<Record<Scenario, string>> = {
-  pessimistic: "Pessimistic",
-  base: "Base",
-  optimistic: "Optimistic",
+  pessimistic: 'Pessimistic',
+  base: 'Base',
+  optimistic: 'Optimistic',
 };
 
 const scenarioLine = (each: ScenarioProjection): string =>
@@ -94,34 +91,27 @@ const scenarioLine = (each: ScenarioProjection): string =>
     : `${SCENARIO_NAMES[each.scenario]}: about ${each.years.toFixed(1)} years.`;
 
 const projectionLines = (read: GoalProjection): readonly string[] => {
-  if (read.state === "missing") {
-    return [
-      `${PROJECTION}: it needs five years of each holding's dividends.`,
-      ...noteLines(read.missing),
-    ];
+  if (read.state === 'missing') {
+    return [`${PROJECTION}: it needs five years of each holding's dividends.`, ...noteLines(read.missing)];
   }
   const { projection } = read;
   // A zero run-rate or no holdings leaves every scenario with nothing to grow from.
-  const scenarios = projection.scenarios.every((each) => each.outcome === "cannot")
+  const scenarios = projection.scenarios.every((each) => each.outcome === 'cannot')
     ? [`${PROJECTION}: nothing to project from a zero run-rate or no holdings.`]
-    : [
-        `${PROJECTION}, adding ${projection.contribution.toString()} a month:`,
-        ...projection.scenarios.map(scenarioLine),
-      ];
+    : [`${PROJECTION}, adding ${projection.contribution.toString()} a month:`, ...projection.scenarios.map(scenarioLine)];
   return [...scenarios, ...noteLines(read.notes)];
 };
 
 const goalLines = (goal: Goal): readonly string[] => {
   switch (goal.state) {
-    case "no goal set":
-      return ["No income goal set."];
-    case "missing":
+    case 'no goal set':
+      return ['No income goal set.'];
+    case 'missing':
       return noteLines(goal.missing);
-    case "progress": {
+    case 'progress': {
       const { progress } = goal;
       return [
-        `${progress.runRate.toString()} a month of the ${progress.target.toString()} goal ` +
-          `(${percent(progress.runRateShare)}).`,
+        `${progress.runRate.toString()} a month of the ${progress.target.toString()} goal ` + `(${percent(progress.runRateShare)}).`,
         ...projectionLines(goal.projection),
       ];
     }
@@ -129,15 +119,14 @@ const goalLines = (goal: Goal): readonly string[] => {
 };
 
 /** A section for each list that has lines; an empty list is left out. */
-const listed = (heading: string, lines: readonly string[]): readonly Section[] =>
-  lines.length === 0 ? [] : [{ heading, lines }];
+const listed = (heading: string, lines: readonly string[]): readonly Section[] => (lines.length === 0 ? [] : [{ heading, lines }]);
 
 export const adviceView = (model: AdviceModel, rules: IdxMarketRules): readonly Section[] => {
   switch (model.state) {
-    case "read again":
+    case 'read again':
       return [
         {
-          heading: "Read again",
+          heading: 'Read again',
           lines: [
             `The pages below were ${model.reason}.`,
             ...noteLines(model.missing),
@@ -145,29 +134,24 @@ export const adviceView = (model: AdviceModel, rules: IdxMarketRules): readonly 
           ],
         },
       ];
-    case "no universe":
-      return [
-        { heading: "Universe", lines: ["List the universe's stocks in Settings to get advice."] },
-      ];
-    case "advice": {
+    case 'no universe':
+      return [{ heading: 'Universe', lines: ["List the universe's stocks in Settings to get advice."] }];
+    case 'advice': {
       const orders = model.orders.map((each) => orderLine(each, rules));
-      const duty =
-        model.stampDuty.amount === 0n
-          ? []
-          : [`Stamp duty on the day's orders: ${model.stampDuty.toString()}.`];
+      const duty = model.stampDuty.amount === 0n ? [] : [`Stamp duty on the day's orders: ${model.stampDuty.toString()}.`];
       return [
         {
           heading: `Advice for ${model.day}`,
-          lines: orders.length === 0 ? ["No orders for this day."] : [...orders, ...duty],
+          lines: orders.length === 0 ? ['No orders for this day.'] : [...orders, ...duty],
         },
-        ...listed("Not given as the strategy asked", [
+        ...listed('Not given as the strategy asked', [
           ...model.rejected.map((each) => rejectedLine(each, rules)),
           ...model.cuts.map((each) => cutLine(each, rules)),
         ]),
-        ...listed("Buys stopped", noteLines(model.stops)),
-        ...listed("Missing", noteLines(model.missing)),
-        ...listed("Warnings", noteLines(model.warnings)),
-        { heading: "Income goal", lines: goalLines(model.goal) },
+        ...listed('Buys stopped', noteLines(model.stops)),
+        ...listed('Missing', noteLines(model.missing)),
+        ...listed('Warnings', noteLines(model.warnings)),
+        { heading: 'Income goal', lines: goalLines(model.goal) },
       ];
     }
   }
