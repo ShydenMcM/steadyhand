@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-19 04:01 WIB (clock read), session Steadyhand (was steadyhand-5c), OVERNIGHT (Shyden asleep since about 00:10 WIB; follow `~/.claude/skills/goodnight/SKILL.md`, Overnight rules, until /goodmorning). Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-19 04:03 WIB (clock read), session Steadyhand (was steadyhand-5c), OVERNIGHT (Shyden asleep since about 00:10 WIB; follow `~/.claude/skills/goodnight/SKILL.md`, Overnight rules, until /goodmorning). Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07):** still holds for new work, except #636, which is now under way (Shyden, 2026-12-18: "Start #636 now").
 
@@ -32,6 +32,7 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 6. **#636 AC2 says "attested"; the template leaves DEV zips unattested on purpose.** Reword AC2 (recommended) or ask the template to attest them. On #636.
 7. **repo-template's next release** (Shyden's word): #636 ACs 3 and 4 wait on it (the store steps will hand projects TEMPLATE_ROOT).
 8. **#612 and #635** describe the old develop/main release model: shut both as not planned when #636 is done (recommended). On #612.
+9. **Store setup for TEST and PROD** (#636 AC6): full ordered list on #636 (comment 7853281328). Not needed for #661; wait with the store items until a real broker reader exists.
 
 ## Night log
 
@@ -52,6 +53,7 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 - Store commands for AC3: `node "$TEMPLATE_ROOT/scripts/chrome-web-store.ts" ...`, copy nothing. `test:smoke` is taken by the Playwright smoke and the contract wants that name for the store status: rename then. RELEASING.md still describes the old develop to main cut: rewrite with AC3.
 - 03:50 WIB: third stacked branch `636-local-checks` (on 636-extension-dev): template formatting (181 files), lint rules, husky pre-commit. Merge order when Shyden's setup is done: #661, then the two on top (after each squash merge the next branch takes develop in). `core.hooksPath` is now `extension/.husky/_`.
 - 04:01 WIB: PR #663 green but sonarcloud (run 50385654182). #636 moved to In Progress. The template's TEMPLATE_ROOT change is in its CI (PR shyden-labs/repo-template#412). Two more template bugs proven by dry run and reported to its session: the guide's store command as an npm script is refused for the appended environment name; the hotfix put-back on TEST sees the wrong tag.
+- 04:03 WIB: store setup list written from Google's docs. Raised with the repo-template session (now `shydens-macbook-local-generic-pnueli`): a `test` job's sign-in covers the PROD item, so a rollback needs no approval in principle. Versions checked: all newest (TypeScript 7 waits on typescript-eslint).
 
 ## Resume steps
 
