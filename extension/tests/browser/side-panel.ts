@@ -91,8 +91,11 @@ const lookFor = async (
   top = 0,
 ): Promise<{ name: string; at: Point }> => {
   const seen: string[] = [];
-  for (let waited = 0; waited <= SCREEN_CEILING_MS; waited += LOOK_EVERY_MS) {
+  const started = Date.now();
+  for (let waited = 0; waited <= SCREEN_CEILING_MS; waited = Date.now() - started) {
+    const look = Date.now();
     const now = screen();
+    console.log(`diagnosis: screen took ${String(Date.now() - look)} ms`);
     seen.length = 0;
     for (const { name, picture } of wanted) {
       const places = findImage(now, picture).filter((place) => place.y > top);
