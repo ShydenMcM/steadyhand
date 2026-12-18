@@ -38,6 +38,7 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 - #245 rewording drafted and parked on #245.
 - Round 1b: unit and integration red on their probes; build, format, lint, typecheck passed on CI. Round 2 (389d6bd, uncovered `packages/core/src/probe-uncovered.ts`) pushed for the coverage threshold. Next: R3 guards (a `number` declaration in core, covered by a probe test), R4 typecheck, R5 lint, R6 format, R7 build, R8 audit + dependency review.
 - 00:38 WIB (clock read): round 2 coverage threshold red; a real SC2154 finding in extension-browsers.yml fixed (printenv). Round 3 (4007868, guards: `number` in core) pushed.
+- 00:45 WIB: round 3 guards red (core-rules, 2 failed); round 4 (c22fc94, typecheck) pushed, with .gitignore trimmed.
 - If this session is gone: its round-1 waiter died with it. Read round 1 with `gh run list --branch 636-template-ci`.
 
 ## Resume steps
