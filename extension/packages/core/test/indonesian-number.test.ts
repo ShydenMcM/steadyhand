@@ -1,5 +1,5 @@
 import Decimal from "decimal.js";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { expect, test } from "vitest";
 import {
   formatIndonesianNumber,
@@ -95,7 +95,7 @@ test.each([
   expect(formatIndonesianNumber(new Decimal(value))).toBe(text);
 });
 
-test("writing then reading returns the value, for any amount the broker may show", () => {
+test("writing then reading returns the value, for any amount the broker may show", async () => {
   const amounts = fc
     .tuple(
       fc.bigInt({ min: -(10n ** 18n), max: 10n ** 18n }),
@@ -104,7 +104,7 @@ test("writing then reading returns the value, for any amount the broker may show
     .map(([units, places]) =>
       new Decimal(units.toString()).div(new Decimal(10).pow(places.toString())),
     );
-  fc.assert(
+  await fc.assert(
     fc.property(amounts, (value) => {
       expect(parseIndonesianNumber(formatIndonesianNumber(value)).equals(value)).toBe(true);
     }),
