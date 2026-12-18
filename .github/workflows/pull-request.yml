@@ -1,0 +1,55 @@
+# Every pull request's checks: repo-template's reusable checks, called at one release, which Dependabot
+# bumps (shyden-labs/repo-template#361, docs/adopting.md step 2). The project is the extension folder.
+# Refs #636.
+name: pull-request
+on:
+  # `edited` so a retitled pull request is checked again: without it, a title edit starts no run and the
+  # pr-title check keeps the old title's result (repo-template, measured 2026-12-07).
+  pull_request:
+    types: [opened, reopened, edited, synchronize]
+
+permissions: {}
+
+jobs:
+  checks:
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write
+    uses: shyden-labs/repo-template/.github/workflows/checks.yml@b3d8e18d0eae3eca92ee9cd85f91d7c8020c6990 # v0.4.2
+    with:
+      working-directory: extension
+    secrets:
+      codecov-token: ${{ secrets.CODECOV_TOKEN }}
+
+  # After checks: its verify job uploads the coverage report the scan reads.
+  sonarcloud:
+    needs: checks
+    permissions:
+      actions: read # the called workflow downloads this run's artifact
+      contents: read
+      pull-requests: read
+    uses: shyden-labs/repo-template/.github/workflows/sonarcloud.yml@b3d8e18d0eae3eca92ee9cd85f91d7c8020c6990 # v0.4.2
+    with:
+      working-directory: extension
+      sonar-organization: shydenmcm
+      sonar-project-key: ShydenMcM_steadyhand
+      # Relative to the extension folder. Every tracked path but the tests and their fixtures is code, so the
+      # two sets are disjoint with nothing excluded.
+      sonar-sources: packages/core/src,packages/core/rules,packages/history/src,packages/readers/src,packages/shell/src,packages/shell/lessons,audit.ts,build.ts,eslint.config.js,vitest.config.ts,playwright.config.ts,playwright.smoke.config.ts
+      sonar-tests: packages/core/test,packages/history/test,packages/readers/test,packages/readers/fixtures,packages/shell/test,tests
+    secrets:
+      sonar-token: ${{ secrets.SONAR_TOKEN }}
+
+  # GitHub's checker and shellcheck, zizmor and the lockfile check, on every workflow and action.
+  workflow-lint:
+    permissions:
+      contents: read
+    uses: shyden-labs/repo-template/.github/workflows/workflow-lint.yml@b3d8e18d0eae3eca92ee9cd85f91d7c8020c6990 # v0.4.2
+
+  # Dependabot's patch and minor updates merge themselves once every required check passes.
+  dependabot-automerge:
+    permissions:
+      contents: write # the squash merge, when auto-merge fires
+      pull-requests: write # turning auto-merge on
+    uses: shyden-labs/repo-template/.github/workflows/dependabot-automerge.yml@b3d8e18d0eae3eca92ee9cd85f91d7c8020c6990 # v0.4.2
