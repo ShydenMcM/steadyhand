@@ -62,7 +62,7 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 - 10:04 WIB: #664's CI read on e3def01: green but `sonarcloud`. Dry run of the template's extension steps at e553bb4: our three store scripts parse and refuse correctly (evidence on #664; no real store call made). Three small guide and label gaps sent to the repo-template session.
 - 10:56 WIB: fresh session. #664 gained 8aeb684 (README: seven strategies, English only; it still promised Indonesian); CI read on it: green but `sonarcloud`. Swept the stack's tip for Python and old-release leftovers: none. Packages, actions and Dependabot alerts all current (TypeScript 7 still waits on typescript-eslint, whose range ends below 6.1). Sent the repo-template session our install times for shyden-labs/repo-template#421 (desktop tools 12 s median over 12 runs).
 - 10:59 WIB: wrote and tried that generator against the template's main (e553bb4): both files parse, four calls get the subfolder, and the zip path they expect is the one `release:build` writes. Not run on GitHub: that needs the release.
-- Known, left on purpose: `extension-browsers.yml` downloads Edge (207 MB, 2 s) on every run once Edge is newer than the copy in the cache, because the cache key names only the image. Check that `browsers.yml` avoids this when moving to it.
+- 11:24 WIB: the template merged `browsers.yml` and the guide fixes of #427 to its main (9d218ef), not released. The generator still fits. What moving off `extension-browsers.yml` takes is on #636 (last comment); it waits on shyden-labs/repo-template#421.
 
 ## Resume steps
 
