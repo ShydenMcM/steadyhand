@@ -1,8 +1,8 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-19 12:44 WIB (clock read), session Steadyhand. The night is over (/goodmorning); normal rules apply. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-19 14:08 WIB (clock read), session Steadyhand. NONSTOP run since 14:07 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
-**Freeze (Shyden, 2026-12-07):** still holds for new work, except #636, which is now under way (Shyden, 2026-12-18: "Start #636 now").
+**Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Waiting long is fine; use few tokens.
 
 ## State
 
@@ -36,26 +36,8 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 
 ## Night log
 
-- (Times in this log before 00:34 were guessed, not read, and are dropped; order is right.) PR #661 opened (draft), probe round 1 pushed. Inventory and parked steps on #636.
-- Progress page refreshed (saved 00:26 WIB, read from the save). Probe files for rounds 2 to 4 drafted in the session scratchpad (lost on /clear; trivial to rewrite: a type error in a test file, a `let` never reassigned, an unformatted JSON file).
-- Round 1 read: workflow-lint, browsers and pr-title red on their probes; verify and integration failed at Install (npm install-scripts warning for esbuild). Fixed in 6248480 (`allowScripts` denies esbuild, fsevents); re-probing unit, coverage and integration on that head. Evidence on PR #661.
-- #245 rewording drafted and parked on #245.
-- Round 1b: unit and integration red on their probes; build, format, lint, typecheck passed on CI. Round 2 (389d6bd, uncovered `packages/core/src/probe-uncovered.ts`) pushed for the coverage threshold. Next: R3 guards (a `number` declaration in core, covered by a probe test), R4 typecheck, R5 lint, R6 format, R7 build, R8 audit + dependency review.
-- 00:38 WIB (clock read): round 2 coverage threshold red; a real SC2154 finding in extension-browsers.yml fixed (printenv). Round 3 (4007868, guards: `number` in core) pushed.
-- 00:45 WIB: round 3 guards red (core-rules, 2 failed); round 4 (c22fc94, typecheck) pushed, with .gitignore trimmed.
-- 00:48 WIB: round 4 typecheck red (TS2322); round 5 (9e3e57c, lint: prefer-const in extension/probe-lint.ts) pushed.
-- 00:51 WIB: round 5 lint red (prefer-const); round 6 (716ba65, format: extension/probe-format.json) pushed. Round 7 plan: a missing import in packages/shell/src/content-script.ts so esbuild fails.
-- 00:54 WIB: round 6 format red; round 7 (a2e4d63, build: missing import in content-script.ts, REVERT that line) pushed. Round 8: a devDependency with a known advisory, for npm audit and dependency review.
-- 00:57 WIB: round 7 build red; round 8 (cb59916, minimist 1.2.5 devDependency) pushed. After it: `npm uninstall minimist` in extension/, retitle the PR `ci: …`, push, expect every check green but sonarcloud (needs Shyden's setup).
-- 01:00 WIB: round 8 audit + dependency review red. All probes removed (8d4da52), PR retitled `ci: …`; clean run started. Only sonarcloud is unproven (Shyden's setup).
-- 01:03 WIB: clean run on 8d4da52 green except sonarcloud (SONAR_TOKEN missing). Codecov upload succeeded without the app (item 2 may be unneeded). #636 waits on Shyden's setup (Parked) and on the template's extension release.
-- 03:2x-03:34 WIB: watcher resumed the session. The repo-template session is now `shydens-macbook-local-toasty-tower`; findings delivered. #661 moved to v0.4.3 (9467c87). **PR #662**, branch `636-extension-dev`, stacked on 636-template-ci: AC2. `extension/zip.ts`, `npm run release:build`, jobs `extension-dev` and `smoke-dev`. Red seen on run 50381901769, code pushed; smoke-dev seen red on its probe, probe removed, clean run 50383532924 green but sonarcloud; the attached zip matches a local build byte for byte.
-- Store commands for AC3: `node "$TEMPLATE_ROOT/scripts/chrome-web-store.ts" ...`, copy nothing. `test:smoke` is taken by the Playwright smoke and the contract wants that name for the store status: rename then. RELEASING.md still describes the old develop to main cut: rewrite with AC3.
-- 03:50 WIB: third stacked branch `636-local-checks` (on 636-extension-dev): template formatting (181 files), lint rules, husky pre-commit. Merge order when Shyden's setup is done: #661, then the two on top (after each squash merge the next branch takes develop in). `core.hooksPath` is now `extension/.husky/_`.
-- 04:01 WIB: PR #663 green but sonarcloud (run 50385654182). #636 moved to In Progress. The template's TEMPLATE_ROOT change is in its CI (PR shyden-labs/repo-template#412). Two more template bugs proven by dry run and reported to its session: the guide's store command as an npm script is refused for the appended environment name; the hotfix put-back on TEST sees the wrong tag.
-- 04:03 WIB: store setup list written from Google's docs. Raised with the repo-template session (now `shydens-macbook-local-generic-pnueli`): a `test` job's sign-in covers the PROD item, so a rollback needs no approval in principle. Versions checked: all newest (TypeScript 7 waits on typescript-eslint).
-- 04:28 WIB: shyden-labs/repo-template#412 merged. #416 (P0: trailing environment name, RELEASE_TAG) is next there, then a release on Shyden's word. Fourth stacked branch `636-release` (6b5c9a2, pushed, no PR): RELEASING.md rewritten, Playwright smoke renamed `smoke:dev`. Still to add there once #416 is in: entry workflows `release-extension.yml` and `promote-extension.yml` (made with docs/adopting.md's sed at the released tag, `working-directory: extension`), and npm scripts `deploy:release`, `test:smoke`, `rollback:release` as that guide then writes them.
-- 05:26 WIB: SonarCloud's source list corrected (named the deleted audit.ts; lacked zip.ts) and carried up the stack. Heads: #661 79d0c39, #662 134de8b, #663 33821cc, `636-release` 6e978d8 (no PR). All three PRs green but sonarcloud. The template will add a `setup-command` to its browsers job (shyden-labs/repo-template#421, P3): extension-browsers.yml stays until then.
+Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's history.
+
 - 06:08 WIB: PR #664 opened. Its 8 store-command tests were red on da00945 (run 50405606241), then green on abdab09 (run 50406993536).
 - 06:10 WIB: progress page refreshed. Nothing else can move until a repo-template release or Shyden's setup, so this session marks itself ready for a fresh one.
 - 07:15 WIB: #664 gained e3def01: Dependabot no longer holds back Shyden Labs' own releases (npm and actions), and template workflow bumps move in one pull request. Three tests red first locally, then 4,337 unit tests, types and lint green. The template's npm entry has the same gap: its session is ticketing it. Our three store scripts are identical to the template's at e4a93f3. The session's usage limit was reached here.
@@ -66,10 +48,11 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 - 11:43 WIB: the repo-template session confirmed the release is parked for Shyden, no ETA; it will message when it is out. All work here is parked or waiting; the session waits inside its turn.
 - 12:44 WIB: night ended. Report and parked questions sent to the repo-template session, which is gathering them for Shyden.
 - 14:01 WIB: Shyden's answers relayed by the repo-template session and applied (items 5 to 8, 10). Left for Shyden: items 1, 3 and 4.
+- 14:08 WIB: nonstop run started; freeze kept; waiting for v0.5.0 and Shyden's items 1, 3 and 4.
 
 ## Resume steps
 
-1. `ListAgents`; read any repo-template message. If `~/.claude/run/night/active.json` exists, follow the Overnight rules and register with the watcher.
+1. `ListAgents`; read any repo-template message. If `~/.claude/run/night/active.json` exists, follow the Nonstop rules and register with the watcher.
 2. When a repo-template release carries #416: compare its docs/adopting.md store commands with the three scripts in `extension/package.json` on `636-release`; move every `uses:` pin up from v0.4.3 on #661 and carry it up the stack; on #664 add the entry workflows `release-extension.yml` and `promote-extension.yml` with `python3 .superpowers/sdd/636/make-entries.py <release tag> .github/workflows` (it fills in the pins and `working-directory: extension` on all four calls), run `gh actions-lock`. No tag, no deploy.
 3. When Shyden has done parked items 1, 3 and 4: see `sonarcloud` red on a planted finding, remove it, then merge #661 to #664 in order; after each squash, bring develop into the next branch.
 4. Waits go in a Bash call of their own: a commit, push or test in the same call holds the machine-wide test lock.
