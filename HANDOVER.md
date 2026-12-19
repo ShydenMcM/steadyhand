@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-19 23:13 WIB (clock read), session Steadyhand. NONSTOP run since 14:07 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-19 23:24 WIB (clock read), session Steadyhand. NONSTOP run since 14:07 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Waiting long is fine; use few tokens.
 
@@ -75,6 +75,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 22:32 WIB: fresh session (shydens-macbook-local-transient-bentley); the repo-template session (still `shydens-macbook-local-tranquil-prism`) has the new name. State checked: five heads unchanged, only `sonarcloud` red, template still at v0.4.3.
 - 22:52 WIB: template main is now c12d2bb (its PR 443 merged): `make-entries.py` run against it gives the same two files bar the pinned commits, and `browsers.yml` keeps its defaults, so step 2 still fits. Its open PR 446 only adds an optional list of browsers to install. No v0.5.0 yet, no new secrets or required checks.
 - 23:13 WIB: fresh session (shydens-macbook-local-swirling-trinket); the repo-template session (now `shydens-macbook-local-parallel-sonnet`) has the new name. State checked: five heads unchanged, only `sonarcloud` red, template still at v0.4.3. Its main is now 43204b6 (PR 446 merged: `browsers.yml` takes an optional list of browsers to install; left out, it installs all as before, so step 2 still fits).
+- 23:24 WIB: fresh session (shydens-macbook-local-cheeky-hopcroft); the repo-template session (now `shydens-macbook-local-parallel-sonnet`) has the new name. State checked: five heads unchanged, only `sonarcloud` red, template main still 43204b6, no v0.5.0.
 
 ## Resume steps
 
