@@ -29,7 +29,7 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 4. **Corrected:** replace develop's 11 old required checks with the new names: the exact command is on #636 (comment 7853244667). (`repo-setup.ts` does not touch develop, and `--kind starter` is wrong for a repo with environments; `--kind web` comes with the switch to one `main`, AC5.)
 5. **#245 rewording (#636 AC6)**: proposed on #245 (comment 7848189180) for the template's extension kind, with questions A (drop the build-twice check for attestation, recommended) and B (drop the old logs-workflow AC6, recommended). Approve or change before it is edited.
 6. **#636 AC2 says "attested"; the template leaves DEV zips unattested on purpose.** Reword AC2 (recommended) or ask the template to attest them. On #636.
-7. **repo-template's next release** (Shyden's word): #636 ACs 3 and 4 wait on it (the store steps will hand projects TEMPLATE_ROOT).
+7. **repo-template's next release** (Shyden's word; that session recommends v0.5.0; it unblocks the most here, and #416 and #427 are both on its main): #636 ACs 3 and 4 wait on it (the store steps will hand projects TEMPLATE_ROOT).
 8. **#612 and #635** describe the old develop/main release model: shut both as not planned when #636 is done (recommended). On #612.
 9. **Store setup for TEST and PROD** (#636 AC6): full ordered list on #636 (comment 7853281328). Not needed for #661; wait with the store items until a real broker reader exists.
 10. **shyden-labs/repo-template#417**: one store account for TEST and PROD, or one each (parked by the template session). Make no store items before it is settled.
@@ -63,6 +63,7 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 - 10:56 WIB: fresh session. #664 gained 8aeb684 (README: seven strategies, English only; it still promised Indonesian); CI read on it: green but `sonarcloud`. Swept the stack's tip for Python and old-release leftovers: none. Packages, actions and Dependabot alerts all current (TypeScript 7 still waits on typescript-eslint, whose range ends below 6.1). Sent the repo-template session our install times for shyden-labs/repo-template#421 (desktop tools 12 s median over 12 runs).
 - 10:59 WIB: wrote and tried that generator against the template's main (e553bb4): both files parse, four calls get the subfolder, and the zip path they expect is the one `release:build` writes. Not run on GitHub: that needs the release.
 - 11:24 WIB: the template merged `browsers.yml` and the guide fixes of #427 to its main (9d218ef), not released. The generator still fits. What moving off `extension-browsers.yml` takes is on #636 (last comment); it waits on shyden-labs/repo-template#421.
+- 11:43 WIB: the repo-template session confirmed the release is parked for Shyden, no ETA; it will message when it is out. All work here is parked or waiting; the session waits inside its turn.
 
 ## Resume steps
 
