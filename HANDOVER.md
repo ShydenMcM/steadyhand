@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-19 10:56 WIB (clock read), session Steadyhand (was steadyhand-5c), OVERNIGHT (Shyden asleep since about 00:10 WIB; follow `~/.claude/skills/goodnight/SKILL.md`, Overnight rules, until /goodmorning). Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-19 12:44 WIB (clock read), session Steadyhand. The night is over (/goodmorning); normal rules apply. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07):** still holds for new work, except #636, which is now under way (Shyden, 2026-12-18: "Start #636 now").
 
@@ -64,6 +64,7 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 - 10:59 WIB: wrote and tried that generator against the template's main (e553bb4): both files parse, four calls get the subfolder, and the zip path they expect is the one `release:build` writes. Not run on GitHub: that needs the release.
 - 11:24 WIB: the template merged `browsers.yml` and the guide fixes of #427 to its main (9d218ef), not released. The generator still fits. What moving off `extension-browsers.yml` takes is on #636 (last comment); it waits on shyden-labs/repo-template#421.
 - 11:43 WIB: the repo-template session confirmed the release is parked for Shyden, no ETA; it will message when it is out. All work here is parked or waiting; the session waits inside its turn.
+- 12:44 WIB: night ended. Report and parked questions sent to the repo-template session, which is gathering them for Shyden.
 
 ## Resume steps
 
