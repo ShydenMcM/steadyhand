@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-19 17:53 WIB (clock read), session Steadyhand. NONSTOP run since 14:07 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-19 17:55 WIB (clock read), session Steadyhand. NONSTOP run since 14:07 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Waiting long is fine; use few tokens.
 
@@ -57,6 +57,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 17:07 WIB: fresh session (shydens-macbook-local-zippy-blanket). State checked: five heads unchanged, only `sonarcloud` red (the CANCELLED `browsers` runs on #662 and #663 were superseded by green ones). Template main is now 1a76984: `browsers.yml` takes `setup-command` as step 2 assumes, and `make-entries.py` run against it differs from the last trial only in the pinned commits. Parked item 10 updated. Still waiting on v0.5.0.
 - 17:46 WIB: fresh session (shydens-macbook-local-partitioned-moon). State checked: five heads unchanged, only `sonarcloud` red (the `pr-title` failure listed on #665 is the run before its title was corrected; the later run is green). Template still at v0.4.3. The repo-template session (now `shydens-macbook-local-vivid-corbato`) has the new name to message.
 - 17:53 WIB: reviewed the stack's tip (360ac98) for gaps, none found: no use of the old `test:browser` name, every `npm run` name in docs and workflows exists, and the Sonar paths all exist, do not overlap and leave out only config files (269 tracked files). No open Dependabot alerts; all 18 direct packages newest except TypeScript 6.0.3 (7.1.2 is out; typescript-eslint takes below 6.1.0). No need to repeat these until a head or a release changes.
+- 17:55 WIB: fresh session (shydens-macbook-local-dynamic-petal); the repo-template session has the new name. State checked: five heads unchanged, template still at v0.4.3, nothing to do but wait.
 
 ## Resume steps
 
