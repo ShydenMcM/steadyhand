@@ -27,12 +27,12 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 2. Codecov: the report already arrives and shows without the app (API: 100%, 70 files, 9467c87); no status is posted, so install the app only if a Codecov status is to be a required check.
 3. Settings > Actions > Policies: "Require lockfile".
 4. **Corrected:** replace develop's 11 old required checks with the new names: the exact command is on #636 (comment 7853244667). (`repo-setup.ts` does not touch develop, and `--kind starter` is wrong for a repo with environments; `--kind web` comes with the switch to one `main`, AC5.)
-5. **#245 rewording (#636 AC6)**: proposed on #245 (comment 7848189180) for the template's extension kind, with questions A (drop the build-twice check for attestation, recommended) and B (drop the old logs-workflow AC6, recommended). Approve or change before it is edited.
-6. **#636 AC2 says "attested"; the template leaves DEV zips unattested on purpose.** Reword AC2 (recommended) or ask the template to attest them. On #636.
-7. **repo-template's next release** (Shyden's word; that session recommends v0.5.0; it unblocks the most here, and #416 and #427 are both on its main): #636 ACs 3 and 4 wait on it (the store steps will hand projects TEMPLATE_ROOT).
-8. **#612 and #635** describe the old develop/main release model: shut both as not planned when #636 is done (recommended). On #612.
+5. **Answered 2026-12-19:** #245 reworded (attestation replaces build-twice; the logs criterion is gone). #245 stays open until the release is done.
+6. **Answered:** #636 AC2 reworded; DEV builds are not attested.
+7. **Answered:** repo-template v0.5.0 comes after its #430 and PR #423 merge; that session will message when it is out.
+8. **Answered:** close #612 and #635 as not planned once #636 is done, not before.
 9. **Store setup for TEST and PROD** (#636 AC6): full ordered list on #636 (comment 7853281328). Not needed for #661; wait with the store items until a real broker reader exists.
-10. **shyden-labs/repo-template#417**: one store account for TEST and PROD, or one each (parked by the template session). Make no store items before it is settled.
+10. **shyden-labs/repo-template#417**: that session is checking whether the store's duplicate-extension policy would refuse a TEST copy. Make no store items until it is settled.
 
 ## Night log
 
@@ -65,6 +65,7 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 - 11:24 WIB: the template merged `browsers.yml` and the guide fixes of #427 to its main (9d218ef), not released. The generator still fits. What moving off `extension-browsers.yml` takes is on #636 (last comment); it waits on shyden-labs/repo-template#421.
 - 11:43 WIB: the repo-template session confirmed the release is parked for Shyden, no ETA; it will message when it is out. All work here is parked or waiting; the session waits inside its turn.
 - 12:44 WIB: night ended. Report and parked questions sent to the repo-template session, which is gathering them for Shyden.
+- 14:01 WIB: Shyden's answers relayed by the repo-template session and applied (items 5 to 8, 10). Left for Shyden: items 1, 3 and 4.
 
 ## Resume steps
 
