@@ -1,23 +1,23 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-19 06:10 WIB (clock read), session Steadyhand (was steadyhand-5c), OVERNIGHT (Shyden asleep since about 00:10 WIB; follow `~/.claude/skills/goodnight/SKILL.md`, Overnight rules, until /goodmorning). Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-19 07:15 WIB (clock read), session Steadyhand (was steadyhand-5c), OVERNIGHT (Shyden asleep since about 00:10 WIB; follow `~/.claude/skills/goodnight/SKILL.md`, Overnight rules, until /goodmorning). Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07):** still holds for new work, except #636, which is now under way (Shyden, 2026-12-18: "Start #636 now").
 
 ## State
 
 Everything is committed and pushed; nothing of this session's is running. This file is on `docs/handover-2026-12-08`.
-**#636** (P1, In Progress) is four stacked draft PRs, each merged after the one before it. Every check is green on all four heads except `sonarcloud` (no `SONAR_TOKEN`; parked item 1):
+**#636** (P1, In Progress) is four stacked draft PRs, each merged after the one before it. Every check is green on the heads of #661 to #663 except `sonarcloud`; #664's new head's CI is NOT YET READ (its previous head abdab09 was green but `sonarcloud`) (no `SONAR_TOKEN`; parked item 1):
 
 | PR | Branch | Head | What |
 | --- | --- | --- | --- |
 | #661 | `636-template-ci` | 79d0c39 | CI calls repo-template v0.4.3; Python and the old release path removed (AC1) |
 | #662 | `636-extension-dev` | 134de8b | the built extension attached to each PR, then smoke-tested (AC2) |
 | #663 | `636-local-checks` | 33821cc | the template's formatting, lint rules and pre-commit hook |
-| #664 | `636-release` | abdab09 | RELEASING.md and the three store npm scripts (ACs 3 and 4, code side) |
+| #664 | `636-release` | e3def01 | RELEASING.md and the three store npm scripts (ACs 3 and 4, code side) |
 
 - Red-first evidence is in each PR's comments. Not yet seen red on a planted finding: `sonarcloud`.
-- **Waiting on repo-template** (session in folder repo-template): shyden-labs/repo-template#416 is on its PR shyden-labs/repo-template#419, still open at 06:08; then a release, on Shyden's word. Also #421 there (P3): `setup-command` for its browsers job; `extension-browsers.yml` stays until then.
+- **Waiting on repo-template** (session in folder repo-template): shyden-labs/repo-template#416 is merged (PR shyden-labs/repo-template#419, e553bb4); the release carrying it waits for Shyden's word, and that session will message when it is out. Also #421 there (P3): `setup-command` for its browsers job; `extension-browsers.yml` stays until then.
 - Shyden's rulings: checks now, release later; delete the Python code; drop the old release path, keep the browser suite; a new SonarCloud organization for ShydenMcM.
 
 ## Parked for Shyden
@@ -58,9 +58,11 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 - 05:26 WIB: SonarCloud's source list corrected (named the deleted audit.ts; lacked zip.ts) and carried up the stack. Heads: #661 79d0c39, #662 134de8b, #663 33821cc, `636-release` 6e978d8 (no PR). All three PRs green but sonarcloud. The template will add a `setup-command` to its browsers job (shyden-labs/repo-template#421, P3): extension-browsers.yml stays until then.
 - 06:08 WIB: PR #664 opened. Its 8 store-command tests were red on da00945 (run 50405606241), then green on abdab09 (run 50406993536).
 - 06:10 WIB: progress page refreshed. Nothing else can move until a repo-template release or Shyden's setup, so this session marks itself ready for a fresh one.
+- 07:15 WIB: #664 gained e3def01: Dependabot no longer holds back Shyden Labs' own releases (npm and actions), and template workflow bumps move in one pull request. Three tests red first locally, then 4,337 unit tests, types and lint green. The template's npm entry has the same gap: its session is ticketing it. Our three store scripts are identical to the template's at e4a93f3. The session's usage limit was reached here.
 
 ## Resume steps
 
+0. Read #664's CI on its new head (expect only `sonarcloud` red).
 1. `ListAgents`; read any repo-template message. If `~/.claude/run/night/active.json` exists, follow the Overnight rules and register with the watcher.
 2. When a repo-template release carries #416: compare its docs/adopting.md store commands with the three scripts in `extension/package.json` on `636-release`; move every `uses:` pin up from v0.4.3 on #661 and carry it up the stack; on #664 add the entry workflows `release-extension.yml` and `promote-extension.yml` (the guide's sed, `working-directory: extension`), run `gh actions-lock`. No tag, no deploy.
 3. When Shyden has done parked items 1, 3 and 4: see `sonarcloud` red on a planted finding, remove it, then merge #661 to #664 in order; after each squash, bring develop into the next branch.
