@@ -1,13 +1,13 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-19 14:08 WIB (clock read), session Steadyhand. NONSTOP run since 14:07 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-19 16:02 WIB (clock read), session Steadyhand. NONSTOP run since 14:07 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Waiting long is fine; use few tokens.
 
 ## State
 
 Everything is committed and pushed; nothing of this session's is running. This file is on `docs/handover-2026-12-08`.
-**#636** (P1, In Progress) is four stacked draft PRs, each merged after the one before it. Every check is green on all four heads except `sonarcloud` (no `SONAR_TOKEN`; parked item 1):
+**#636** (P1, In Progress) is five stacked draft PRs, each merged after the one before it. Every check is green on every head except `sonarcloud` (no `SONAR_TOKEN`; parked item 1):
 
 | PR | Branch | Head | What |
 | --- | --- | --- | --- |
@@ -15,6 +15,7 @@ Everything is committed and pushed; nothing of this session's is running. This f
 | #662 | `636-extension-dev` | 134de8b | the built extension attached to each PR, then smoke-tested (AC2) |
 | #663 | `636-local-checks` | 33821cc | the template's formatting, lint rules and pre-commit hook |
 | #664 | `636-release` | 8aeb684 | RELEASING.md and the three store npm scripts (ACs 3 and 4, code side) |
+| #665 | `636-browsers` | 360ac98 | one command, `test:browsers`, runs the browser suite on all three browsers |
 
 - Red-first evidence is in each PR's comments. Not yet seen red on a planted finding: `sonarcloud`.
 - **Waiting on repo-template** (session in folder repo-template): shyden-labs/repo-template#416 is merged (PR shyden-labs/repo-template#419, e553bb4); the release carrying it waits for Shyden's word, and that session will message when it is out. Also #421 there (P3): `setup-command` for its browsers job; `extension-browsers.yml` stays until then.
@@ -49,12 +50,15 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 12:44 WIB: night ended. Report and parked questions sent to the repo-template session, which is gathering them for Shyden.
 - 14:01 WIB: Shyden's answers relayed by the repo-template session and applied (items 5 to 8, 10). Left for Shyden: items 1, 3 and 4.
 - 14:08 WIB: nonstop run started; freeze kept; waiting for v0.5.0 and Shyden's items 1, 3 and 4.
+- 15:06 WIB: resumed by the watcher. The repo-template session (now `shydens-macbook-local-piped-nova`) says v0.5.0 comes after its PRs 430 and 423, with no reliable ETA, and will also carry `setup-command` (#421).
+- 16:02 WIB: PR #665 opened: `test:browsers` and `tests/browser/display.sh`, both seen missing on CI first, then green (run 50467356798). Evidence on the PR.
 
 ## Resume steps
 
 1. `ListAgents`; read any repo-template message. If `~/.claude/run/night/active.json` exists, follow the Nonstop rules and register with the watcher.
 2. When a repo-template release carries #416: compare its docs/adopting.md store commands with the three scripts in `extension/package.json` on `636-release`; move every `uses:` pin up from v0.4.3 on #661 and carry it up the stack; on #664 add the entry workflows `release-extension.yml` and `promote-extension.yml` with `python3 .superpowers/sdd/636/make-entries.py <release tag> .github/workflows` (it fills in the pins and `working-directory: extension` on all four calls), run `gh actions-lock`. No tag, no deploy.
-3. When Shyden has done parked items 1, 3 and 4: see `sonarcloud` red on a planted finding, remove it, then merge #661 to #664 in order; after each squash, bring develop into the next branch.
+   On #665, also replace `extension-browsers.yml` with a `browsers` job in `pull-request.yml` calling the template's `browsers.yml` (`working-directory: extension`, `setup-command: bash tests/browser/display.sh`), then delete the old file.
+3. When Shyden has done parked items 1, 3 and 4: see `sonarcloud` red on a planted finding, remove it, then merge #661 to #665 in order; after each squash, bring develop into the next branch.
 4. Waits go in a Bash call of their own: a commit, push or test in the same call holds the machine-wide test lock.
 5. Progress page: https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (public: `shared_live: public`, title "Steadyhand Road to Release"; edit_version). Refreshed 2026-12-19 06:09 WIB (version 1797635359-b14b); read its live version first.
 
