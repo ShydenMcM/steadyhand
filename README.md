@@ -31,9 +31,9 @@ git history keeps them. Their design is in
   any risk alerts. Where it lacks a fact, it names the page to open rather than guessing.
 - **You place every order yourself**, by hand or with your broker's own automatic-order feature.
   steadyhand never places, changes or cancels an order, and nothing it reads leaves your machine.
-- **Six strategies, one broker and English to start:** buy-and-hold, monthly-savings, dividend-growth,
-  high-yield, ma-trend and momentum-rotation; one broker's web platform, with each later broker a
-  reader of its own; Indonesian later.
+- **Seven strategies and one broker to start, in English:** buy-and-hold, monthly-savings,
+  dividend-growth, high-yield, ma-trend, momentum-rotation and low-volatility; one broker's web
+  platform, with each later broker a reader of its own.
 - **Lessons for first-time investors**, written for the extension.
 - **Free**, with no ads, broker referral fees or paid tier.
 
