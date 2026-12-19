@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-19 17:55 WIB (clock read), session Steadyhand. NONSTOP run since 14:07 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-19 18:58 WIB (clock read), session Steadyhand. NONSTOP run since 14:07 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Waiting long is fine; use few tokens.
 
@@ -59,6 +59,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 17:53 WIB: reviewed the stack's tip (360ac98) for gaps, none found: no use of the old `test:browser` name, every `npm run` name in docs and workflows exists, and the Sonar paths all exist, do not overlap and leave out only config files (269 tracked files). No open Dependabot alerts; all 18 direct packages newest except TypeScript 6.0.3 (7.1.2 is out; typescript-eslint takes below 6.1.0). No need to repeat these until a head or a release changes.
 - 17:55 WIB: fresh session (shydens-macbook-local-dynamic-petal); the repo-template session has the new name. State checked: five heads unchanged, template still at v0.4.3, nothing to do but wait.
 - 18:01 WIB: template main still 1a76984, so the 17:07 trial stands. Its draft PR 431 moves the lint and format settings into a package, `@shyden-labs/eslint-config`, due in v0.6.0: #663 carries a copy of those settings, so swapping the copy for the package is a later step, not part of the v0.5.0 move.
+- 18:58 WIB: no change since 18:01 (no v0.5.0, no new secrets or required checks); clear point, marked ready for a fresh session. Its name changes: tell the repo-template session.
 
 ## Resume steps
 
