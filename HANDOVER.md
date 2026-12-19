@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-19 22:32 WIB (clock read), session Steadyhand. NONSTOP run since 14:07 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-19 22:52 WIB (clock read), session Steadyhand. NONSTOP run since 14:07 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Waiting long is fine; use few tokens.
 
@@ -73,6 +73,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 22:21 WIB: no change from 22:12 to 22:21 (no v0.5.0, no new secrets or required checks); clear point, marked ready for a fresh session. Its name changes: tell the repo-template session.
 - 22:25 WIB: fresh session (shydens-macbook-local-curried-biscuit); the repo-template session (still `shydens-macbook-local-tranquil-prism`) has the new name. State checked: five heads unchanged, only `sonarcloud` red, template still at v0.4.3.
 - 22:32 WIB: fresh session (shydens-macbook-local-transient-bentley); the repo-template session (still `shydens-macbook-local-tranquil-prism`) has the new name. State checked: five heads unchanged, only `sonarcloud` red, template still at v0.4.3.
+- 22:52 WIB: template main is now c12d2bb (its PR 443 merged): `make-entries.py` run against it gives the same two files bar the pinned commits, and `browsers.yml` keeps its defaults, so step 2 still fits. Its open PR 446 only adds an optional list of browsers to install. No v0.5.0 yet, no new secrets or required checks.
 
 ## Resume steps
 
@@ -81,7 +82,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
    On #661, when its pins move, also give the `checks` job the template's `concurrency` block (`group: checks-${{ github.event.pull_request.number }}`, `cancel-in-progress: ${{ github.event.action == 'synchronize' }}`; shyden-labs/repo-template#432, docs/adopting.md step 2), and put it on no job that deploys.
    On #665, also replace `extension-browsers.yml` with a `browsers` job in `pull-request.yml` calling the template's `browsers.yml` (`working-directory: extension`, `setup-command: bash tests/browser/display.sh`), then delete the old file.
 3. When Shyden has done parked items 1, 3 and 4: see `sonarcloud` red on a planted finding, remove it, then merge #661 to #665 in order; after each squash, bring develop into the next branch.
-4. To wait: `zsh .superpowers/sdd/636/watch.sh 50` (the number is the longest wait in seconds, 840 without it; returns at once on a new template release, our secrets, develop's required checks or the run ending; its baseline is `watch-base` beside it: delete that after acting on a change). Waits go in a Bash call of their own: a commit, push or test in the same call holds the machine-wide test lock.
+4. To wait: `zsh .superpowers/sdd/636/watch.sh 50` (the number is the longest wait in seconds, 840 without it, which is too long for one call: keep each under a minute; returns at once on a new template release, our secrets, develop's required checks or the run ending; its baseline is `watch-base` beside it: delete that after acting on a change). Waits go in a Bash call of their own: a commit, push or test in the same call holds the machine-wide test lock.
 5. Progress page: https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (public: `shared_live: public`, title "Steadyhand Road to Release"; edit_version). Refreshed 2026-12-19 06:09 WIB (version 1797635359-b14b); read its live version first.
 
 Progress (`.superpowers/sdd/estimates/progress.py`, read again 2026-12-19 06:08 WIB, unchanged): EXT first release 24 of 27 stories (89%), 21 points left; no pace-based ETA (the three left wait on the broker and store accounts). Board: 210 of 218 closed, 50 open points.
