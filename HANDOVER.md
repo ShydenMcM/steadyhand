@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-19 20:21 WIB (clock read), session Steadyhand. NONSTOP run since 14:07 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-19 20:30 WIB (clock read), session Steadyhand. NONSTOP run since 14:07 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Waiting long is fine; use few tokens.
 
@@ -63,6 +63,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 19:17 WIB: fresh session (shydens-macbook-local-tidy-widget); the repo-template session (now `shydens-macbook-local-twinkly-fern`) has the new name. State checked: five heads unchanged, only `sonarcloud` red, template still at v0.4.3; no change from 19:01 to 19:16. The usage limit was reached; marked ready for a fresh session, whose name changes: tell the repo-template session.
 - 20:21 WIB: fresh session (shydens-macbook-local-optimized-sun); the repo-template session (now `shydens-macbook-local-tranquil-prism`) has the new name. State checked: five heads unchanged, template still at v0.4.3; no change from 20:06 to 20:20. Waits now use `watch.sh 50`, under a minute each.
 - 20:25 WIB: template main is now 69e98ff: `make-entries.py` still writes both files with four calls. New for us: the `concurrency` block (resume step 2). Its draft PR 443 only adds optional `runner` and `script` inputs to `browsers.yml`, so step 2's call still fits.
+- 20:30 WIB: fresh session (shydens-macbook-local-synthetic-flask); the repo-template session (still `shydens-macbook-local-tranquil-prism`) has the new name. State checked: five heads unchanged, only `sonarcloud` red, template still at v0.4.3, its main still 69e98ff.
 
 ## Resume steps
 
