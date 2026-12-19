@@ -58,6 +58,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 17:46 WIB: fresh session (shydens-macbook-local-partitioned-moon). State checked: five heads unchanged, only `sonarcloud` red (the `pr-title` failure listed on #665 is the run before its title was corrected; the later run is green). Template still at v0.4.3. The repo-template session (now `shydens-macbook-local-vivid-corbato`) has the new name to message.
 - 17:53 WIB: reviewed the stack's tip (360ac98) for gaps, none found: no use of the old `test:browser` name, every `npm run` name in docs and workflows exists, and the Sonar paths all exist, do not overlap and leave out only config files (269 tracked files). No open Dependabot alerts; all 18 direct packages newest except TypeScript 6.0.3 (7.1.2 is out; typescript-eslint takes below 6.1.0). No need to repeat these until a head or a release changes.
 - 17:55 WIB: fresh session (shydens-macbook-local-dynamic-petal); the repo-template session has the new name. State checked: five heads unchanged, template still at v0.4.3, nothing to do but wait.
+- 18:01 WIB: template main still 1a76984, so the 17:07 trial stands. Its draft PR 431 moves the lint and format settings into a package, `@shyden-labs/eslint-config`, due in v0.6.0: #663 carries a copy of those settings, so swapping the copy for the package is a later step, not part of the v0.5.0 move.
 
 ## Resume steps
 
