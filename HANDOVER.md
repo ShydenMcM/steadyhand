@@ -30,7 +30,7 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 4. **Corrected:** replace develop's 11 old required checks with the new names: the exact command is on #636 (comment 7853244667). (`repo-setup.ts` does not touch develop, and `--kind starter` is wrong for a repo with environments; `--kind web` comes with the switch to one `main`, AC5.)
 5. **Answered 2026-12-19:** #245 reworded (attestation replaces build-twice; the logs criterion is gone). #245 stays open until the release is done.
 6. **Answered:** #636 AC2 reworded; DEV builds are not attested.
-7. **Answered:** repo-template v0.5.0 comes after its #430 and PR #423 merge; that session will message when it is out.
+7. **repo-template v0.5.0 is ready (its PRs 430 and 423 are merged) and waits only for Shyden to say the tag in the repo-template session.** It unblocks the most here: #664 and #665.
 8. **Answered:** close #612 and #635 as not planned once #636 is done, not before.
 9. **Store setup for TEST and PROD** (#636 AC6): full ordered list on #636 (comment 7853281328). Not needed for #661; wait with the store items until a real broker reader exists.
 10. **shyden-labs/repo-template#417**: that session is checking whether the store's duplicate-extension policy would refuse a TEST copy. Make no store items until it is settled.
@@ -52,6 +52,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 14:08 WIB: nonstop run started; freeze kept; waiting for v0.5.0 and Shyden's items 1, 3 and 4.
 - 15:06 WIB: resumed by the watcher. The repo-template session (now `shydens-macbook-local-piped-nova`) says v0.5.0 comes after its PRs 430 and 423, with no reliable ETA, and will also carry `setup-command` (#421).
 - 16:02 WIB: PR #665 opened: `test:browsers` and `tests/browser/display.sh`, both seen missing on CI first, then green (run 50467356798). Evidence on the PR.
+- 16:05 WIB: #665's title corrected (its check wants `Refs #636`); green but `sonarcloud`. Waiting on the v0.5.0 tag; then send the repo-template session the run of the `browsers.yml` call.
 
 ## Resume steps
 
