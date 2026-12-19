@@ -53,6 +53,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 15:06 WIB: resumed by the watcher. The repo-template session (now `shydens-macbook-local-piped-nova`) says v0.5.0 comes after its PRs 430 and 423, with no reliable ETA, and will also carry `setup-command` (#421).
 - 16:02 WIB: PR #665 opened: `test:browsers` and `tests/browser/display.sh`, both seen missing on CI first, then green (run 50467356798). Evidence on the PR.
 - 16:05 WIB: #665's title corrected (its check wants `Refs #636`); green but `sonarcloud`. Waiting on the v0.5.0 tag; then send the repo-template session the run of the `browsers.yml` call.
+- 16:49 WIB: no change since 16:06; clear point, marked ready for a fresh session.
 
 ## Resume steps
 
@@ -60,7 +61,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 2. When a repo-template release carries #416: compare its docs/adopting.md store commands with the three scripts in `extension/package.json` on `636-release`; move every `uses:` pin up from v0.4.3 on #661 and carry it up the stack; on #664 add the entry workflows `release-extension.yml` and `promote-extension.yml` with `python3 .superpowers/sdd/636/make-entries.py <release tag> .github/workflows` (it fills in the pins and `working-directory: extension` on all four calls), run `gh actions-lock`. No tag, no deploy.
    On #665, also replace `extension-browsers.yml` with a `browsers` job in `pull-request.yml` calling the template's `browsers.yml` (`working-directory: extension`, `setup-command: bash tests/browser/display.sh`), then delete the old file.
 3. When Shyden has done parked items 1, 3 and 4: see `sonarcloud` red on a planted finding, remove it, then merge #661 to #665 in order; after each squash, bring develop into the next branch.
-4. Waits go in a Bash call of their own: a commit, push or test in the same call holds the machine-wide test lock.
+4. To wait: `zsh .superpowers/sdd/636/watch.sh` (returns within 14 minutes, at once on a new template release, our secrets, develop's required checks or the run ending; its baseline is `watch-base` beside it: delete that after acting on a change). Waits go in a Bash call of their own: a commit, push or test in the same call holds the machine-wide test lock.
 5. Progress page: https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (public: `shared_live: public`, title "Steadyhand Road to Release"; edit_version). Refreshed 2026-12-19 06:09 WIB (version 1797635359-b14b); read its live version first.
 
 Progress (`.superpowers/sdd/estimates/progress.py`, read again 2026-12-19 06:08 WIB, unchanged): EXT first release 24 of 27 stories (89%), 21 points left; no pace-based ETA (the three left wait on the broker and store accounts). Board: 210 of 218 closed, 50 open points.
