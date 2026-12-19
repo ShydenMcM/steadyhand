@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-19 10:04 WIB (clock read), session Steadyhand (was steadyhand-5c), OVERNIGHT (Shyden asleep since about 00:10 WIB; follow `~/.claude/skills/goodnight/SKILL.md`, Overnight rules, until /goodmorning). Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-19 10:56 WIB (clock read), session Steadyhand (was steadyhand-5c), OVERNIGHT (Shyden asleep since about 00:10 WIB; follow `~/.claude/skills/goodnight/SKILL.md`, Overnight rules, until /goodmorning). Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07):** still holds for new work, except #636, which is now under way (Shyden, 2026-12-18: "Start #636 now").
 
@@ -14,7 +14,7 @@ Everything is committed and pushed; nothing of this session's is running. This f
 | #661 | `636-template-ci` | 79d0c39 | CI calls repo-template v0.4.3; Python and the old release path removed (AC1) |
 | #662 | `636-extension-dev` | 134de8b | the built extension attached to each PR, then smoke-tested (AC2) |
 | #663 | `636-local-checks` | 33821cc | the template's formatting, lint rules and pre-commit hook |
-| #664 | `636-release` | e3def01 | RELEASING.md and the three store npm scripts (ACs 3 and 4, code side) |
+| #664 | `636-release` | 8aeb684 | RELEASING.md and the three store npm scripts (ACs 3 and 4, code side) |
 
 - Red-first evidence is in each PR's comments. Not yet seen red on a planted finding: `sonarcloud`.
 - **Waiting on repo-template** (session in folder repo-template): shyden-labs/repo-template#416 is merged (PR shyden-labs/repo-template#419, e553bb4); the release carrying it waits for Shyden's word, and that session will message when it is out. Also #421 there (P3): `setup-command` for its browsers job; `extension-browsers.yml` stays until then.
@@ -60,6 +60,8 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 - 06:10 WIB: progress page refreshed. Nothing else can move until a repo-template release or Shyden's setup, so this session marks itself ready for a fresh one.
 - 07:15 WIB: #664 gained e3def01: Dependabot no longer holds back Shyden Labs' own releases (npm and actions), and template workflow bumps move in one pull request. Three tests red first locally, then 4,337 unit tests, types and lint green. The template's npm entry has the same gap: its session is ticketing it. Our three store scripts are identical to the template's at e4a93f3. The session's usage limit was reached here.
 - 10:04 WIB: #664's CI read on e3def01: green but `sonarcloud`. Dry run of the template's extension steps at e553bb4: our three store scripts parse and refuse correctly (evidence on #664; no real store call made). Three small guide and label gaps sent to the repo-template session.
+- 10:56 WIB: fresh session. #664 gained 8aeb684 (README: seven strategies, English only; it still promised Indonesian); CI read on it: green but `sonarcloud`. Swept the stack's tip for Python and old-release leftovers: none. Packages, actions and Dependabot alerts all current (TypeScript 7 still waits on typescript-eslint, whose range ends below 6.1). Sent the repo-template session our install times for shyden-labs/repo-template#421 (desktop tools 12 s median over 12 runs).
+- Known, left on purpose: `extension-browsers.yml` downloads Edge (207 MB, 2 s) on every run once Edge is newer than the copy in the cache, because the cache key names only the image. Check that `browsers.yml` avoids this when moving to it.
 
 ## Resume steps
 
