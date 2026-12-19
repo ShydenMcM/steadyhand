@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-19 16:02 WIB (clock read), session Steadyhand. NONSTOP run since 14:07 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-19 17:07 WIB (clock read), session Steadyhand. NONSTOP run since 14:07 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Waiting long is fine; use few tokens.
 
@@ -33,7 +33,7 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 7. **repo-template v0.5.0 is ready (its PRs 430 and 423 are merged) and waits only for Shyden to say the tag in the repo-template session.** It unblocks the most here: #664 and #665.
 8. **Answered:** close #612 and #635 as not planned once #636 is done, not before.
 9. **Store setup for TEST and PROD** (#636 AC6): full ordered list on #636 (comment 7853281328). Not needed for #661; wait with the store items until a real broker reader exists.
-10. **shyden-labs/repo-template#417**: that session is checking whether the store's duplicate-extension policy would refuse a TEST copy. Make no store items until it is settled.
+10. **shyden-labs/repo-template#417, researched there:** Google allows a TEST copy if its title names it as one (such as BETA) and its description links to the PROD item. Recommended there: one developer account with two publishers, one for PROD and one for TEST, each with its own service account (a second publisher can be created once only; its cost is not stated). It is parked for Shyden in that session; make no store items until he answers.
 
 ## Night log
 
@@ -54,6 +54,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 16:02 WIB: PR #665 opened: `test:browsers` and `tests/browser/display.sh`, both seen missing on CI first, then green (run 50467356798). Evidence on the PR.
 - 16:05 WIB: #665's title corrected (its check wants `Refs #636`); green but `sonarcloud`. Waiting on the v0.5.0 tag; then send the repo-template session the run of the `browsers.yml` call.
 - 16:49 WIB: no change since 16:06; clear point, marked ready for a fresh session.
+- 17:07 WIB: fresh session (shydens-macbook-local-zippy-blanket). State checked: five heads unchanged, only `sonarcloud` red (the CANCELLED `browsers` runs on #662 and #663 were superseded by green ones). Template main is now 1a76984: `browsers.yml` takes `setup-command` as step 2 assumes, and `make-entries.py` run against it differs from the last trial only in the pinned commits. Parked item 10 updated. Still waiting on v0.5.0.
 
 ## Resume steps
 
