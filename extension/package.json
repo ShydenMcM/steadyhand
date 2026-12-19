@@ -21,7 +21,7 @@
     "typecheck": "tsc --noEmit",
     "test:coverage": "vitest run --project unit --coverage && vitest run --project guards --mode guards --coverage --coverage.reportsDirectory=coverage/guards",
     "test:integration": "vitest run --project integration",
-    "test:browser": "playwright test",
+    "test:browsers": "PLAYWRIGHT_JSON_OUTPUT_FILE=reports/browsers.json playwright test --workers=1 --reporter=list,json && playwright test --list --reporter=json > reports/list.json && one-suite --group desktop=chromium,chrome,msedge --list reports/list.json --report reports/browsers.json",
     "smoke:dev": "playwright test --config playwright.smoke.config.ts",
     "deploy:release": "node \"$TEMPLATE_ROOT/scripts/chrome-web-store.ts\" upload --item \"$CWS_ITEM_ID\" --version \"${RELEASE_TAG#v}\"",
     "test:smoke": "node \"$TEMPLATE_ROOT/scripts/chrome-web-store.ts\" status --item \"$CWS_ITEM_ID\" --version \"${RELEASE_TAG#v}\"",
