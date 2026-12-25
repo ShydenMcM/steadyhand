@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-25 21:57 WIB (clock read), session Steadyhand. NONSTOP run since 14:07 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-26 02:35 WIB (clock read), session Steadyhand. The nonstop run ended 2026-12-26 about 02:34 WIB (/nonstop stop); normal rules again, the start-of-session questions included. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Waiting long is fine; use few tokens.
 
@@ -83,6 +83,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 01:13 WIB: fresh session (shydens-macbook-local-woolly-tiger); the repo-template session (still `shydens-macbook-local-jazzy-reef`) has the new name. State checked: five heads unchanged, only `sonarcloud` red (the `pr-title` failure listed on #665 and the cancelled `browsers` runs on #662 and #663 were each followed by a pass on the same head), template main still 43204b6, no v0.5.0.
 - 01:21 WIB: fresh session (shydens-macbook-local-binary-puppy); the repo-template session (still `shydens-macbook-local-jazzy-reef`) has the new name. State checked: five heads unchanged, only `sonarcloud` red, template main still 43204b6, no v0.5.0.
 - 21:57 WIB (25 December): fresh session (Steadyhand). Five heads unchanged, no v0.5.0 (latest v0.4.3), template main 5066579 (only the bug form, shyden-labs/repo-template#448). Bug-form gap found; filing refused by the P0 hook, parked as item 11.
+- 02:35 WIB (26 December): Shyden ended the nonstop run. Nothing changed from 22:00 to 02:35 (no v0.5.0). Loop stopped; run report with every parked question sent to the session that stopped the run.
 
 ## Resume steps
 
