@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-20 01:21 WIB (clock read), session Steadyhand. NONSTOP run since 14:07 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-25 21:57 WIB (clock read), session Steadyhand. NONSTOP run since 14:07 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Waiting long is fine; use few tokens.
 
@@ -34,6 +34,7 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 8. **Answered:** close #612 and #635 as not planned once #636 is done, not before.
 9. **Store setup for TEST and PROD** (#636 AC6): full ordered list on #636 (comment 7853281328). Not needed for #661; wait with the store items until a real broker reader exists.
 10. **shyden-labs/repo-template#417, researched there:** Google allows a TEST copy if its title names it as one (such as BETA) and its description links to the PROD item. Recommended there: one developer account with two publishers, one for PROD and one for TEST, each with its own service account (a second publisher can be created once only; its cost is not stated). It is parked for Shyden in that session; make no store items until he answers.
+11. **New, 2026-12-25: steadyhand has no bug-report form** (global rule of 2026-12-13; repo-template added its own in shyden-labs/repo-template#447, 5066579). Story ready at `.superpowers/sdd/bug-form/story.json` (Estimate 2; the board id is in `.superpowers/sdd/estimates/progress.py`). The defects-are-P0 hook refused filing it at P2 because it names "bug". Question for Shyden: P2 (recommended: a missing form is a rules gap, not a defect in shipped code, and P0 would rank it above #636) or P0? P2 needs his one-time consent, the file the hook names; P0 can be filed as it stands. Not built (freeze).
 
 ## Night log
 
@@ -81,6 +82,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 01:06 WIB: fresh session (shydens-macbook-local-optimized-tiger); the repo-template session (now `shydens-macbook-local-jazzy-reef`) has the new name. State checked: five heads unchanged, only `sonarcloud` red on #661, template main still 43204b6, no v0.5.0.
 - 01:13 WIB: fresh session (shydens-macbook-local-woolly-tiger); the repo-template session (still `shydens-macbook-local-jazzy-reef`) has the new name. State checked: five heads unchanged, only `sonarcloud` red (the `pr-title` failure listed on #665 and the cancelled `browsers` runs on #662 and #663 were each followed by a pass on the same head), template main still 43204b6, no v0.5.0.
 - 01:21 WIB: fresh session (shydens-macbook-local-binary-puppy); the repo-template session (still `shydens-macbook-local-jazzy-reef`) has the new name. State checked: five heads unchanged, only `sonarcloud` red, template main still 43204b6, no v0.5.0.
+- 21:57 WIB (25 December): fresh session (Steadyhand). Five heads unchanged, no v0.5.0 (latest v0.4.3), template main 5066579 (only the bug form, shyden-labs/repo-template#448). Bug-form gap found; filing refused by the P0 hook, parked as item 11.
 
 ## Resume steps
 
@@ -90,6 +92,6 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
    On #665, also replace `extension-browsers.yml` with a `browsers` job in `pull-request.yml` calling the template's `browsers.yml` (`working-directory: extension`, `setup-command: bash tests/browser/display.sh`), then delete the old file.
 3. When Shyden has done parked items 1, 3 and 4: see `sonarcloud` red on a planted finding, remove it, then merge #661 to #665 in order; after each squash, bring develop into the next branch.
 4. **Waiting is not a clear point: never run `night-watch.py ready` only because everything waits** (each restart spends the shared usage limit; goodnight rule 6 allows it only after a finished ticket or a compaction). Wait inside the turn, again and again: `zsh .superpowers/sdd/636/watch.sh 50` (seconds; keep each call under a minute). No handover commit or message to repo-template while nothing changes; that session finds this one by its folder. (The script returns at once on a new template release, our secrets, develop's required checks or the run ending; its baseline is `watch-base` beside it: delete that after acting on a change). Waits go in a Bash call of their own: a commit, push or test in the same call holds the machine-wide test lock.
-5. Progress page: https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (public: `shared_live: public`, title "Steadyhand Road to Release"; edit_version). Refreshed 2026-12-20 00:00 WIB (version 1797699631-7bc1); read its live version first.
+5. Progress page: https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (public: `shared_live: public`, title "Steadyhand Road to Release"; edit_version). Refreshed 2026-12-25 22:05 WIB (version 1798210841-60bc); read its live version first.
 
-Progress (`.superpowers/sdd/estimates/progress.py`, read again 2026-12-20 00:00 WIB, unchanged): EXT first release 24 of 27 stories (89%), 21 points left; no pace-based ETA (the three left wait on the broker and store accounts). Board: 210 of 218 closed, 50 open points.
+Progress (`.superpowers/sdd/estimates/progress.py`, read again 2026-12-25 22:00 WIB, unchanged): EXT first release 24 of 27 stories (89%), 21 points left; no pace-based ETA (the three left wait on the broker and store accounts). Board: 210 of 218 closed, 50 open points.
