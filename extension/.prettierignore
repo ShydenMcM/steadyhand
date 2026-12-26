@@ -1,7 +1,7 @@
 dist/
 coverage/
 package-lock.json
-# Written by scripts/core_fixtures.py from Python's readers; CI checks they are current.
+# Generated data: written from the earlier Python code, which was removed on 2026-12-19 (#636).
 packages/core/rules/
 packages/core/test/ratios.json
 packages/core/test/parity.json

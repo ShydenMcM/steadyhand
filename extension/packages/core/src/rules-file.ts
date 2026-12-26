@@ -1,8 +1,8 @@
 /**
  * Reading the rule files in `extension/packages/core/rules/` (spec §4.2), ported from Python's
- * `steadyhand_idx._datafile`. `scripts/core_fixtures.py` writes them only after Python's readers
- * accept each file, with every whole number and date written as a string; core checks them again,
- * so a file changed by hand is refused here too, naming where.
+ * `steadyhand_idx._datafile`. The files were generated from the Python code, which was removed on
+ * 2026-12-19 (#636), and are now edited here by hand, with every whole number and date written as a
+ * string; core checks each one as it reads it, and refuses a wrong file naming where.
  */
 import type Decimal from "decimal.js";
 import { RuleDecimal } from "./ratio.ts";

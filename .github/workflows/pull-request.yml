@@ -41,10 +41,78 @@ jobs:
       sonar-project-key: ShydenMcM_steadyhand
       # Relative to the extension folder. Every tracked path but the tests and their fixtures is code, so the
       # two sets are disjoint with nothing excluded.
-      sonar-sources: packages/core/src,packages/core/rules,packages/history/src,packages/readers/src,packages/shell/src,packages/shell/lessons,build.ts,eslint.config.js,vitest.config.ts,playwright.config.ts,playwright.smoke.config.ts
+      sonar-sources: packages/core/src,packages/core/rules,packages/history/src,packages/readers/src,packages/shell/src,packages/shell/lessons,build.ts,zip.ts,eslint.config.js,vitest.config.ts,playwright.config.ts,playwright.smoke.config.ts
       sonar-tests: packages/core/test,packages/history/test,packages/readers/test,packages/readers/fixtures,packages/shell/test,tests
     secrets:
       sonar-token: ${{ secrets.SONAR_TOKEN }}
+
+  # DEV: the extension built from this pull request, kept on the run as the `extension-dev` artifact, to
+  # download, unzip and load unpacked (#636 AC2).
+  extension-dev:
+    permissions:
+      contents: read
+    uses: shyden-labs/repo-template/.github/workflows/extension-dev.yml@2fa89156a006001d4163cb9b9d2667e08866b3cd # v0.5.0
+    with:
+      working-directory: extension
+      build-command: npm run release:build
+      artifact-path: release/extension.zip
+
+  # The smoke after DEV's deploy (#614): the attached zip itself, downloaded, unpacked and loaded in each
+  # browser, as whoever tries it would.
+  smoke-dev:
+    needs: extension-dev
+    permissions:
+      contents: read
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: extension
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      # The exact Node CI runs, from the one file Dependabot bumps.
+      - id: node
+        working-directory: .
+        run: |
+          version=$(sed -nE 's/^FROM node:([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' docker/node/Dockerfile)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+      - run: npm ci
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: extension-dev
+          path: ${{ runner.temp }}/deployed
+      - name: The zip is the one extension-dev built, unpacked
+        env:
+          SHA256: ${{ needs.extension-dev.outputs.sha256 }}
+          DEPLOYED: ${{ runner.temp }}/deployed
+        run: |
+          echo "$SHA256  $DEPLOYED/extension.zip" | sha256sum --check
+          unzip -q "$DEPLOYED/extension.zip" -d "$DEPLOYED/unpacked"
+      # Chromium at the version the locked @playwright/test names, kept between runs under it (#610).
+      - id: playwright
+        run: |
+          version=$(node -p 'require("@playwright/test/package.json").version')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Playwright's Chromium from the last run on this version
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ steps.playwright.outputs.version }}-${{ runner.os }}-${{ runner.arch }}
+      - name: Chromium, Chrome and Edge for the smoke test
+        run: npx playwright install --with-deps chromium chrome msedge
+      - name: The smoke test on the attached zip
+        timeout-minutes: 2
+        env:
+          SMOKE_EXTENSION: ${{ runner.temp }}/deployed/unpacked
+        run: npm run test:smoke
 
   # GitHub's checker and shellcheck, zizmor and the lockfile check, on every workflow and action.
   workflow-lint:
