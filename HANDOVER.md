@@ -24,6 +24,7 @@ Everything is committed and pushed; nothing of this session's is running. This f
 ## Parked for Shyden
 
 On #636 (comment 7848080175). Admin steps before #661 can merge:
+**Items 1, 3 and 4: Shyden answered 2026-12-26 "Early in the run (Recommended)".** Watch for them; then prove `sonarcloud` red on a planted finding and merge #661 to #665 in order (resume step 3).
 1. SonarCloud organization for ShydenMcM (key assumed `shydenmcm`, project `ShydenMcM_steadyhand`), import steadyhand, `SONAR_TOKEN` as a repo secret and as a Dependabot secret (the template's check says both).
 2. Codecov: the report already arrives and shows without the app (API: 100%, 70 files, 9467c87); no status is posted, so install the app only if a Codecov status is to be a required check.
 3. Settings > Actions > Policies: "Require lockfile".
@@ -34,7 +35,8 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 8. **Answered:** close #612 and #635 as not planned once #636 is done, not before.
 9. **Store setup for TEST and PROD** (#636 AC6): full ordered list on #636 (comment 7853281328). Not needed for #661; wait with the store items until a real broker reader exists.
 10. **shyden-labs/repo-template#417, researched there:** Google allows a TEST copy if its title names it as one (such as BETA) and its description links to the PROD item. Recommended there: one developer account with two publishers, one for PROD and one for TEST, each with its own service account (a second publisher can be created once only; its cost is not stated). It is parked for Shyden in that session; make no store items until he answers.
-11. **New, 2026-12-25: steadyhand has no bug-report form** (global rule of 2026-12-13; repo-template added its own in shyden-labs/repo-template#447, 5066579). Story ready at `.superpowers/sdd/bug-form/story.json` (Estimate 2; the board id is in `.superpowers/sdd/estimates/progress.py`). The defects-are-P0 hook refused filing it at P2 because it names "bug". Question for Shyden: P2 (recommended: a missing form is a rules gap, not a defect in shipped code, and P0 would rank it above #636) or P0? P2 needs his one-time consent, the file the hook names; P0 can be filed as it stands. Not built (freeze).
+11. **Answered 2026-12-26 (relayed by the nonstop session, his words: "P2, I give consent (Recommended)"):** Shyden creates the one-time consent file the defects-are-P0 hook names; then file `.superpowers/sdd/bug-form/story.json` at P2 (set `"priority": "P2"` first; the board id is in `.superpowers/sdd/estimates/progress.py`). Its build still waits behind #636 (freeze).
+   Earlier text: **New, 2026-12-25: steadyhand has no bug-report form** (global rule of 2026-12-13; repo-template added its own in shyden-labs/repo-template#447, 5066579). Story ready at `.superpowers/sdd/bug-form/story.json` (Estimate 2; the board id is in `.superpowers/sdd/estimates/progress.py`). The defects-are-P0 hook refused filing it at P2 because it names "bug". Question for Shyden: P2 (recommended: a missing form is a rules gap, not a defect in shipped code, and P0 would rank it above #636) or P0? P2 needs his one-time consent, the file the hook names; P0 can be filed as it stands. Not built (freeze).
 
 ## Night log
 
@@ -86,6 +88,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 02:35 WIB (26 December): Shyden ended the nonstop run. Nothing changed from 22:00 to 02:35 (no v0.5.0). Loop stopped; run report with every parked question sent to the session that stopped the run.
 - 07:18 WIB: repo-template v0.5.0 released (its session's message, tag read: 2fa8915). Taken on all five PRs; unit, lint and types green locally on each; pushed. #636 comment 8079922379; PR texts of #661, #664 and #665 updated.
 - 07:24 WIB: CI read on all five v0.5.0 heads: only `sonarcloud` red (no token). The post-#665 required-check list is on #636. Two questions sent to the nonstop session for Shyden (bug-form priority; when admin steps 1, 3 and 4 happen).
+- 07:48 WIB: Shyden's two answers relayed (bug form P2 with his consent; admin steps early in the nonstop run). Waiting for the nonstop session's start message.
 
 ## Resume steps
 
