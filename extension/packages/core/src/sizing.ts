@@ -4,11 +4,11 @@
  * The sizer only does the arithmetic. Every limit that can drop or cut an order, cash included,
  * is the risk manager's, so each carries its note in one place. */
 
-import type Decimal from "decimal.js";
-import type { Day, Portfolio } from "./broker-view.ts";
-import { Side } from "./costs.ts";
-import { Money, Rounding } from "./money.ts";
-import { MARKET, type IdxMarketRules, type Instrument } from "./rules.ts";
+import type Decimal from 'decimal.js';
+import type { Day, Portfolio } from './broker-view.ts';
+import { Side } from './costs.ts';
+import { Money, Rounding } from './money.ts';
+import { MARKET, type IdxMarketRules, type Instrument } from './rules.ts';
 
 /** An order of `quantity` shares (whole lots), placed on the advice day `day`. */
 export interface Order {
@@ -102,10 +102,7 @@ export const sizeOrders = (
   for (const symbol of symbols) {
     const price = priceOf(prices, symbol, day);
     const weight = weights.get(symbol);
-    const target =
-      weight === undefined
-        ? Money.zero(portfolio.value.currency)
-        : portfolio.value.timesRate(weight, Rounding.DOWN);
+    const target = weight === undefined ? Money.zero(portfolio.value.currency) : portfolio.value.timesRate(weight, Rounding.DOWN);
     const current = portfolio.holdings.get(symbol) ?? Money.zero(portfolio.value.currency);
     const lot = rules.lotSize(instrument(symbol, rules), day);
     const lots = absolute(target.minus(current).amount) / price.times(lot).amount;

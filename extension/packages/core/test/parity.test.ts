@@ -1,13 +1,13 @@
-import { expect, test } from "vitest";
-import { Side } from "../src/costs.ts";
-import { IDR, Money } from "../src/money.ts";
-import { note, type Note } from "../src/notes.ts";
-import { RuleDecimal } from "../src/ratio.ts";
-import { checkOrders, RiskLimits } from "../src/risk.ts";
-import { IdxMarketRules } from "../src/rules.ts";
-import { sizeOrders, type Order, type PortfolioView } from "../src/sizing.ts";
-import type { Tradable } from "../src/tradable.ts";
-import fixture from "./parity.json" with { type: "json" };
+import { expect, test } from 'vitest';
+import { Side } from '../src/costs.ts';
+import { IDR, Money } from '../src/money.ts';
+import { note, type Note } from '../src/notes.ts';
+import { RuleDecimal } from '../src/ratio.ts';
+import { checkOrders, RiskLimits } from '../src/risk.ts';
+import { IdxMarketRules } from '../src/rules.ts';
+import { sizeOrders, type Order, type PortfolioView } from '../src/sizing.ts';
+import type { Tradable } from '../src/tradable.ts';
+import fixture from './parity.json' with { type: 'json' };
 
 // The parity harness (#228, spec §14.4): seeded cases that Python's `CompoundingSizer` and
 // `RiskManager` answered (`scripts/core_fixtures.py`), each of which core's sizing and risk must
@@ -68,28 +68,15 @@ const coded = (reason: Note) => ({ code: reason.code, text: reason.text });
 
 /** Core's answer to `parity`, written as Python's is. */
 const answer = (parity: Case) => {
-  const prices = new Map(
-    Object.entries(parity.prices).map(([symbol, price]) => [symbol, rp(price)]),
-  );
-  const held = new Map(
-    Object.entries(parity.held).map(([symbol, shares]) => [symbol, BigInt(shares)]),
-  );
-  const weights = new Map(
-    Object.entries(parity.weights).map(([symbol, weight]) => [symbol, new RuleDecimal(weight)]),
-  );
+  const prices = new Map(Object.entries(parity.prices).map(([symbol, price]) => [symbol, rp(price)]));
+  const held = new Map(Object.entries(parity.held).map(([symbol, shares]) => [symbol, BigInt(shares)]));
+  const weights = new Map(Object.entries(parity.weights).map(([symbol, weight]) => [symbol, new RuleDecimal(weight)]));
   const portfolio: PortfolioView = {
     value: rp(parity.value),
     spendable: rp(parity.spendable),
-    holdings: new Map(
-      Object.entries(parity.holdings).map(([symbol, worth]) => [symbol, rp(worth)]),
-    ),
+    holdings: new Map(Object.entries(parity.holdings).map(([symbol, worth]) => [symbol, rp(worth)])),
   };
-  const reasons = new Map(
-    Object.entries(parity.reasons).map(([symbol, reason]) => [
-      symbol,
-      note(reason.code, reason.text),
-    ]),
-  );
+  const reasons = new Map(Object.entries(parity.reasons).map(([symbol, reason]) => [symbol, note(reason.code, reason.text)]));
   const free = (symbol: string): boolean => !reasons.has(symbol);
   const tradable: Tradable = {
     day: parity.day,
@@ -103,14 +90,7 @@ const answer = (parity: Case) => {
     minLots: BigInt(parity.limits.min_lots),
   });
   const sized = sizeOrders(RULES, weights, portfolio, held, prices, parity.day);
-  const checked = checkOrders(
-    RULES,
-    limits,
-    [...sized, ...parity.extra.map(read)],
-    portfolio,
-    tradable,
-    prices,
-  );
+  const checked = checkOrders(RULES, limits, [...sized, ...parity.extra.map(read)], portfolio, tradable, prices);
   return {
     sized: sized.map(written),
     orders: checked.orders.map(written),
@@ -130,9 +110,8 @@ test(`the harness compares ${CASES.length.toString()} cases from seed ${fixture.
   expect(CASES.length).toBeGreaterThan(0);
 });
 
-test.each(CASES)("core sizes and checks $name as Python does", (parity) => {
-  expect(
-    answer(parity),
-    `seed ${fixture.seed}, ${parity.name}: ${JSON.stringify({ ...parity, expected: undefined })}`,
-  ).toEqual(parity.expected);
+test.each(CASES)('core sizes and checks $name as Python does', (parity) => {
+  expect(answer(parity), `seed ${fixture.seed}, ${parity.name}: ${JSON.stringify({ ...parity, expected: undefined })}`).toEqual(
+    parity.expected,
+  );
 });

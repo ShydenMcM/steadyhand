@@ -7,6 +7,4 @@ export const foundIn = <T, F>(
   where: (item: T) => string,
   judge: (item: T) => readonly F[],
 ): { where: string; found: readonly F[] }[] =>
-  items
-    .map((item) => ({ where: where(item), found: judge(item) }))
-    .filter(({ found }) => found.length > 0);
+  items.map((item) => ({ where: where(item), found: judge(item) })).filter(({ found }) => found.length > 0);

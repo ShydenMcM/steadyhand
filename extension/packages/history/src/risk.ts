@@ -19,9 +19,9 @@ import {
   type RiskRecord,
   type TypedMovement,
   type Valuation,
-} from "@steadyhand/core";
-import { putAll, rowsOf, type ReadRules } from "./record.ts";
-import { STORES } from "./schema.ts";
+} from '@steadyhand/core';
+import { putAll, rowsOf, type ReadRules } from './record.ts';
+import { STORES } from './schema.ts';
 
 /** The tables a valuation needs: which day's close a read shows, and each stock's lot size. */
 export interface ValuationRules extends ReadRules {
@@ -39,7 +39,7 @@ interface ValuationRow {
 
 interface MovementRow {
   readonly day: Day;
-  readonly kind: CashMovement["kind"];
+  readonly kind: CashMovement['kind'];
   readonly amount: string;
   readonly currency: string;
   readonly reference?: string;
@@ -66,11 +66,7 @@ export const amountOf = (amount: string | bigint, currency: string): Money => {
 /** Record the portfolio's value, all cash and every holding at its last price, and its cost basis
  * invested (#256), for the trading day whose close a portfolio read shows, and return that day. A read during a session shows
  * no close: it records nothing and returns `null`. A day read twice keeps the later read. */
-export const recordValuation = async (
-  db: IDBDatabase,
-  read: Part<Portfolio>,
-  rules: ValuationRules,
-): Promise<Day | null> => {
+export const recordValuation = async (db: IDBDatabase, read: Part<Portfolio>, rules: ValuationRules): Promise<Day | null> => {
   const day = adviceDayAt(read.readAt, rules.calendar, rules.sessions).adviceDay;
   if (day === null) {
     return null;

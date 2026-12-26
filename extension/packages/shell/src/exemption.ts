@@ -3,17 +3,17 @@
  * settings store, so "forget everything" clears them. A kept value not as kept is refused naming
  * it; a typed entry is refused by the part that is wrong. */
 
-import { asDay, IDR, Money, type DividendReceived, type Reinvestment } from "@steadyhand/core";
-import { refusedSetting, STOCK_CODE, WHOLE_RUPIAH } from "./settings.ts";
+import { asDay, IDR, Money, type DividendReceived, type Reinvestment } from '@steadyhand/core';
+import { refusedSetting, STOCK_CODE, WHOLE_RUPIAH } from './settings.ts';
 
 /** The names the exemption is kept under. */
 export const EXEMPTION = {
   /** Whether the user claims the exemption: true, false, or unset (not claimed). */
-  claimed: "dividend-exemption",
+  claimed: 'dividend-exemption',
   /** Each dividend received, as { received, symbol, gross } with gross in rupiah digits. */
-  dividends: "dividends-received",
+  dividends: 'dividends-received',
   /** Each reinvesting purchase, as { day, symbol, amount } with amount in rupiah digits. */
-  purchases: "reinvesting-purchases",
+  purchases: 'reinvesting-purchases',
 } as const;
 
 /** Whether the user claims the exemption; off until the switch is turned on. */
@@ -21,7 +21,7 @@ export const exemptionOf = (value: unknown): boolean => {
   if (value === undefined) {
     return false;
   }
-  if (typeof value !== "boolean") {
+  if (typeof value !== 'boolean') {
     throw refusedSetting(EXEMPTION.claimed);
   }
   return value;
@@ -31,7 +31,7 @@ const POSITIVE_DIGITS = /^[1-9]\d*$/u;
 
 const isRealDay = (value: unknown): value is string => {
   try {
-    asDay(value, "the day");
+    asDay(value, 'the day');
     return true;
   } catch {
     return false;
@@ -39,10 +39,7 @@ const isRealDay = (value: unknown): value is string => {
 };
 
 /** Each kept entry's day, stock and rupiah under `keys`, or `null` when one is not as kept. */
-const keptEntries = (
-  value: unknown,
-  keys: readonly [string, string],
-): { day: string; symbol: string; amount: Money }[] | null => {
+const keptEntries = (value: unknown, keys: readonly [string, string]): { day: string; symbol: string; amount: Money }[] | null => {
   if (!Array.isArray(value)) {
     return null;
   }
@@ -54,13 +51,13 @@ const keptEntries = (
     const record = kept as Readonly<Record<string, unknown>>;
     const [dayKey, amountKey] = keys;
     const day = record[dayKey];
-    const symbol = record["symbol"];
+    const symbol = record['symbol'];
     const amount = record[amountKey];
     if (
       !isRealDay(day) ||
-      typeof symbol !== "string" ||
+      typeof symbol !== 'string' ||
       !STOCK_CODE.test(symbol) ||
-      typeof amount !== "string" ||
+      typeof amount !== 'string' ||
       !POSITIVE_DIGITS.test(amount)
     ) {
       return null;
@@ -75,7 +72,7 @@ export const dividendsOf = (value: unknown): DividendReceived[] => {
   if (value === undefined) {
     return [];
   }
-  const entries = keptEntries(value, ["received", "gross"]);
+  const entries = keptEntries(value, ['received', 'gross']);
   if (entries === null) {
     throw refusedSetting(EXEMPTION.dividends);
   }
@@ -87,7 +84,7 @@ export const purchasesOf = (value: unknown): Reinvestment[] => {
   if (value === undefined) {
     return [];
   }
-  const entries = keptEntries(value, ["day", "amount"]);
+  const entries = keptEntries(value, ['day', 'amount']);
   if (entries === null) {
     throw refusedSetting(EXEMPTION.purchases);
   }
@@ -115,7 +112,7 @@ export interface TypedEntry {
 
 /** The part of a typed entry that is wrong: a day that is no day, a day after today, a day
  * before the rules' first, a stock that is no IDX code, or an amount not whole rupiah above 0. */
-export type EntryRefusal = "day" | "future" | "early" | "stock" | "amount";
+export type EntryRefusal = 'day' | 'future' | 'early' | 'stock' | 'amount';
 
 /** `typed` as a day, a stock in capitals and an amount in rupiah, or the part refused. An entry
  * dated after `today` is refused, as the claims are counted up to today, and so is one before
@@ -127,22 +124,22 @@ export const typedEntry = (
 ): { day: string; symbol: string; amount: Money } | EntryRefusal => {
   const day = typed.day.trim();
   if (!isRealDay(day)) {
-    return "day";
+    return 'day';
   }
   if (day > today) {
-    return "future";
+    return 'future';
   }
   if (day < first) {
-    return "early";
+    return 'early';
   }
   const symbol = typed.symbol.trim().toUpperCase();
   if (!STOCK_CODE.test(symbol)) {
-    return "stock";
+    return 'stock';
   }
   const amount = typed.amount.trim();
-  const rupiah = WHOLE_RUPIAH.test(amount) ? BigInt(amount.replaceAll(".", "")) : 0n;
+  const rupiah = WHOLE_RUPIAH.test(amount) ? BigInt(amount.replaceAll('.', '')) : 0n;
   if (rupiah <= 0n) {
-    return "amount";
+    return 'amount';
   }
   return { day, symbol, amount: new Money(rupiah, IDR) };
 };
@@ -151,5 +148,4 @@ export const typedEntry = (
 const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
 
 /** The day `instant` falls on in WIB, as an ISO day. */
-export const wibDay = (instant: Date): string =>
-  new Date(instant.getTime() + WIB_OFFSET_MS).toISOString().slice(0, 10);
+export const wibDay = (instant: Date): string => new Date(instant.getTime() + WIB_OFFSET_MS).toISOString().slice(0, 10);

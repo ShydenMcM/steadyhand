@@ -17,27 +17,19 @@
  * ratio after that day (§6.6), is missing: its page is listed, nothing is ordered, and the memory
  * is kept so the next advice day reviews again. */
 
-import type Decimal from "decimal.js";
-import type { Day } from "./broker-view.ts";
-import { missingPage, note, NOTE_CODES, type Note } from "./notes.ts";
-import { ratioDown } from "./ratio.ts";
-import { paidBy, trailingYield, type PaidDividend } from "./restated.ts";
-import type { PortfolioView } from "./sizing.ts";
-import {
-  keepAndTopUp,
-  readSet,
-  writeSet,
-  type MarketView,
-  type Memory,
-  type Strategy,
-  type StrategyDecision,
-} from "./strategy.ts";
+import type Decimal from 'decimal.js';
+import type { Day } from './broker-view.ts';
+import { missingPage, note, NOTE_CODES, type Note } from './notes.ts';
+import { ratioDown } from './ratio.ts';
+import { paidBy, trailingYield, type PaidDividend } from './restated.ts';
+import type { PortfolioView } from './sizing.ts';
+import { keepAndTopUp, readSet, writeSet, type MarketView, type Memory, type Strategy, type StrategyDecision } from './strategy.ts';
 
-const NAME = "high-yield";
+const NAME = 'high-yield';
 /** The memory key holding the stocks it picked. */
-const SET = "set";
+const SET = 'set';
 /** The memory key holding the quarter it last reviewed, as `2025-1`. */
-const QUARTER = "quarter";
+const QUARTER = 'quarter';
 
 /** Its settings' defaults (spec §7). */
 export const HIGH_YIELD = { yieldStocks: 10n, paidYears: 3n } as const;
@@ -63,15 +55,11 @@ const atLeastOne = (value: bigint, setting: string): void => {
 };
 
 /** `day`'s calendar quarter, as `2025-1` for January to March 2025. */
-const quarterOf = (day: Day): string =>
-  `${day.slice(0, 4)}-${((BigInt(day.slice(5, 7)) + 2n) / 3n).toString()}`;
+const quarterOf = (day: Day): string => `${day.slice(0, 4)}-${((BigInt(day.slice(5, 7)) + 2n) / 3n).toString()}`;
 
-export const highYield = (
-  yieldStocks: bigint = HIGH_YIELD.yieldStocks,
-  paidYears: bigint = HIGH_YIELD.paidYears,
-): HighYield => {
-  atLeastOne(yieldStocks, "yield_stocks");
-  atLeastOne(paidYears, "paid_years");
+export const highYield = (yieldStocks: bigint = HIGH_YIELD.yieldStocks, paidYears: bigint = HIGH_YIELD.paidYears): HighYield => {
+  atLeastOne(yieldStocks, 'yield_stocks');
+  atLeastOne(paidYears, 'paid_years');
   const target = ratioDown(1n, yieldStocks);
   const years = `the last ${paidYears.toString()} years`;
 
@@ -90,7 +78,7 @@ export const highYield = (
     if (count === 0n) {
       return `No stock paid a dividend in each of ${years}; everything is held as cash until one does.`;
     }
-    const stocks = count === 1n ? "stock" : "stocks";
+    const stocks = count === 1n ? 'stock' : 'stocks';
     return `Only ${count.toString()} ${stocks} paid a dividend in each of ${years}; the rest is held as cash until more do.`;
   };
 
@@ -102,15 +90,14 @@ export const highYield = (
     const missing: Note[] = [];
     for (const symbol of reachable.filter((held) => view.tradable.members.has(held))) {
       const read = view.dividends.get(symbol);
-      const unread =
-        read === undefined || read.covered.from > windowStart || read.covered.to < view.day;
+      const unread = read === undefined || read.covered.from > windowStart || read.covered.to < view.day;
       const action = view.unknownActions.get(symbol);
       const crossed = action !== undefined && action > windowStart;
       if (unread) {
-        missing.push(missingPage("dividends", symbol));
+        missing.push(missingPage('dividends', symbol));
       }
       if (crossed) {
-        missing.push(missingPage("corporate-actions", symbol));
+        missing.push(missingPage('corporate-actions', symbol));
       }
       if (!unread && !crossed) {
         const paid = paidBy(read, view.splits, view.day);
@@ -125,9 +112,7 @@ export const highYield = (
       return { weights: new Map(), reasons: new Map(), missing, memory, notes: [] };
     }
     // Highest yield first; `judged` is in symbol order and the sort is stable, so a tie keeps it.
-    const passers = judged
-      .filter((stock) => stock.passes)
-      .sort((first, second) => second.yielded.comparedTo(first.yielded));
+    const passers = judged.filter((stock) => stock.passes).sort((first, second) => second.yielded.comparedTo(first.yielded));
     const picked: Judged[] = [];
     for (const stock of passers) {
       if (BigInt(picked.length) < yieldStocks) {
@@ -140,21 +125,14 @@ export const highYield = (
       reasons.set(symbol, `${NAME}: no longer paid a dividend in each of ${years}`);
     }
     for (const stock of passers) {
-      reasons.set(
-        stock.symbol,
-        `${NAME}: not among the ${yieldStocks.toString()} highest dividend yields`,
-      );
+      reasons.set(stock.symbol, `${NAME}: not among the ${yieldStocks.toString()} highest dividend yields`);
     }
     for (const stock of picked) {
       weights.set(stock.symbol, target);
-      reasons.set(
-        stock.symbol,
-        `${NAME}: among the ${yieldStocks.toString()} highest dividend yields`,
-      );
+      reasons.set(stock.symbol, `${NAME}: among the ${yieldStocks.toString()} highest dividend yields`);
     }
     const count = BigInt(picked.length);
-    const notes =
-      count < yieldStocks ? [note(NOTE_CODES.STRATEGY_TOO_FEW_QUALIFIED, tooFew(count))] : [];
+    const notes = count < yieldStocks ? [note(NOTE_CODES.STRATEGY_TOO_FEW_QUALIFIED, tooFew(count))] : [];
     const remembered = new Map([
       [SET, writeSet(picked.map((stock) => stock.symbol))],
       [QUARTER, quarterOf(view.day)],
@@ -162,11 +140,7 @@ export const highYield = (
     return { weights, reasons, missing: [], memory: remembered, notes };
   };
 
-  const between = (
-    view: MarketView,
-    portfolio: PortfolioView,
-    memory: Memory,
-  ): StrategyDecision => {
+  const between = (view: MarketView, portfolio: PortfolioView, memory: Memory): StrategyDecision => {
     const set = memory.get(SET);
     if (set === undefined) {
       throw new Error(`${NAME}'s memory has a quarter but no set`);
@@ -181,9 +155,7 @@ export const highYield = (
     yieldStocks,
     paidYears,
     decide(view, portfolio, memory) {
-      return memory.get(QUARTER) === quarterOf(view.day)
-        ? between(view, portfolio, memory)
-        : review(view, portfolio, memory);
+      return memory.get(QUARTER) === quarterOf(view.day) ? between(view, portfolio, memory) : review(view, portfolio, memory);
     },
   };
 };

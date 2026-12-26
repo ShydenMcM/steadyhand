@@ -10,13 +10,13 @@
  * not been read, or whose dividend figure crosses a corporate action found by price, is missing,
  * and there is no run rate until none is. */
 
-import type Decimal from "decimal.js";
-import type { Day, Dividends, Split } from "./broker-view.ts";
-import { IDR, Money } from "./money.ts";
-import { missingPage, type Note } from "./notes.ts";
-import { Ratio, roundRatio } from "./ratio.ts";
-import { restatedGross } from "./restated.ts";
-import type { IdxMarketRules } from "./rules.ts";
+import type Decimal from 'decimal.js';
+import type { Day, Dividends, Split } from './broker-view.ts';
+import { IDR, Money } from './money.ts';
+import { missingPage, type Note } from './notes.ts';
+import { Ratio, roundRatio } from './ratio.ts';
+import { restatedGross } from './restated.ts';
+import type { IdxMarketRules } from './rules.ts';
 
 /** One dividend a holding counts: its gross on the shares held now. */
 export interface Entitlement {
@@ -44,8 +44,7 @@ export interface RunRate {
 }
 
 export type RunRateRead =
-  | { readonly rate: RunRate; readonly missing: readonly [] }
-  | { readonly rate: null; readonly missing: readonly Note[] };
+  { readonly rate: RunRate; readonly missing: readonly [] } | { readonly rate: null; readonly missing: readonly Note[] };
 
 export interface IncomeInputs {
   readonly rules: IdxMarketRules;
@@ -92,13 +91,11 @@ const windowStart = (day: Day): Day => {
 };
 
 /** What the full dividend tax on `on` leaves of `gross`. */
-const takeHome = (rules: IdxMarketRules, gross: Money, on: Day): Money =>
-  gross.minus(rules.dividendTax(gross, on));
+const takeHome = (rules: IdxMarketRules, gross: Money, on: Day): Money => gross.minus(rules.dividendTax(gross, on));
 
 const perMonth = (amount: Money): Money => new Money(amount.amount / MONTHS, amount.currency);
 
-const sum = (amounts: readonly Money[]): Money =>
-  amounts.reduce((total, amount) => total.plus(amount), Money.zero(IDR));
+const sum = (amounts: readonly Money[]): Money => amounts.reduce((total, amount) => total.plus(amount), Money.zero(IDR));
 
 interface Covered {
   readonly symbol: string;
@@ -118,12 +115,12 @@ export const runRate = (inputs: IncomeInputs): RunRateRead => {
     const action = inputs.unknownActions.get(symbol);
     const crossed = action !== undefined && action > since;
     if (read === undefined || read.covered.from > since || read.covered.to < asOf) {
-      missing.push(missingPage("dividends", symbol));
+      missing.push(missingPage('dividends', symbol));
     } else if (!crossed) {
       covered.push({ symbol, shares, read });
     }
     if (crossed) {
-      missing.push(missingPage("corporate-actions", symbol));
+      missing.push(missingPage('corporate-actions', symbol));
     }
   }
   if (missing.length > 0) {
@@ -149,8 +146,7 @@ export const runRate = (inputs: IncomeInputs): RunRateRead => {
 };
 
 /** `part` over `whole` at 50 digits, to eight places. */
-const share = (part: Money, whole: Money): Decimal =>
-  roundRatio(new Ratio(part.amount.toString()).div(whole.amount.toString()));
+const share = (part: Money, whole: Money): Decimal => roundRatio(new Ratio(part.amount.toString()).div(whole.amount.toString()));
 
 /** The goal tracker: the run rate's monthly take-home against `target` (spec §9). */
 export const goalProgress = (target: Money, rate: RunRate): GoalProgress => {

@@ -9,17 +9,17 @@
  * the chart included, and asks for the chart once. Closes not yet adjusted for a known split
  * after them are restated into today's shares, so the series has one share basis throughout. */
 
-import type Decimal from "decimal.js";
-import { actionBetween } from "./actions.ts";
-import type { Covered, DailyClose, Day, Split } from "./broker-view.ts";
-import type { IdxCalendar } from "./calendar.ts";
-import { Money } from "./money.ts";
-import { missingPage, type Note } from "./notes.ts";
-import { RuleDecimal } from "./ratio.ts";
-import type { IdxMarketRules } from "./rules.ts";
+import type Decimal from 'decimal.js';
+import { actionBetween } from './actions.ts';
+import type { Covered, DailyClose, Day, Split } from './broker-view.ts';
+import type { IdxCalendar } from './calendar.ts';
+import { Money } from './money.ts';
+import { missingPage, type Note } from './notes.ts';
+import { RuleDecimal } from './ratio.ts';
+import type { IdxMarketRules } from './rules.ts';
 
 /** How a broker's chart series is adjusted, as its reader declares (spec §5.2). */
-export type Adjustment = "none" | "splits" | "splits-and-dividends";
+export type Adjustment = 'none' | 'splits' | 'splits-and-dividends';
 
 export interface ChartRead {
   readonly adjustment: Adjustment;
@@ -58,11 +58,7 @@ export interface SeriesInputs {
 
 /** `daily` in the shares after every split later than its day, but for those on or before
  * `adjustedTo`, which the chart it came from already shows adjusted. */
-const inTodaysShares = (
-  daily: DailyClose,
-  splits: readonly Split[],
-  adjustedTo: Day | null,
-): SeriesClose => {
+const inTodaysShares = (daily: DailyClose, splits: readonly Split[], adjustedTo: Day | null): SeriesClose => {
   let close = new RuleDecimal(daily.close.amount.toString());
   for (const split of splits) {
     const later = daily.day < split.exDate;
@@ -76,17 +72,11 @@ const inTodaysShares = (
 
 /** The chart's closes in today's shares. */
 const chartCloses = (chart: ChartRead, last: DailyClose, splits: readonly Split[]) =>
-  chart.closes.map((daily) =>
-    inTodaysShares(daily, splits, chart.adjustment === "none" ? null : last.day),
-  );
+  chart.closes.map((daily) => inTodaysShares(daily, splits, chart.adjustment === 'none' ? null : last.day));
 
 /** `earlier` in the shares of `later`'s day, by every known split between them, rounded down to
  * whole rupiah: a known split is not a move, so only the market's part is checked. */
-const acrossSplits = (
-  earlier: DailyClose,
-  later: DailyClose,
-  splits: readonly Split[],
-): DailyClose => {
+const acrossSplits = (earlier: DailyClose, later: DailyClose, splits: readonly Split[]): DailyClose => {
   let amount = earlier.close.amount;
   for (const split of splits) {
     if (earlier.day < split.exDate && split.exDate <= later.day) {
@@ -109,10 +99,7 @@ const sinceLastAction = (
   let found: Day | undefined;
   let previous: DailyClose | undefined;
   for (const daily of recorded) {
-    if (
-      previous !== undefined &&
-      actionBetween(symbol, acrossSplits(previous, daily, splits), daily, rules, calendar)
-    ) {
+    if (previous !== undefined && actionBetween(symbol, acrossSplits(previous, daily, splits), daily, rules, calendar)) {
       since = [];
       found = daily.day;
     }
@@ -139,10 +126,7 @@ export const lastUnknownAction = (
   let found: Day | undefined;
   let previous: DailyClose | undefined;
   for (const daily of recorded) {
-    if (
-      previous !== undefined &&
-      actionBetween(symbol, acrossSplits(previous, daily, splits), daily, rules, calendar)
-    ) {
+    if (previous !== undefined && actionBetween(symbol, acrossSplits(previous, daily, splits), daily, rules, calendar)) {
       const before = previous.day;
       const settled = actionReads.some((read) => read.from <= before && daily.day <= read.to);
       if (!settled) {
@@ -154,11 +138,7 @@ export const lastUnknownAction = (
   return found;
 };
 
-export const stockSeries = (
-  inputs: SeriesInputs,
-  rules: IdxMarketRules,
-  calendar: IdxCalendar,
-): StockSeries => {
+export const stockSeries = (inputs: SeriesInputs, rules: IdxMarketRules, calendar: IdxCalendar): StockSeries => {
   const { symbol, chart, splits } = inputs;
   const last = chart?.closes.at(-1);
   if (chart === undefined || last === undefined) {
@@ -167,10 +147,10 @@ export const stockSeries = (
       closes: own.closes.map((daily) => inTodaysShares(daily, splits, null)),
       covered: chart?.covered ?? null,
       dividendsAdjustedTo: null,
-      missing: own.found !== undefined ? [missingPage("stock-detail", symbol)] : [],
+      missing: own.found !== undefined ? [missingPage('stock-detail', symbol)] : [],
     };
   }
-  const dividendsAdjustedTo = chart.adjustment === "splits-and-dividends" ? last.day : null;
+  const dividendsAdjustedTo = chart.adjustment === 'splits-and-dividends' ? last.day : null;
   const after = inputs.recorded.filter((daily) => daily.day >= last.day);
   const same = after.find((daily) => daily.day === last.day);
   if (same !== undefined && !same.close.equals(last.close)) {
@@ -178,7 +158,7 @@ export const stockSeries = (
       closes: chartCloses(chart, last, splits),
       covered: chart.covered,
       dividendsAdjustedTo,
-      missing: [missingPage("stock-detail", symbol)],
+      missing: [missingPage('stock-detail', symbol)],
     };
   }
   const own = sinceLastAction(symbol, after, splits, rules, calendar);
@@ -187,15 +167,13 @@ export const stockSeries = (
       closes: own.closes.map((daily) => inTodaysShares(daily, splits, null)),
       covered: null,
       dividendsAdjustedTo: null,
-      missing: [missingPage("stock-detail", symbol)],
+      missing: [missingPage('stock-detail', symbol)],
     };
   }
   return {
     closes: [
       ...chartCloses(chart, last, splits),
-      ...own.closes
-        .filter((daily) => daily.day > last.day)
-        .map((daily) => inTodaysShares(daily, splits, null)),
+      ...own.closes.filter((daily) => daily.day > last.day).map((daily) => inTodaysShares(daily, splits, null)),
     ],
     covered: chart.covered,
     dividendsAdjustedTo,
@@ -207,13 +185,10 @@ export const stockSeries = (
  * M7 decision 4): `missing` when there is no series or chart range, or its range starts after
  * `start`, so the facts are unread; `ineligible` when its range reaches `start` but its first
  * close comes after it, so the stock was not trading then; else `covers`. */
-export const chartReach = (
-  series: StockSeries | undefined,
-  start: Day,
-): "missing" | "ineligible" | "covers" => {
+export const chartReach = (series: StockSeries | undefined, start: Day): 'missing' | 'ineligible' | 'covers' => {
   if (series === undefined || series.covered === null || series.covered.from > start) {
-    return "missing";
+    return 'missing';
   }
   const first = series.closes[0];
-  return first === undefined || first.day > start ? "ineligible" : "covers";
+  return first === undefined || first.day > start ? 'ineligible' : 'covers';
 };
