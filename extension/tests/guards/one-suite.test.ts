@@ -27,7 +27,7 @@ test.each([
   expect(skipsIn(code)).toEqual([`line 1: ${code}`]);
 });
 
-// The shared one-suite checks (playwright-devices, CI step "The same tests on every browser")
+// The shared one-suite checks (playwright-devices, the last part of `npm run test:browsers`)
 // fail a run whose report holds a skipped test, so skips are theirs; this guard keeps what a
 // report cannot show (#595, Shyden 2026-11-24).
 test.each([
