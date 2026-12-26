@@ -1,5 +1,5 @@
 # Dependency updates for every ecosystem this repo carries, plus the Actions themselves, as repo-template's
-# v0.4.3 lays them out (docs/adopting.md step 2). No updater names a target-branch: every pull request goes to
+# v0.5.0 lays them out (docs/adopting.md step 2). No updater names a target-branch: every pull request goes to
 # the default branch. Each waits 7 days before proposing a new version (zizmor's dependabot-cooldown audit);
 # security updates are not delayed. Refs #636.
 version: 2
