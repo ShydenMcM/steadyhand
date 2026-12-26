@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-26 07:18 WIB (clock read), session Steadyhand. The nonstop run ended 2026-12-26 about 02:34 WIB (/nonstop stop); normal rules again, the start-of-session questions included (Shyden has not written since; this session works fully auto). Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-26 08:02 WIB (clock read), session Steadyhand. NONSTOP run since 2026-12-26 07:48 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Waits use one foreground call of up to 14 minutes (resume step 4); never mark ready only to wait. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Waiting long is fine; use few tokens.
 
