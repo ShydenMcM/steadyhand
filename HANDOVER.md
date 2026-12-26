@@ -1,24 +1,24 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-26 02:35 WIB (clock read), session Steadyhand. The nonstop run ended 2026-12-26 about 02:34 WIB (/nonstop stop); normal rules again, the start-of-session questions included. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-26 07:18 WIB (clock read), session Steadyhand. The nonstop run ended 2026-12-26 about 02:34 WIB (/nonstop stop); normal rules again, the start-of-session questions included (Shyden has not written since; this session works fully auto). Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Waiting long is fine; use few tokens.
 
 ## State
 
 Everything is committed and pushed; nothing of this session's is running. This file is on `docs/handover-2026-12-08`.
-**#636** (P1, In Progress) is five stacked draft PRs, each merged after the one before it. Every check is green on every head except `sonarcloud` (no `SONAR_TOKEN`; parked item 1):
+**#636** (P1, In Progress) is five stacked draft PRs, each merged after the one before it. All five took repo-template v0.5.0 on 2026-12-26 CI on the new heads: `zsh .superpowers/sdd/636/wait-prs.zsh` (waits for every run to end, 45 min at most, then prints each verdict); #661's run is green but `sonarcloud` (no `SONAR_TOKEN`; parked item 1):
 
 | PR | Branch | Head | What |
 | --- | --- | --- | --- |
-| #661 | `636-template-ci` | 79d0c39 | CI calls repo-template v0.4.3; Python and the old release path removed (AC1) |
-| #662 | `636-extension-dev` | 134de8b | the built extension attached to each PR, then smoke-tested (AC2) |
-| #663 | `636-local-checks` | 33821cc | the template's formatting, lint rules and pre-commit hook |
-| #664 | `636-release` | 8aeb684 | RELEASING.md and the three store npm scripts (ACs 3 and 4, code side) |
-| #665 | `636-browsers` | 360ac98 | one command, `test:browsers`, runs the browser suite on all three browsers |
+| #661 | `636-template-ci` | d6f1b33 | CI calls repo-template v0.5.0, with `concurrency` on `checks`; Python and the old release path removed (AC1) |
+| #662 | `636-extension-dev` | 274220c | the built extension attached to each PR, then smoke-tested (AC2) |
+| #663 | `636-local-checks` | d4f113e | the template's formatting, lint rules and pre-commit hook |
+| #664 | `636-release` | 48a6408 | `release-extension.yml` and `promote-extension.yml` from v0.5.0, RELEASING.md and the three store npm scripts (ACs 3 and 4, code side) |
+| #665 | `636-browsers` | 5b0e8df | the browser suite through the template's `browsers.yml` (check `browsers / browsers`); `extension-browsers.yml` deleted |
 
 - Red-first evidence is in each PR's comments. Not yet seen red on a planted finding: `sonarcloud`.
-- **Waiting on repo-template** (session in folder repo-template): shyden-labs/repo-template#416 is merged (PR shyden-labs/repo-template#419, e553bb4); the release carrying it waits for Shyden's word, and that session will message when it is out. Also #421 there (P3): `setup-command` for its browsers job; `extension-browsers.yml` stays until then.
+- **repo-template v0.5.0 is taken** (2fa8915). The v0.5.0 note on #636 is comment 8079922379: after #665 merges, develop's required `browsers` becomes `browsers / browsers`.
 - Shyden's rulings: checks now, release later; delete the Python code; drop the old release path, keep the browser suite; a new SonarCloud organization for ShydenMcM.
 
 ## Parked for Shyden
@@ -30,7 +30,7 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 4. **Corrected:** replace develop's 11 old required checks with the new names: the exact command is on #636 (comment 7853244667). (`repo-setup.ts` does not touch develop, and `--kind starter` is wrong for a repo with environments; `--kind web` comes with the switch to one `main`, AC5.)
 5. **Answered 2026-12-19:** #245 reworded (attestation replaces build-twice; the logs criterion is gone). #245 stays open until the release is done.
 6. **Answered:** #636 AC2 reworded; DEV builds are not attested.
-7. **repo-template v0.5.0 is ready (its PRs 430 and 423 are merged) and waits only for Shyden to say the tag in the repo-template session.** It unblocks the most here: #664 and #665.
+7. **Answered 2026-12-26:** repo-template v0.5.0 is out and taken on all five PRs.
 8. **Answered:** close #612 and #635 as not planned once #636 is done, not before.
 9. **Store setup for TEST and PROD** (#636 AC6): full ordered list on #636 (comment 7853281328). Not needed for #661; wait with the store items until a real broker reader exists.
 10. **shyden-labs/repo-template#417, researched there:** Google allows a TEST copy if its title names it as one (such as BETA) and its description links to the PROD item. Recommended there: one developer account with two publishers, one for PROD and one for TEST, each with its own service account (a second publisher can be created once only; its cost is not stated). It is parked for Shyden in that session; make no store items until he answers.
@@ -84,13 +84,12 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 01:21 WIB: fresh session (shydens-macbook-local-binary-puppy); the repo-template session (still `shydens-macbook-local-jazzy-reef`) has the new name. State checked: five heads unchanged, only `sonarcloud` red, template main still 43204b6, no v0.5.0.
 - 21:57 WIB (25 December): fresh session (Steadyhand). Five heads unchanged, no v0.5.0 (latest v0.4.3), template main 5066579 (only the bug form, shyden-labs/repo-template#448). Bug-form gap found; filing refused by the P0 hook, parked as item 11.
 - 02:35 WIB (26 December): Shyden ended the nonstop run. Nothing changed from 22:00 to 02:35 (no v0.5.0). Loop stopped; run report with every parked question sent to the session that stopped the run.
+- 07:18 WIB: repo-template v0.5.0 released (its session's message, tag read: 2fa8915). Taken on all five PRs; unit, lint and types green locally on each; pushed. #636 comment 8079922379; PR texts of #661, #664 and #665 updated.
 
 ## Resume steps
 
 1. `ListAgents`; read any repo-template message. If `~/.claude/run/night/active.json` exists, follow the Nonstop rules and register with the watcher.
-2. When a repo-template release carries #416: compare its docs/adopting.md store commands with the three scripts in `extension/package.json` on `636-release`; move every `uses:` pin up from v0.4.3 on #661 and carry it up the stack; on #664 add the entry workflows `release-extension.yml` and `promote-extension.yml` with `python3 .superpowers/sdd/636/make-entries.py <release tag> .github/workflows` (it fills in the pins and `working-directory: extension` on all four calls), run `gh actions-lock`. No tag, no deploy.
-   On #661, when its pins move, also give the `checks` job the template's `concurrency` block (`group: checks-${{ github.event.pull_request.number }}`, `cancel-in-progress: ${{ github.event.action == 'synchronize' }}`; shyden-labs/repo-template#432, docs/adopting.md step 2), and put it on no job that deploys.
-   On #665, also replace `extension-browsers.yml` with a `browsers` job in `pull-request.yml` calling the template's `browsers.yml` (`working-directory: extension`, `setup-command: bash tests/browser/display.sh`), then delete the old file.
+2. **Done 2026-12-26:** v0.5.0 taken on #661 to #665 (pins, `concurrency`, entry workflows, browsers job, lockfile). Next: read CI on all five heads; a red other than `sonarcloud` is a defect to fix first.
 3. When Shyden has done parked items 1, 3 and 4: see `sonarcloud` red on a planted finding, remove it, then merge #661 to #665 in order; after each squash, bring develop into the next branch.
 4. **Waiting is not a clear point: never run `night-watch.py ready` only because everything waits** (each restart spends the shared usage limit; goodnight rule 6 allows it only after a finished ticket or a compaction). Wait inside the turn, again and again: `zsh .superpowers/sdd/636/watch.sh 840` with the Bash call's `timeout` set to 900000 (the Stop hook's rule: one call, at most 15 minutes; it worked on 2026-12-25). No handover commit or message to repo-template while nothing changes; that session finds this one by its folder. (The script returns at once on a new template release, our secrets, develop's required checks or the run ending; its baseline is `watch-base` beside it: delete that after acting on a change). Waits go in a Bash call of their own: a commit, push or test in the same call holds the machine-wide test lock.
 5. Progress page: https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (public: `shared_live: public`, title "Steadyhand Road to Release"; edit_version). Refreshed 2026-12-25 22:05 WIB (version 1798210841-60bc); read its live version first.
