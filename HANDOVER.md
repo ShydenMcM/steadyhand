@@ -92,6 +92,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 17:45 WIB: still waiting on admin steps 1, 3, 4 and the consent file (/nonstop questions answered: none new, four pending actions listed). #666 (vite patch) is green but left unmerged: a merge into develop would deploy TEST.
 - 08:02 WIB (27 December): no change overnight (no token, develop's checks unchanged, no consent file). Progress page refreshed for the day.
 - 13:52 WIB: repo-template v0.5.1 (5f138e8) released; all five PRs moved to it with `.superpowers/sdd/636/bump-template.py` (#665's lockfile conflict resolved by regenerating), unit/lint/types green, pushed; PR texts updated. Watch baseline reset to v0.5.1.
+- 13:58 WIB: CI on the five v0.5.1 heads: everything passes but `sonarcloud` (#664's cancelled extension-browsers run is a duplicate; its twin on the same head passed). Every piece of work now waits on Shyden: marked blocked with `night-watch.py blocked` (goodnight rule 4, changed 2026-12-27); on waking, run `night-watch.py unblocked $PPID`.
 
 ## Resume steps
 
