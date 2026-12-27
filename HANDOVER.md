@@ -1,21 +1,21 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-27 13:52 WIB (clock read), session Steadyhand. NONSTOP run since 2026-12-26 07:48 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Waits use one foreground call of up to 14 minutes (resume step 4); never mark ready only to wait. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-27 14:34 WIB (clock read), session Steadyhand. NONSTOP run since 2026-12-26 07:48 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Waits use one foreground call of up to 14 minutes (resume step 4); never mark ready only to wait. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Waiting long is fine; use few tokens.
 
 ## State
 
 Everything is committed and pushed; nothing of this session's is running. This file is on `docs/handover-2026-12-08`.
-**#636** (P1, In Progress) is five stacked draft PRs, each merged after the one before it. All five took repo-template v0.5.0 on 2026-12-26 and v0.5.1 (5f138e8) on 2026-12-27. CI on the new heads: `zsh .superpowers/sdd/636/wait-prs.zsh` (waits for every run to end, 45 min at most, then prints each verdict); #661's run is green but `sonarcloud` (no `SONAR_TOKEN`; parked item 1):
+**#636** (P1, In Progress) is five stacked draft PRs, each merged after the one before it. All five took repo-template v0.5.0 on 2026-12-26 v0.5.1 (5f138e8) and v0.5.2 (cd050cc) on 2026-12-27. CI on the new heads: `zsh .superpowers/sdd/636/wait-prs.zsh` (waits for every run to end, 45 min at most, then prints each verdict); #661's run is green but `sonarcloud` (no `SONAR_TOKEN`; parked item 1):
 
 | PR | Branch | Head | What |
 | --- | --- | --- | --- |
-| #661 | `636-template-ci` | 2f832dd | CI calls repo-template v0.5.1, with `concurrency` on `checks`; Python and the old release path removed (AC1) |
-| #662 | `636-extension-dev` | 6554977 | the built extension attached to each PR, then smoke-tested (AC2) |
-| #663 | `636-local-checks` | 040e66d | the template's formatting, lint rules and pre-commit hook |
-| #664 | `636-release` | 77da4e0 | `release-extension.yml` and `promote-extension.yml` from the template (v0.5.1), RELEASING.md and the three store npm scripts (ACs 3 and 4, code side) |
-| #665 | `636-browsers` | 39fe52f | the browser suite through the template's `browsers.yml` (check `browsers / browsers`); `extension-browsers.yml` deleted |
+| #661 | `636-template-ci` | e235b73 | CI calls repo-template v0.5.2, with `concurrency` on `checks`; Python and the old release path removed (AC1) |
+| #662 | `636-extension-dev` | 2652954 | the built extension attached to each PR, then smoke-tested (AC2) |
+| #663 | `636-local-checks` | 494df2b | the template's formatting, lint rules and pre-commit hook |
+| #664 | `636-release` | 91f1a0c | `release-extension.yml` and `promote-extension.yml` from the template (v0.5.2), RELEASING.md and the three store npm scripts (ACs 3 and 4, code side) |
+| #665 | `636-browsers` | 98e859f | the browser suite through the template's `browsers.yml` (check `browsers / browsers`); `extension-browsers.yml` deleted |
 
 - Red-first evidence is in each PR's comments. Not yet seen red on a planted finding: `sonarcloud`.
 - **repo-template v0.5.0 is taken** (2fa8915). The v0.5.0 note on #636 is comment 8079922379: after #665 merges, develop's required `browsers` becomes `browsers / browsers`.
@@ -93,6 +93,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 08:02 WIB (27 December): no change overnight (no token, develop's checks unchanged, no consent file). Progress page refreshed for the day.
 - 13:52 WIB: repo-template v0.5.1 (5f138e8) released; all five PRs moved to it with `.superpowers/sdd/636/bump-template.py` (#665's lockfile conflict resolved by regenerating), unit/lint/types green, pushed; PR texts updated. Watch baseline reset to v0.5.1.
 - 13:58 WIB: CI on the five v0.5.1 heads: everything passes but `sonarcloud` (#664's cancelled extension-browsers run is a duplicate; its twin on the same head passed). Every piece of work now waits on Shyden: marked blocked with `night-watch.py blocked` (goodnight rule 4, changed 2026-12-27); on waking, run `night-watch.py unblocked $PPID`.
+- 14:34 WIB: repo-template v0.5.2 (cd050cc; workflow-lint reads through the API). All five moved with bump-template.py, #665's lockfile regenerated, unit/lint/types green, pushed, PR texts updated. Session unblocked; CI watched in the background.
 
 ## Resume steps
 
