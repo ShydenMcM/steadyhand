@@ -47,7 +47,7 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
       # The gate installs nothing, so there is nothing to cache.
-      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.5.0
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.5.1
         timeout-minutes: 6
         with:
           node-version: ${{ steps.node.outputs.version }}
@@ -57,7 +57,7 @@ jobs:
         with:
           node-version: ${{ steps.node.outputs.version }}
           package-manager-cache: false
-      - uses: shyden-labs/repo-template/.github/actions/template-root@v0.5.0
+      - uses: shyden-labs/repo-template/.github/actions/template-root@v0.5.1
         id: template
       - name: The entry gate
         env:
@@ -72,7 +72,7 @@ jobs:
       contents: read
       id-token: write
       attestations: write
-    uses: shyden-labs/repo-template/.github/workflows/build-release.yml@2fa89156a006001d4163cb9b9d2667e08866b3cd # v0.5.0
+    uses: shyden-labs/repo-template/.github/workflows/build-release.yml@5f138e80ec05af82beceb428f5a1f3bcee5d3d62 # v0.5.1
     with:
       working-directory: extension
       build-command: npm run release:build
@@ -100,7 +100,7 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
       # A publishing job restores no cache (zizmor's cache-poisoning audit).
-      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.5.0
+      - uses: shyden-labs/repo-template/.github/actions/fetch-node@v0.5.1
         timeout-minutes: 6
         with:
           node-version: ${{ steps.node.outputs.version }}
@@ -129,7 +129,7 @@ jobs:
           echo "::error title=download::artifact $ARTIFACT_ID could not be downloaded in 3 tries"
           exit 1
       # Drafts, uploads the zip, then publishes (GitHub's documented order for immutable releases).
-      - uses: shyden-labs/repo-template/.github/actions/template-root@v0.5.0
+      - uses: shyden-labs/repo-template/.github/actions/template-root@v0.5.1
         id: template
       - name: Publish the pre-release
         env:
@@ -146,7 +146,7 @@ jobs:
       actions: read
       attestations: read
       id-token: write # Google's keyless sign-in, for the store upload
-    uses: shyden-labs/repo-template/.github/workflows/deploy-test-extension.yml@2fa89156a006001d4163cb9b9d2667e08866b3cd # v0.5.0
+    uses: shyden-labs/repo-template/.github/workflows/deploy-test-extension.yml@5f138e80ec05af82beceb428f5a1f3bcee5d3d62 # v0.5.1
     with:
       working-directory: extension
       artifact-id: ${{ needs.build.outputs.artifact-id }}

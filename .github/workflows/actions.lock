@@ -6,7 +6,7 @@ workflows:
     '.github/workflows/promote-extension.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
-        - 'shyden-labs/repo-template@v0.5.0'
+        - 'shyden-labs/repo-template@v0.5.1'
     '.github/workflows/pull-request.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
@@ -15,7 +15,7 @@ workflows:
     '.github/workflows/release-extension.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
-        - 'shyden-labs/repo-template@v0.5.0'
+        - 'shyden-labs/repo-template@v0.5.1'
 dependencies:
     'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9':
         ref: 'v6.1.0'
@@ -42,9 +42,9 @@ dependencies:
         commit: 'sha1-8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
         owner_id: 44036562
         repo_id: 189476904
-    'shyden-labs/repo-template@v0.5.0':
-        ref: 'v0.5.0'
-        commit: 'sha1-2fa89156a006001d4163cb9b9d2667e08866b3cd'
+    'shyden-labs/repo-template@v0.5.1':
+        ref: 'v0.5.1'
+        commit: 'sha1-5f138e80ec05af82beceb428f5a1f3bcee5d3d62'
         owner_id: 283576039
         repo_id: 1363075762
         uses:
