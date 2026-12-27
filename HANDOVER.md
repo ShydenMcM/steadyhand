@@ -90,6 +90,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 07:24 WIB: CI read on all five v0.5.0 heads: only `sonarcloud` red (no token). The post-#665 required-check list is on #636. Two questions sent to the nonstop session for Shyden (bug-form priority; when admin steps 1, 3 and 4 happen).
 - 07:48 WIB: Shyden's two answers relayed (bug form P2 with his consent; admin steps early in the nonstop run). Waiting for the nonstop session's start message.
 - 17:45 WIB: still waiting on admin steps 1, 3, 4 and the consent file (/nonstop questions answered: none new, four pending actions listed). #666 (vite patch) is green but left unmerged: a merge into develop would deploy TEST.
+- 08:02 WIB (27 December): no change overnight (no token, develop's checks unchanged, no consent file). Progress page refreshed for the day.
 
 ## Resume steps
 
@@ -99,6 +100,6 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
    **Do not merge Dependabot's #666 (vite 8.4.5) or any PR into develop before #661:** develop's old `deploy-test.yml` deploys TEST on every push to develop, and a TEST deploy is Shyden's alone. #661 deletes that workflow; after it merges, Dependabot rebases #666, which can then merge when green.
    When Shyden has done parked items 1, 3 and 4: see `sonarcloud` red on a planted finding, remove it, then merge #661 to #665 in order; after each squash, bring develop into the next branch.
 4. **Waiting is not a clear point: never run `night-watch.py ready` only because everything waits** (each restart spends the shared usage limit; goodnight rule 6 allows it only after a finished ticket or a compaction). Wait inside the turn, again and again: `zsh .superpowers/sdd/636/watch.sh 840` with the Bash call's `timeout` set to 900000 (the Stop hook's rule: one call, at most 15 minutes; it worked on 2026-12-25). No handover commit or message to repo-template while nothing changes; that session finds this one by its folder. (The script returns at once on a new template release, our secrets, develop's required checks or the run ending; its baseline is `watch-base` beside it: delete that after acting on a change). Waits go in a Bash call of their own: a commit, push or test in the same call holds the machine-wide test lock.
-5. Progress page: https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (public: `shared_live: public`, title "Steadyhand Road to Release"; edit_version). Refreshed 2026-12-26 07:18 WIB (version 1798244320-50f0); read its live version first.
+5. Progress page: https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (public: `shared_live: public`, title "Steadyhand Road to Release"; edit_version). Refreshed 2026-12-27 08:02 WIB (version 1798333377-5d17); read its live version first.
 
-Progress (`.superpowers/sdd/estimates/progress.py`, read again 2026-12-25 22:00 WIB, unchanged): EXT first release 24 of 27 stories (89%), 21 points left; no pace-based ETA (the three left wait on the broker and store accounts). Board: 210 of 218 closed, 50 open points.
+Progress (`.superpowers/sdd/estimates/progress.py`, read again 2026-12-27 08:02 WIB, unchanged): EXT first release 24 of 27 stories (89%), 21 points left; no pace-based ETA (the three left wait on the broker and store accounts). Board: 210 of 218 closed, 50 open points.
