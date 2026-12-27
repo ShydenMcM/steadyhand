@@ -24,7 +24,7 @@ Everything is committed and pushed; nothing of this session's is running. This f
 ## Parked for Shyden
 
 On #636 (comment 7848080175). Admin steps before #661 can merge:
-**Items 1, 3 and 4: Shyden answered 2026-12-26 "Early in the run (Recommended)".** Watch for them; then prove `sonarcloud` red on a planted finding and merge #661 to #665 in order (resume step 3).
+**Items 1, 3 and 4 (and the bug-form consent): Shyden answered 2026-12-27 "After the run" (relayed by /nonstop questions): not a block during the run; only keep the five PRs current with template releases.** Earlier answer (2026-12-26): "Early in the run (Recommended)". Watch for them; then prove `sonarcloud` red on a planted finding and merge #661 to #665 in order (resume step 3).
 1. SonarCloud organization for ShydenMcM (key assumed `shydenmcm`, project `ShydenMcM_steadyhand`), import steadyhand, `SONAR_TOKEN` as a repo secret and as a Dependabot secret (the template's check says both).
 2. Codecov: the report already arrives and shows without the app (API: 100%, 70 files, 9467c87); no status is posted, so install the app only if a Codecov status is to be a required check.
 3. Settings > Actions > Policies: "Require lockfile".
@@ -96,6 +96,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 14:34 WIB: repo-template v0.5.2 (cd050cc; workflow-lint reads through the API). All five moved with bump-template.py, #665's lockfile regenerated, unit/lint/types green, pushed, PR texts updated. Session unblocked; CI watched in the background.
 - 14:40 WIB: CI on the five v0.5.2 heads: everything passes but `sonarcloud`. Blocked on Shyden again (four actions), with a background watch on secrets, develop's checks, template releases and the consent file.
 - 20:41 WIB: the 6-hour watch ended with no change; watch restarted, still blocked on Shyden's four actions.
+- 23:06 WIB: Shyden: the setup steps come after the run. #636 is no longer reported as blocked; the session marks itself `watching: repo-template releases` and only bumps the five PRs on a new release.
 
 ## Resume steps
 
