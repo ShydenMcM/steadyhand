@@ -94,6 +94,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 13:52 WIB: repo-template v0.5.1 (5f138e8) released; all five PRs moved to it with `.superpowers/sdd/636/bump-template.py` (#665's lockfile conflict resolved by regenerating), unit/lint/types green, pushed; PR texts updated. Watch baseline reset to v0.5.1.
 - 13:58 WIB: CI on the five v0.5.1 heads: everything passes but `sonarcloud` (#664's cancelled extension-browsers run is a duplicate; its twin on the same head passed). Every piece of work now waits on Shyden: marked blocked with `night-watch.py blocked` (goodnight rule 4, changed 2026-12-27); on waking, run `night-watch.py unblocked $PPID`.
 - 14:34 WIB: repo-template v0.5.2 (cd050cc; workflow-lint reads through the API). All five moved with bump-template.py, #665's lockfile regenerated, unit/lint/types green, pushed, PR texts updated. Session unblocked; CI watched in the background.
+- 14:40 WIB: CI on the five v0.5.2 heads: everything passes but `sonarcloud`. Blocked on Shyden again (four actions), with a background watch on secrets, develop's checks, template releases and the consent file.
 
 ## Resume steps
 
