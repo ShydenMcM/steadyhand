@@ -30,8 +30,8 @@
     "release:build": "npm run build && node zip.ts"
   },
   "devDependencies": {
-    "@eslint/js": "10.0.1",
     "@playwright/test": "1.66.1",
+    "@shyden-labs/eslint-config": "0.6.0",
     "@shyden-labs/playwright-devices": ">=0.3.1",
     "@types/chrome": "0.3.10",
     "@types/node": "26.6.12",
@@ -45,7 +45,6 @@
     "lint-staged": "17.7.0",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.76.0",
     "vite": "8.4.4",
     "vitest": "5.1.2"
   },
@@ -59,5 +58,6 @@
   "lint-staged": {
     "*": "prettier --write --ignore-unknown",
     "*.{ts,mts,cts,js,mjs,cjs}": "eslint --max-warnings 0"
-  }
+  },
+  "prettier": "@shyden-labs/eslint-config/prettier"
 }
