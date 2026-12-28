@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-29 00:45 WIB (clock read), session Steadyhand. NONSTOP run since 2026-12-26 07:48 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Waits use one foreground call of up to 14 minutes (resume step 4); never mark ready only to wait. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-29 00:47 WIB (clock read), session Steadyhand. NONSTOP run since 2026-12-26 07:48 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Waits use one foreground call of up to 14 minutes (resume step 4); never mark ready only to wait. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Waiting long is fine; use few tokens.
 
@@ -103,6 +103,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 20:26 WIB: CI on the v0.6.0 heads: #661 to #664 green but `sonarcloud`. #665 `browsers / browsers` RED (run 52300067151): template v0.6.0's browser install re-downloads the apt packages every run (not cached), a slow Ubuntu mirror hit the step's 20-minute limit. Reported to the repo-template session as a template defect (asked ticket, order, ETA) and noted on #665. No re-run; take the template release that caches apt, then read #665 again.
 - The template fix is shyden-labs/repo-template#505 (P0, after #504); a release within about 24 hours, and its session will message.
 - 00:45 WIB (29 December): Shyden asked for a /clear. Progress page refreshed. The background release watch was STOPPED (it would die with the session). To restart it: `end=$(( $(date +%s) + 21600 )); while [ $(date +%s) -lt $end ]; do r=$(gh release list -R shyden-labs/repo-template -L 1 --json tagName -q '.[0].tagName' 2>/dev/null); if [ -n "$r" ] && [ "$r" != "v0.6.0" ]; then date; echo "new release $r"; exit 0; fi; sleep 120; done` as one background Bash, then `night-watch.py blocked $PPID 'watching: a repo-template release carrying shyden-labs/repo-template#505'` if the nonstop run is still on. Next on that release: move all five PRs to it with bump-template.py, merge up, unit/lint/types, push all five, read CI (#665's browsers check first).
+- 00:47 WIB (29 December): watcher resume. State checked: five PR heads as in the table, no template release past v0.6.0. Clean-up pass (B, D): 7 closed-ticket scratch folders and 2 expired backups removed (15 MB). Release watch restarted in the background; session marked `watching`.
 
 ## Resume steps
 
