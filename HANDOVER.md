@@ -1,21 +1,21 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-27 14:34 WIB (clock read), session Steadyhand. NONSTOP run since 2026-12-26 07:48 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Waits use one foreground call of up to 14 minutes (resume step 4); never mark ready only to wait. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-28 19:59 WIB (clock read), session Steadyhand. NONSTOP run since 2026-12-26 07:48 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Waits use one foreground call of up to 14 minutes (resume step 4); never mark ready only to wait. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Waiting long is fine; use few tokens.
 
 ## State
 
 Everything is committed and pushed; nothing of this session's is running. This file is on `docs/handover-2026-12-08`.
-**#636** (P1, In Progress) is five stacked draft PRs, each merged after the one before it. All five took repo-template v0.5.0 on 2026-12-26 v0.5.1 (5f138e8) and v0.5.2 (cd050cc) on 2026-12-27. CI on the new heads: `zsh .superpowers/sdd/636/wait-prs.zsh` (waits for every run to end, 45 min at most, then prints each verdict); #661's run is green but `sonarcloud` (no `SONAR_TOKEN`; parked item 1):
+**#636** (P1, In Progress) is five stacked draft PRs, each merged after the one before it. All five took repo-template v0.5.0 on 2026-12-26 v0.5.1 (5f138e8) and v0.5.2 (cd050cc) on 2026-12-27, v0.6.0 (8665e77) on 2026-12-28. CI on the new heads: `zsh .superpowers/sdd/636/wait-prs.zsh` (waits for every run to end, 45 min at most, then prints each verdict); #661's run is green but `sonarcloud` (no `SONAR_TOKEN`; parked item 1):
 
 | PR | Branch | Head | What |
 | --- | --- | --- | --- |
-| #661 | `636-template-ci` | e235b73 | CI calls repo-template v0.5.2, with `concurrency` on `checks`; Python and the old release path removed (AC1) |
-| #662 | `636-extension-dev` | 2652954 | the built extension attached to each PR, then smoke-tested (AC2) |
-| #663 | `636-local-checks` | 494df2b | the template's formatting, lint rules and pre-commit hook |
-| #664 | `636-release` | 91f1a0c | `release-extension.yml` and `promote-extension.yml` from the template (v0.5.2), RELEASING.md and the three store npm scripts (ACs 3 and 4, code side) |
-| #665 | `636-browsers` | 98e859f | the browser suite through the template's `browsers.yml` (check `browsers / browsers`); `extension-browsers.yml` deleted |
+| #661 | `636-template-ci` | 5357fb3 | CI calls repo-template v0.6.0, with `concurrency` on `checks`; Python and the old release path removed (AC1) |
+| #662 | `636-extension-dev` | d662c60 | the built extension attached to each PR, then smoke-tested (AC2) |
+| #663 | `636-local-checks` | 8caceda | the template's pre-commit hook; lint and format from `@shyden-labs/eslint-config` 0.6.0 |
+| #664 | `636-release` | fe20da7 | `release-extension.yml` and `promote-extension.yml` from the template (v0.6.0), RELEASING.md and the three store npm scripts (ACs 3 and 4, code side) |
+| #665 | `636-browsers` | 2013223 | the browser suite through the template's `browsers.yml` (check `browsers / browsers`); `extension-browsers.yml` deleted |
 
 - Red-first evidence is in each PR's comments. Not yet seen red on a planted finding: `sonarcloud`.
 - **repo-template v0.5.0 is taken** (2fa8915). The v0.5.0 note on #636 is comment 8079922379: after #665 merges, develop's required `browsers` becomes `browsers / browsers`.
@@ -99,6 +99,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 23:06 WIB: Shyden: the setup steps come after the run. #636 is no longer reported as blocked; the session marks itself `watching: repo-template releases` and only bumps the five PRs on a new release.
 - 05:45 WIB (28 December): no template release overnight; progress page refreshed; release watch restarted.
 - 19:51 WIB: repo-template v0.6.0 (8665e77). Taken LOCALLY, NOT PUSHED, on all five branches: pins (bump-template.py v0.5.2 to v0.6.0, lockfiles regenerated) and, on 636-browsers, Playwright `globalTimeout` 15 min (test 54c5a0e red first, config cc297f1). Waiting before the one push: `@shyden-labs/eslint-config` 0.6.0 on npm (only 0.0.0-stage and 0.0.1-hold so far; Shyden approves the publish; repo-template session `shydens-macbook-local-structured-volcano` will message). Then on 636-local-checks: tests/tool-configs.test.ts expects `[globalIgnores(dist/, coverage/), shyden({tsconfigRootDir})]` (stand-in `@shyden-labs/eslint-config`, drop the `@eslint/js` and `typescript-eslint` stand-ins), red first; eslint.config.js from the package (docs/adopting.md part 3); package.json: add the package, drop `@eslint/js` and `typescript-eslint`, `"prettier": "@shyden-labs/eslint-config/prettier"`, delete `.prettierrc.json`; `npm run format` in its own commit; fix lint findings (never loosen a rule). tsconfig already has every strict option. Then merge up the stack, run unit/lint/types, push all five at once.
+- 19:59 WIB: `@shyden-labs/eslint-config` 0.6.0 on npm. #663: config test red first (4b3c0bd), then the package (8caceda; same 120 rules by --print-config, nothing to format or fix). Merged up; unit 4,337, lint, types, prettier green on the top branch; all five pushed (v0.6.0 done). PR texts updated. CI watched in the background.
 
 ## Resume steps
 
