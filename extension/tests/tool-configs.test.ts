@@ -75,12 +75,15 @@ test('ESLint ignores the build and coverage output, then applies each rule set i
   ]);
 });
 
-test('Playwright runs the browser tests on the shared Chromium, Chrome and Edge, with no retry and no focused test', () => {
+test('Playwright runs the browser tests on the shared Chromium, Chrome and Edge, with no retry, no focused test and a 15-minute limit', () => {
   expect(playwright).toEqual({
     stoodIn: {
       testDir: 'tests/browser',
       retries: 0,
       forbidOnly: true,
+      // The whole suite stops itself at 15 minutes, inside the 17-minute limit of repo-template's browsers check,
+      // so its reports are kept (shyden-labs/repo-template#500).
+      globalTimeout: 15 * 60 * 1000,
       // The shared desktop browsers (#579); a Chrome extension runs on the Chromium family only.
       // Each keeps only its browser: the journeys open a real window (viewport null), which no
       // device descriptor may set (CI run 45052602463: "deviceScaleFactor" option is not
