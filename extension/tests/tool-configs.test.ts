@@ -17,8 +17,8 @@ import { expect, test } from 'vitest';
 /** Each tool the configurations import, by the URL it resolves to, and its stand-in's source. */
 const STAND_INS = new Map(
   Object.entries({
-    '@eslint/js': 'export default { configs: { recommended: { name: "stood-in js recommended" } } };',
-    'typescript-eslint': 'export default { configs: { strictTypeChecked: [{ name: "stood-in strict, type-checked" }] } };',
+    // repo-template's shared rules and settings (v0.6.0, shyden-labs/repo-template#391), handing back what it is given.
+    '@shyden-labs/eslint-config': 'export default (options) => [{ name: "stood-in shyden-labs rules", options }];',
     'eslint/config':
       'export const defineConfig = (...configs) => configs;\n' + 'export const globalIgnores = (ignores) => ({ stoodInIgnores: ignores });',
     '@playwright/test': 'export const defineConfig = (config) => ({ stoodIn: config });',
@@ -43,35 +43,10 @@ const { default: playwright } = await import('../playwright.config.ts');
 const { default: smoke } = await import('../playwright.smoke.config.ts');
 hooks.deregister();
 
-test('ESLint ignores the build and coverage output, then applies each rule set in order', () => {
+test("ESLint ignores the build and coverage output, then applies repo-template's shared rules on this folder", () => {
   expect(eslint).toEqual([
     { stoodInIgnores: ['dist/', 'coverage/'] },
-    { name: 'stood-in js recommended' },
-    [{ name: 'stood-in strict, type-checked' }],
-    {
-      languageOptions: {
-        parserOptions: { projectService: true, tsconfigRootDir: join(import.meta.dirname, '..') },
-      },
-    },
-    // repo-template's own entries (#636): an unused disable comment is an error, and these two rules.
-    { linterOptions: { reportUnusedDisableDirectives: 'error' } },
-    {
-      rules: {
-        '@typescript-eslint/restrict-template-expressions': [
-          'error',
-          {
-            allowAny: false,
-            allowArray: false,
-            allowBoolean: false,
-            allowNever: false,
-            allowNullish: false,
-            allowNumber: true,
-            allowRegExp: false,
-          },
-        ],
-        '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
-      },
-    },
+    [{ name: 'stood-in shyden-labs rules', options: { tsconfigRootDir: join(import.meta.dirname, '..') } }],
   ]);
 });
 
