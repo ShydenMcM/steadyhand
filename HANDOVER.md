@@ -24,7 +24,7 @@ Everything is committed and pushed; nothing of this session's is running. This f
 ## Parked for Shyden
 
 On #636 (comment 7848080175). Admin steps before #661 can merge:
-**2026-12-29 21:31 WIB: Shyden chose to do items 1, 3, 4 and the consent NOW, walked through by the repo-template session's questions round; check each when told it is done.** Earlier: Shyden answered 2026-12-27 "After the run" (relayed by /nonstop questions): not a block during the run; only keep the five PRs current with template releases.** Earlier answer (2026-12-26): "Early in the run (Recommended)". Watch for them; then prove `sonarcloud` red on a planted finding and merge #661 to #665 in order (resume step 3).
+**Round of 30 December: items 1, 3, 4 and the consent were not reached; still parked for the next /nonstop questions round (step order then: the repo-template release with #505 first, expected as v0.6.1).** Earlier: Shyden answered 2026-12-27 "After the run" (relayed by /nonstop questions): not a block during the run; only keep the five PRs current with template releases.** Earlier answer (2026-12-26): "Early in the run (Recommended)". Watch for them; then prove `sonarcloud` red on a planted finding and merge #661 to #665 in order (resume step 3).
 1. SonarCloud organization for ShydenMcM (key assumed `shydenmcm`, project `ShydenMcM_steadyhand`), import steadyhand, `SONAR_TOKEN` as a repo secret and as a Dependabot secret (the template's check says both).
 2. Codecov: the report already arrives and shows without the app (API: 100%, 70 files, 9467c87); no status is posted, so install the app only if a Codecov status is to be a required check.
 3. Settings > Actions > Policies: "Require lockfile".
