@@ -107,3 +107,6 @@ export async function main(
 }
 
 await main(import.meta.main, join(ROOT, "dist"), esbuild.build);
+
+// SONAR PROBE (Refs #636): a planted hotspot (S5852) to see the sonarcloud check fail; never merged.
+export const SONAR_PROBE_REDOS = /(a+)+b/;
