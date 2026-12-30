@@ -3,6 +3,8 @@ node_modules/
 coverage/
 dist/
 release/
+reports/
+test-results/
 
 # Local state: strays from tools that write SQLite files.
 *.db
