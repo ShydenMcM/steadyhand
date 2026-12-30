@@ -22,7 +22,10 @@
     "test:coverage": "vitest run --project unit --coverage && vitest run --project guards --mode guards --coverage --coverage.reportsDirectory=coverage/guards",
     "test:integration": "vitest run --project integration",
     "test:browser": "playwright test",
-    "test:smoke": "playwright test --config playwright.smoke.config.ts",
+    "smoke:dev": "playwright test --config playwright.smoke.config.ts",
+    "deploy:release": "node \"$TEMPLATE_ROOT/scripts/chrome-web-store.ts\" upload --item \"$CWS_ITEM_ID\" --version \"${RELEASE_TAG#v}\"",
+    "test:smoke": "node \"$TEMPLATE_ROOT/scripts/chrome-web-store.ts\" status --item \"$CWS_ITEM_ID\" --version \"${RELEASE_TAG#v}\"",
+    "rollback:release": "node \"$TEMPLATE_ROOT/scripts/chrome-web-store.ts\" rollback --item \"$CWS_ITEM_ID\" --to \"${ROLLBACK_TO#v}\" --reason \"PROD smoke failed\"",
     "build": "node build.ts",
     "release:build": "npm run build && node zip.ts"
   },

@@ -112,7 +112,7 @@ jobs:
         timeout-minutes: 2
         env:
           SMOKE_EXTENSION: ${{ runner.temp }}/deployed/unpacked
-        run: npm run test:smoke
+        run: npm run smoke:dev
 
   # GitHub's checker and shellcheck, zizmor and the lockfile check, on every workflow and action.
   workflow-lint:
