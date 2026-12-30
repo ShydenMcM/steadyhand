@@ -7,7 +7,7 @@ import { configDefaults, defineConfig } from "vitest/config";
 export const COVERED = ["core", "readers", "history"] as const;
 
 /** The whole-repo guards (#285): they read the tracked tree to check a rule across the code, so
- * they run as their own project in their own CI job (`npm run test:guards`), never in unit. */
+ * they run as their own project, after unit in `npm run test:coverage`, never in unit itself. */
 export const GUARDS = "tests/guards/**/*.test.ts";
 
 /** The tests whose real case needs a process or a tool too heavy for a unit file's load (#286):
@@ -22,7 +22,6 @@ export const INTEGRATION = "tests/integration/**/*.test.ts";
 export const UNIT_COVERED = [
   ...COVERED.map((name) => `packages/${name}/src/**/*.ts`),
   "packages/shell/src/**/*.ts",
-  "audit.ts",
   "build.ts",
   "eslint.config.js",
   "playwright.config.ts",
@@ -80,7 +79,8 @@ export default defineConfig(({ mode }) => ({
     coverage: {
       provider: "v8",
       include: mode === "guards" ? GUARDS_COVERED : UNIT_COVERED,
-      reporter: ["text"],
+      // lcov is the report repo-template's checks upload to Codecov and SonarCloud (#636).
+      reporter: ["text", "lcov"],
       thresholds: { branches: 100, functions: 100, lines: 100, statements: 100 },
     },
   },

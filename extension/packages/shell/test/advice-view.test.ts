@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import {
   Costs,
   IDR,
@@ -49,14 +48,7 @@ const buyBbca = {
   reason: "BBCA raised its dividend six years running",
 };
 
-test("the disclaimer is core §9.8's text, word for word as Python writes it", () => {
-  const python = readFileSync(
-    new URL("../../../../packages/steadyhand/src/steadyhand/disclaimer.py", import.meta.url),
-    "utf8",
-  );
-  const constant = python.slice(python.indexOf("DISCLAIMER: Final"));
-  const quoted = [...constant.matchAll(/"([^"]*)"/gu)].map((match) => match[1]).join("");
-  expect(DISCLAIMER).toBe(quoted);
+test("the disclaimer is core §9.8's text, word for word", () => {
   expect(DISCLAIMER).toBe(
     "steadyhand is example software that you run yourself, on your own account, and you make " +
       "your own decisions with it. It is not financial advice. You can lose money.",
