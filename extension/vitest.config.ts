@@ -23,6 +23,7 @@ export const UNIT_COVERED = [
   ...COVERED.map((name) => `packages/${name}/src/**/*.ts`),
   "packages/shell/src/**/*.ts",
   "build.ts",
+  "zip.ts",
   "eslint.config.js",
   "playwright.config.ts",
   "playwright.smoke.config.ts",

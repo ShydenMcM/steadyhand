@@ -22,7 +22,8 @@
     "test:integration": "vitest run --project integration",
     "test:browser": "playwright test",
     "test:smoke": "playwright test --config playwright.smoke.config.ts",
-    "build": "node build.ts"
+    "build": "node build.ts",
+    "release:build": "npm run build && node zip.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

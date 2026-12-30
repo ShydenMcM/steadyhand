@@ -2,12 +2,12 @@ import { chromium, expect, test, type Worker } from "@playwright/test";
 import { rm } from "node:fs/promises";
 import { DISCLAIMER } from "../../packages/shell/src/advice-view.ts";
 
-// The smoke after develop's deploy (#614; Shyden's global rule 2026-11-30: "the smoke test
-// happens after the deploy is completed to ensure that it is healthy"). It runs on the zip
-// `deploy-dev` kept, downloaded, verified as the attested one and unpacked by the `smoke-dev` job,
-// never on a build of its own. A few fast checks: the extension loads, its service worker starts,
-// its side panel page shows its first screen, and nothing logs an error. Each check that fails
-// says which; nothing is retried.
+// The smoke after a deploy (#614; Shyden's global rule 2026-11-30: "the smoke test happens after
+// the deploy is completed to ensure that it is healthy"). It runs on a deployed zip, downloaded and
+// unpacked, never on a build of its own: the zip attached to each pull request (`smoke-dev` in
+// .github/workflows/pull-request.yml, #636); TEST's and PROD's are #615. A few fast checks: the
+// extension loads, its service worker starts, its side panel page shows its first screen, and
+// nothing logs an error. Each check that fails says which; nothing is retried.
 
 /** The unpacked zip the job hands over. */
 const deployed = (): string => {
