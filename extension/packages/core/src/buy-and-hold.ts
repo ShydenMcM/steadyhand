@@ -6,12 +6,12 @@
  * cash it may spend equally across the stocks of its set buyable that day. A stock that leaves
  * the universe stays held. */
 
-import type Decimal from "decimal.js";
-import { ratioDown } from "./ratio.ts";
-import { plus, readSet, weightOf, writeSet, type Strategy } from "./strategy.ts";
+import type Decimal from 'decimal.js';
+import { ratioDown } from './ratio.ts';
+import { plus, readSet, weightOf, writeSet, type Strategy } from './strategy.ts';
 
-const SET = "set";
-const NAME = "buy-and-hold";
+const SET = 'set';
+const NAME = 'buy-and-hold';
 
 export const buyAndHold: Strategy = {
   name: NAME,
@@ -26,16 +26,10 @@ export const buyAndHold: Strategy = {
     }
     const buying = chosen.filter((symbol) => view.tradable.buyable.has(symbol));
     if (buying.length > 0) {
-      const each = ratioDown(
-        portfolio.spendable.amount / BigInt(buying.length),
-        portfolio.value.amount,
-      );
+      const each = ratioDown(portfolio.spendable.amount / BigInt(buying.length), portfolio.value.amount);
       for (const symbol of buying) {
         weights.set(symbol, plus(weights.get(symbol), each));
-        reasons.set(
-          symbol,
-          `${NAME}: part of its day-one set, bought with an equal share of the cash`,
-        );
+        reasons.set(symbol, `${NAME}: part of its day-one set, bought with an equal share of the cash`);
       }
     }
     return { weights, reasons, missing: [], memory: new Map([[SET, writeSet(chosen)]]), notes: [] };

@@ -11,10 +11,10 @@ import {
   type Dividend,
   type Dividends,
   type Split,
-} from "@steadyhand/core";
-import { rowsOf } from "./record.ts";
-import { amountOf } from "./risk.ts";
-import { requested, STORES } from "./schema.ts";
+} from '@steadyhand/core';
+import { rowsOf } from './record.ts';
+import { amountOf } from './risk.ts';
+import { requested, STORES } from './schema.ts';
 
 interface CloseRow {
   readonly symbol: string;
@@ -99,23 +99,14 @@ export const dividendRecord = async (db: IDBDatabase): Promise<Map<string, Divid
     (row) => row.symbol,
     (row): Covered => ({ from: row.from, to: row.to }),
   );
-  const rows = grouped(
-    (await rowsOf(db, STORES.dividends)) as DividendRow[],
-    (row) => row.symbol,
-    dividendOf,
-  );
+  const rows = grouped((await rowsOf(db, STORES.dividends)) as DividendRow[], (row) => row.symbol, dividendOf);
   return new Map(
-    [...reads].map(([symbol, covered]) => [
-      symbol,
-      { symbol, covered: latestCovered(covered), dividends: rows.get(symbol) ?? [] },
-    ]),
+    [...reads].map(([symbol, covered]) => [symbol, { symbol, covered: latestCovered(covered), dividends: rows.get(symbol) ?? [] }]),
   );
 };
 
 /** Every split a page has shown and the period each corporate action read covered (#480). */
-export const corporateActionRecord = async (
-  db: IDBDatabase,
-): Promise<{ splits: Split[]; reads: Covered[] }> => {
+export const corporateActionRecord = async (db: IDBDatabase): Promise<{ splits: Split[]; reads: Covered[] }> => {
   const splits = (await rowsOf(db, STORES.corporateActions)) as SplitRow[];
   const reads = (await rowsOf(db, STORES.corporateActionReads)) as Covered[];
   return {
@@ -132,7 +123,7 @@ export const corporateActionRecord = async (
 
 /** The setting `name` as last kept, or `undefined` when it never was. */
 export const settingOf = async (db: IDBDatabase, name: string): Promise<unknown> => {
-  const read = db.transaction(STORES.settings, "readonly").objectStore(STORES.settings);
+  const read = db.transaction(STORES.settings, 'readonly').objectStore(STORES.settings);
   const row = (await requested(read.get(name))) as { readonly value: unknown } | undefined;
   return row?.value;
 };

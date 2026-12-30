@@ -1,4 +1,4 @@
-export { corporateActionRecord, dividendRecord, recordedCloses, settingOf } from "./market.ts";
+export { corporateActionRecord, dividendRecord, recordedCloses, settingOf } from './market.ts';
 export {
   putSetting,
   recordCashMovements,
@@ -11,16 +11,8 @@ export {
   storedMemory,
   type Adjustment,
   type ReadRules,
-} from "./record.ts";
-export {
-  amountOf,
-  recordAnswered,
-  recordResume,
-  recordTyped,
-  recordValuation,
-  riskRecord,
-  type ValuationRules,
-} from "./risk.ts";
-export { openHistory, STORES } from "./schema.ts";
-export { forgetEverything, type ExtensionStorage } from "./forget.ts";
-export { stockHistory, type StockHistory } from "./summary.ts";
+} from './record.ts';
+export { amountOf, recordAnswered, recordResume, recordTyped, recordValuation, riskRecord, type ValuationRules } from './risk.ts';
+export { openHistory, STORES } from './schema.ts';
+export { forgetEverything, type ExtensionStorage } from './forget.ts';
+export { stockHistory, type StockHistory } from './summary.ts';

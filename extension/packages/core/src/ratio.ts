@@ -2,7 +2,7 @@
  * Ratios as `decimal.js`, with Python's digits (spec §4.1), ported from Python's
  * `steadyhand._ratio.ratio_down` and the eight-place rounding in `steadyhand.metrics`.
  */
-import Decimal from "decimal.js";
+import Decimal from 'decimal.js';
 
 /** Python's default context: 28 significant digits. `ratio_down` divides in it, rounding down. */
 const DOWN = Decimal.clone({ precision: 28, rounding: Decimal.ROUND_FLOOR });
@@ -35,5 +35,4 @@ export const rupiahUp = (weight: Decimal, value: bigint): bigint =>
 
 /** `value` to eight places, half-even, however large its whole part: Python's `RATIO_PLACES`
  * (0.00000001). */
-export const roundRatio = (value: Decimal): Decimal =>
-  new Ratio(value).toDecimalPlaces(8, Decimal.ROUND_HALF_EVEN);
+export const roundRatio = (value: Decimal): Decimal => new Ratio(value).toDecimalPlaces(8, Decimal.ROUND_HALF_EVEN);

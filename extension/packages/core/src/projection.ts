@@ -7,17 +7,17 @@
  * projection adds month by month. A paying holding whose dividends have not been read back five
  * years is missing, and there is no growth, so no projection, until none is. */
 
-import type Decimal from "decimal.js";
-import type { Day, Dividends, Split } from "./broker-view.ts";
-import type { RunRate } from "./income.ts";
-import { Money, Rounding } from "./money.ts";
-import { monthsBefore } from "./months.ts";
-import { missingPage, note, NOTE_CODES, type Note } from "./notes.ts";
-import { Ratio, roundRatio } from "./ratio.ts";
-import { splitRatio } from "./restated.ts";
-import type { IdxMarketRules } from "./rules.ts";
+import type Decimal from 'decimal.js';
+import type { Day, Dividends, Split } from './broker-view.ts';
+import type { RunRate } from './income.ts';
+import { Money, Rounding } from './money.ts';
+import { monthsBefore } from './months.ts';
+import { missingPage, note, NOTE_CODES, type Note } from './notes.ts';
+import { Ratio, roundRatio } from './ratio.ts';
+import { splitRatio } from './restated.ts';
+import type { IdxMarketRules } from './rules.ts';
 
-export const PROJECTION_LABEL = "Projection, not a promise";
+export const PROJECTION_LABEL = 'Projection, not a promise';
 
 /** The years between the two year windows growth compares. */
 export const GROWTH_YEARS = 4n;
@@ -28,9 +28,9 @@ export const HISTORY_YEARS = 5n;
 /** A scenario stops after 50 years. */
 export const PROJECTION_MONTHS = 600n;
 
-const PESSIMISTIC_START = new Ratio("0.8");
-const BASE_GROWTH_CAP = new Ratio("0.05");
-const OPTIMISTIC_GROWTH_CAP = new Ratio("0.10");
+const PESSIMISTIC_START = new Ratio('0.8');
+const BASE_GROWTH_CAP = new Ratio('0.05');
+const OPTIMISTIC_GROWTH_CAP = new Ratio('0.10');
 const MONTHS = 12n;
 
 export interface HoldingGrowth {
@@ -51,12 +51,11 @@ export interface IncomeGrowth {
 }
 
 export type IncomeGrowthRead =
-  | { readonly growth: IncomeGrowth; readonly missing: readonly [] }
-  | { readonly growth: null; readonly missing: readonly Note[] };
+  { readonly growth: IncomeGrowth; readonly missing: readonly [] } | { readonly growth: null; readonly missing: readonly Note[] };
 
-export type Scenario = "pessimistic" | "base" | "optimistic";
+export type Scenario = 'pessimistic' | 'base' | 'optimistic';
 
-export type ProjectionOutcome = "reached" | "not-within" | "cannot";
+export type ProjectionOutcome = 'reached' | 'not-within' | 'cannot';
 
 export interface ScenarioProjection {
   readonly scenario: Scenario;
@@ -103,30 +102,23 @@ const perShare = (read: Dividends, splits: readonly Split[], end: Day, asOf: Day
     .filter((row) => since <= row.exDate && row.exDate <= end)
     .reduce((total, row) => {
       const [old, now] = splitRatio(row.symbol, row.exDate, splits, asOf);
-      const restated = new Ratio(row.grossPerShare.toString())
-        .times(old.toString())
-        .div(now.toString());
+      const restated = new Ratio(row.grossPerShare.toString()).times(old.toString()).div(now.toString());
       return total.plus(restated);
     }, new Ratio(0));
 };
 
 /** Each paying holding's dividend growth over `GROWTH_YEARS` years, or every holding whose
  * dividends do not reach back `HISTORY_YEARS` years. */
-export const incomeGrowth = (
-  rate: RunRate,
-  dividends: ReadonlyMap<string, Dividends>,
-  splits: readonly Split[],
-): IncomeGrowthRead => {
+export const incomeGrowth = (rate: RunRate, dividends: ReadonlyMap<string, Dividends>, splits: readonly Split[]): IncomeGrowthRead => {
   const earlierEnd = yearsBefore(rate.asOf, GROWTH_YEARS);
   const reach = yearsBefore(rate.asOf, HISTORY_YEARS);
   const paying = rate.holdings.filter((holding) => holding.annualGross.amount !== 0n);
   const missing: Note[] = [];
-  const covered: { readonly symbol: string; readonly gross: bigint; readonly read: Dividends }[] =
-    [];
+  const covered: { readonly symbol: string; readonly gross: bigint; readonly read: Dividends }[] = [];
   for (const holding of paying) {
     const read = dividends.get(holding.symbol);
     if (read === undefined || read.covered.from > reach) {
-      missing.push(missingPage("dividends", holding.symbol));
+      missing.push(missingPage('dividends', holding.symbol));
     } else {
       covered.push({ symbol: holding.symbol, gross: holding.annualGross.amount, read });
     }
@@ -152,24 +144,20 @@ export const incomeGrowth = (
     return { gross, holding: { symbol, recent, earlier, growth } };
   });
   const holdings = measured.map(({ holding }): HoldingGrowth => holding);
-  const weighted = measured.reduce(
-    (total, { gross, holding }) => total.plus(holding.growth.times(gross.toString())),
-    new Ratio(0),
-  );
+  const weighted = measured.reduce((total, { gross, holding }) => total.plus(holding.growth.times(gross.toString())), new Ratio(0));
   const total = rate.annualGross.amount;
   const portfolio = total === 0n ? new Ratio(0) : roundRatio(weighted.div(total.toString()));
   return { growth: { holdings, portfolio, notes }, missing: [] };
 };
 
 /** `months` in years, rounded up to a tenth. */
-const tenths = (months: bigint): Decimal =>
-  new Ratio(((months * 10n + MONTHS - 1n) / MONTHS).toString()).div(10);
+const tenths = (months: bigint): Decimal => new Ratio(((months * 10n + MONTHS - 1n) / MONTHS).toString()).div(10);
 
 const perMonth = (amount: Money): Money => new Money(amount.amount / MONTHS, amount.currency);
 
 /** `rate` as an exact fraction of whole numbers. */
 const fraction = (rate: Decimal): readonly [bigint, bigint] => {
-  const [whole = "", part = ""] = rate.toFixed().split(".");
+  const [whole = '', part = ''] = rate.toFixed().split('.');
   return [BigInt(`${whole}${part}`), 10n ** BigInt(part.length)];
 };
 
@@ -214,22 +202,14 @@ export const project = (inputs: ProjectionInputs): Projection => {
   const { rate, growth, holdingsValue } = inputs;
   const measured = growth.portfolio;
   const plans: readonly (readonly [Scenario, Money, Decimal])[] = [
-    [
-      "pessimistic",
-      rate.annualGross.timesRate(PESSIMISTIC_START, Rounding.DOWN),
-      lesser(new Ratio(0), measured),
-    ],
-    ["base", rate.annualGross, lesser(measured, BASE_GROWTH_CAP)],
-    ["optimistic", rate.annualGross, lesser(measured, OPTIMISTIC_GROWTH_CAP)],
+    ['pessimistic', rate.annualGross.timesRate(PESSIMISTIC_START, Rounding.DOWN), lesser(new Ratio(0), measured)],
+    ['base', rate.annualGross, lesser(measured, BASE_GROWTH_CAP)],
+    ['optimistic', rate.annualGross, lesser(measured, OPTIMISTIC_GROWTH_CAP)],
   ];
   const cannot = rate.annualGross.amount === 0n || holdingsValue.amount === 0n;
   const scenarios = plans.map(([scenario, start, rateOfGrowth]): ScenarioProjection => {
     const years = cannot ? null : yearsUntil(inputs, start, rateOfGrowth);
-    const outcome: ProjectionOutcome = cannot
-      ? "cannot"
-      : years === null
-        ? "not-within"
-        : "reached";
+    const outcome: ProjectionOutcome = cannot ? 'cannot' : years === null ? 'not-within' : 'reached';
     return { scenario, start, growth: rateOfGrowth, outcome, years };
   });
   return {
@@ -239,7 +219,7 @@ export const project = (inputs: ProjectionInputs): Projection => {
     notes: [
       note(
         NOTE_CODES.INCOME_PROJECTION_COSTS_IGNORED,
-        "Reinvesting costs broker fees and levies, which this projection leaves out, so it reaches the target a little sooner than a real portfolio would",
+        'Reinvesting costs broker fees and levies, which this projection leaves out, so it reaches the target a little sooner than a real portfolio would',
       ),
     ],
   };

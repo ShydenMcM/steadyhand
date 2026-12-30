@@ -1,12 +1,12 @@
-import { expect, test } from "vitest";
-import { buyAndHold } from "../src/buy-and-hold.ts";
-import { IdxCalendar } from "../src/calendar.ts";
-import { IDR, Money } from "../src/money.ts";
-import { monthlySavings } from "../src/monthly-savings.ts";
-import { RuleDecimal } from "../src/ratio.ts";
-import type { PortfolioView } from "../src/sizing.ts";
-import type { MarketView, Strategy } from "../src/strategy.ts";
-import fixture from "./parity-strategies.json" with { type: "json" };
+import { expect, test } from 'vitest';
+import { buyAndHold } from '../src/buy-and-hold.ts';
+import { IdxCalendar } from '../src/calendar.ts';
+import { IDR, Money } from '../src/money.ts';
+import { monthlySavings } from '../src/monthly-savings.ts';
+import { RuleDecimal } from '../src/ratio.ts';
+import type { PortfolioView } from '../src/sizing.ts';
+import type { MarketView, Strategy } from '../src/strategy.ts';
+import fixture from './parity-strategies.json' with { type: 'json' };
 
 /** The shipped IDX trading days, read once. */
 const CALENDAR = IdxCalendar.shipped();
@@ -36,9 +36,7 @@ interface Case {
 /** A weight as a value: Python's `Decimal` keeps a trailing zero (`0.0550`) that decimal.js
  * drops (`0.055`), the same number. Read without rounding, so no other digit can differ. */
 const valued = (weights: Readonly<Record<string, string>>) =>
-  Object.fromEntries(
-    Object.entries(weights).map(([symbol, weight]) => [symbol, new RuleDecimal(weight).toString()]),
-  );
+  Object.fromEntries(Object.entries(weights).map(([symbol, weight]) => [symbol, new RuleDecimal(weight).toString()]));
 
 const CASES: readonly Case[] = fixture.cases;
 
@@ -48,7 +46,7 @@ const strategyOf = (parity: Case): Strategy => {
   if (parity.strategy === buyAndHold.name) {
     return buyAndHold;
   }
-  if (parity.strategy === "monthly-savings") {
+  if (parity.strategy === 'monthly-savings') {
     return monthlySavings(BigInt(parity.instalments));
   }
   throw new Error(`the strategy parity fixture names ${parity.strategy}`);
@@ -74,20 +72,12 @@ const answer = (parity: Case) => {
   const portfolio: PortfolioView = {
     value: rp(parity.value),
     spendable: rp(parity.spendable),
-    holdings: new Map(
-      Object.entries(parity.holdings).map(([symbol, worth]) => [symbol, rp(worth)]),
-    ),
+    holdings: new Map(Object.entries(parity.holdings).map(([symbol, worth]) => [symbol, rp(worth)])),
   };
-  const decision = strategyOf(parity).decide(
-    view,
-    portfolio,
-    new Map(Object.entries(parity.memory)),
-  );
+  const decision = strategyOf(parity).decide(view, portfolio, new Map(Object.entries(parity.memory)));
   return {
     weights: Object.fromEntries(
-      [...decision.weights]
-        .sort(([first], [second]) => (first < second ? -1 : 1))
-        .map(([symbol, weight]) => [symbol, weight.toString()]),
+      [...decision.weights].sort(([first], [second]) => (first < second ? -1 : 1)).map(([symbol, weight]) => [symbol, weight.toString()]),
     ),
     memory: Object.fromEntries(decision.memory),
     notes: decision.notes.map((said) => ({ code: said.code, text: said.text })),
@@ -99,8 +89,8 @@ test(`the harness compares ${CASES.length.toString()} strategy days from seed ${
 });
 
 test.each(CASES)("core's $strategy decides $name as Python does", (parity) => {
-  expect(
-    answer(parity),
-    `seed ${fixture.seed}, ${parity.name}: ${JSON.stringify({ ...parity, expected: undefined })}`,
-  ).toEqual({ ...parity.expected, weights: valued(parity.expected.weights) });
+  expect(answer(parity), `seed ${fixture.seed}, ${parity.name}: ${JSON.stringify({ ...parity, expected: undefined })}`).toEqual({
+    ...parity.expected,
+    weights: valued(parity.expected.weights),
+  });
 });

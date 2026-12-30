@@ -1,12 +1,12 @@
-import { expect, test } from "vitest";
-import type { Dividends } from "../src/broker-view.ts";
-import { IdxCalendar } from "../src/calendar.ts";
-import { dividendGrowth } from "../src/dividend-growth.ts";
-import { IDR, Money } from "../src/money.ts";
-import { RuleDecimal } from "../src/ratio.ts";
-import type { PortfolioView } from "../src/sizing.ts";
-import type { MarketView } from "../src/strategy.ts";
-import fixture from "./parity-dividend-growth.json" with { type: "json" };
+import { expect, test } from 'vitest';
+import type { Dividends } from '../src/broker-view.ts';
+import { IdxCalendar } from '../src/calendar.ts';
+import { dividendGrowth } from '../src/dividend-growth.ts';
+import { IDR, Money } from '../src/money.ts';
+import { RuleDecimal } from '../src/ratio.ts';
+import type { PortfolioView } from '../src/sizing.ts';
+import type { MarketView } from '../src/strategy.ts';
+import fixture from './parity-dividend-growth.json' with { type: 'json' };
 
 /** The shipped IDX trading days, read once. */
 const CALENDAR = IdxCalendar.shipped();
@@ -58,9 +58,7 @@ const rp = (amount: string): Money => new Money(BigInt(amount), IDR);
 /** A weight as a value: Python's `Decimal` keeps a trailing zero (`0.0550`) that decimal.js
  * drops (`0.055`), the same number. Read without rounding, so no other digit can differ. */
 const valued = (weights: Readonly<Record<string, string>>) =>
-  Object.fromEntries(
-    Object.entries(weights).map(([symbol, weight]) => [symbol, new RuleDecimal(weight).toString()]),
-  );
+  Object.fromEntries(Object.entries(weights).map(([symbol, weight]) => [symbol, new RuleDecimal(weight).toString()]));
 
 /** Each member's dividend read on a review day: its whole record, to the advice day. */
 const readsOf = (parity: Case): Map<string, Dividends> =>
@@ -70,7 +68,7 @@ const readsOf = (parity: Case): Map<string, Dividends> =>
           symbol,
           {
             symbol,
-            covered: { from: "2000-01-01", to: parity.day },
+            covered: { from: '2000-01-01', to: parity.day },
             dividends: parity.dividends
               .filter((row) => row.symbol === symbol)
               .map((row) => ({
@@ -109,22 +107,14 @@ const answer = (parity: Case) => {
   const portfolio: PortfolioView = {
     value: rp(parity.value),
     spendable: rp(parity.spendable),
-    holdings: new Map(
-      Object.entries(parity.holdings).map(([symbol, worth]) => [symbol, rp(worth)]),
-    ),
+    holdings: new Map(Object.entries(parity.holdings).map(([symbol, worth]) => [symbol, rp(worth)])),
   };
-  const strategy = dividendGrowth(
-    BigInt(parity.minStocks),
-    BigInt(parity.maxStocks),
-    BigInt(parity.growthYears),
-  );
+  const strategy = dividendGrowth(BigInt(parity.minStocks), BigInt(parity.maxStocks), BigInt(parity.growthYears));
   const decision = strategy.decide(view, portfolio, new Map(Object.entries(parity.memory)));
   return {
     missing: decision.missing,
     weights: Object.fromEntries(
-      [...decision.weights]
-        .sort(([first], [second]) => (first < second ? -1 : 1))
-        .map(([symbol, weight]) => [symbol, weight.toString()]),
+      [...decision.weights].sort(([first], [second]) => (first < second ? -1 : 1)).map(([symbol, weight]) => [symbol, weight.toString()]),
     ),
     memory: Object.fromEntries(decision.memory),
     notes: decision.notes.map((said) => ({ code: said.code, text: said.text })),

@@ -1,10 +1,10 @@
-import { expect, test } from "vitest";
-import { IdxCalendar } from "../src/calendar.ts";
-import { IDR, Money } from "../src/money.ts";
-import { RuleDecimal } from "../src/ratio.ts";
-import { riskState, type RiskRecord } from "../src/risk-state.ts";
-import { RiskLimits } from "../src/risk.ts";
-import fixture from "./parity-halts.json" with { type: "json" };
+import { expect, test } from 'vitest';
+import { IdxCalendar } from '../src/calendar.ts';
+import { IDR, Money } from '../src/money.ts';
+import { RuleDecimal } from '../src/ratio.ts';
+import { riskState, type RiskRecord } from '../src/risk-state.ts';
+import { RiskLimits } from '../src/risk.ts';
+import fixture from './parity-halts.json' with { type: 'json' };
 
 // The parity harness for the unit value and the halts (#236 AC6, spec §8, §14.4): seeded runs of
 // after-close reads, some trading days skipped, with deposits and withdrawals on calendar days
@@ -34,8 +34,8 @@ const CASES: readonly Case[] = fixture.cases;
 
 const rp = (amount: string): Money => new Money(BigInt(amount), IDR);
 
-const kindOf = (text: string): "deposit" | "withdrawal" => {
-  if (text === "deposit" || text === "withdrawal") {
+const kindOf = (text: string): 'deposit' | 'withdrawal' => {
+  if (text === 'deposit' || text === 'withdrawal') {
     return text;
   }
   throw new Error(`the halt parity fixture has a movement of kind ${text}`);
@@ -54,7 +54,7 @@ const recordOf = (parity: Case): RiskRecord => ({
   })),
   movementReads: [],
   typed: [],
-  answered: [{ from: "2023-01-01", to: "2026-12-31" }],
+  answered: [{ from: '2023-01-01', to: '2026-12-31' }],
   resumes: [],
 });
 
@@ -62,7 +62,7 @@ test(`the harness compares ${CASES.length.toString()} runs of reads from seed ${
   expect(CASES.length).toBeGreaterThan(0);
 });
 
-test.each(CASES)("core judges $name as Python does", (parity) => {
+test.each(CASES)('core judges $name as Python does', (parity) => {
   const limits = new RiskLimits({
     dailyLoss: new RuleDecimal(parity.dailyLoss),
     maxDrawdown: new RuleDecimal(parity.maxDrawdown),

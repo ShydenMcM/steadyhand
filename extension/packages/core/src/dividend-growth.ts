@@ -21,26 +21,18 @@
  * §6.6): its dividends before the action cannot be restated in today's shares, so the corporate
  * action page is listed until a split read settles it. */
 
-import type Decimal from "decimal.js";
-import { missingPage, note, NOTE_CODES, type Note } from "./notes.ts";
-import { ratioDown, RuleDecimal } from "./ratio.ts";
-import { paidBy, trailingYield, type PaidDividend } from "./restated.ts";
-import type { PortfolioView } from "./sizing.ts";
-import {
-  keepAndTopUp,
-  readSet,
-  writeSet,
-  type MarketView,
-  type Memory,
-  type Strategy,
-  type StrategyDecision,
-} from "./strategy.ts";
+import type Decimal from 'decimal.js';
+import { missingPage, note, NOTE_CODES, type Note } from './notes.ts';
+import { ratioDown, RuleDecimal } from './ratio.ts';
+import { paidBy, trailingYield, type PaidDividend } from './restated.ts';
+import type { PortfolioView } from './sizing.ts';
+import { keepAndTopUp, readSet, writeSet, type MarketView, type Memory, type Strategy, type StrategyDecision } from './strategy.ts';
 
-const NAME = "dividend-growth";
+const NAME = 'dividend-growth';
 /** The memory key holding the stocks it picked, written as buy-and-hold writes its set. */
-const SET = "set";
+const SET = 'set';
 /** The memory key holding the calendar year it last reviewed. */
-const YEAR = "year";
+const YEAR = 'year';
 
 /** The strategy Settings starts with (core §8). */
 export const DEFAULT_STRATEGY = NAME;
@@ -73,9 +65,9 @@ const atLeastOne = (value: bigint, setting: string): void => {
 
 const tooFew = (count: bigint): string => {
   if (count === 0n) {
-    return "No stock passed the dividend test; everything is held as cash until one does.";
+    return 'No stock passed the dividend test; everything is held as cash until one does.';
   }
-  const stocks = count === 1n ? "stock" : "stocks";
+  const stocks = count === 1n ? 'stock' : 'stocks';
   return `Only ${count.toString()} ${stocks} passed the dividend test; the rest is held as cash until more do.`;
 };
 
@@ -84,13 +76,11 @@ export const dividendGrowth = (
   maxStocks: bigint = DIVIDEND_GROWTH.maxStocks,
   growthYears: bigint = DIVIDEND_GROWTH.growthYears,
 ): DividendGrowth => {
-  atLeastOne(minStocks, "min_stocks");
-  atLeastOne(maxStocks, "max_stocks");
-  atLeastOne(growthYears, "growth_years");
+  atLeastOne(minStocks, 'min_stocks');
+  atLeastOne(maxStocks, 'max_stocks');
+  atLeastOne(growthYears, 'growth_years');
   if (maxStocks < minStocks) {
-    throw new RangeError(
-      `max_stocks must be at least min_stocks (${minStocks.toString()}), got ${maxStocks.toString()}`,
-    );
+    throw new RangeError(`max_stocks must be at least min_stocks (${minStocks.toString()}), got ${maxStocks.toString()}`);
   }
 
   /** Whether `paid` passes the dividend test in `year`: a dividend in every year of the
@@ -119,17 +109,14 @@ export const dividendGrowth = (
       // A passer paid last year, so it has at least one month.
       months: [
         ...new Set(
-          judged.paid
-            .filter((dividend) => dividend.exDate.startsWith(lastYear))
-            .map((dividend) => dividend.paymentDate.slice(5, 7)),
+          judged.paid.filter((dividend) => dividend.exDate.startsWith(lastYear)).map((dividend) => dividend.paymentDate.slice(5, 7)),
         ),
       ],
       trailing: trailingYield(judged.paid, view.day, view.closes.get(judged.symbol)),
     }));
     const crowding = new Map<string, bigint>();
     const crowded = (month: string): bigint => crowding.get(month) ?? 0n;
-    const least = (months: readonly string[]): bigint =>
-      months.map(crowded).reduce((low, count) => (count < low ? count : low));
+    const least = (months: readonly string[]): bigint => months.map(crowded).reduce((low, count) => (count < low ? count : low));
     const better = (challenger: (typeof ranked)[0], holder: (typeof ranked)[0]): boolean => {
       const [mine, theirs] = [least(challenger.months), least(holder.months)];
       return mine < theirs || (mine === theirs && challenger.trailing.gt(holder.trailing));
@@ -137,9 +124,7 @@ export const dividendGrowth = (
     const picked: Judged[] = [];
     let left = ranked;
     while (BigInt(picked.length) < maxStocks) {
-      const best = left.reduce((holder, challenger) =>
-        better(challenger, holder) ? challenger : holder,
-      );
+      const best = left.reduce((holder, challenger) => (better(challenger, holder) ? challenger : holder));
       picked.push(best.judged);
       left = left.filter((entry) => entry !== best);
       for (const month of best.months) {
@@ -149,27 +134,21 @@ export const dividendGrowth = (
     return picked;
   };
 
-  const review = (
-    view: MarketView,
-    portfolio: PortfolioView,
-    memory: Memory,
-    year: bigint,
-  ): StrategyDecision => {
+  const review = (view: MarketView, portfolio: PortfolioView, memory: Memory, year: bigint): StrategyDecision => {
     const reachable = [...new Set([...view.tradable.buyable, ...portfolio.holdings.keys()])].sort();
     const windowStart = `${(year - growthYears - 1n).toString()}-01-01`;
     const judged: Judged[] = [];
     const missing: Note[] = [];
     for (const symbol of reachable.filter((held) => view.tradable.members.has(held))) {
       const read = view.dividends.get(symbol);
-      const unread =
-        read === undefined || read.covered.from > windowStart || read.covered.to < view.day;
+      const unread = read === undefined || read.covered.from > windowStart || read.covered.to < view.day;
       const action = view.unknownActions.get(symbol);
       const crossed = action !== undefined && action > windowStart;
       if (unread) {
-        missing.push(missingPage("dividends", symbol));
+        missing.push(missingPage('dividends', symbol));
       }
       if (crossed) {
-        missing.push(missingPage("corporate-actions", symbol));
+        missing.push(missingPage('corporate-actions', symbol));
       }
       if (!unread && !crossed) {
         judged.push({ symbol, paid: paidBy(read, view.splits, view.day) });
@@ -180,9 +159,7 @@ export const dividendGrowth = (
     }
     const passers = judged.filter((stock) => passes(stock.paid, year));
     const candidates = passers.map((stock) => stock.symbol);
-    const picked = (
-      BigInt(passers.length) <= maxStocks ? passers : spread(view, passers, year)
-    ).map((stock) => stock.symbol);
+    const picked = (BigInt(passers.length) <= maxStocks ? passers : spread(view, passers, year)).map((stock) => stock.symbol);
     const target = ratioDown(1n, larger(minStocks, BigInt(picked.length)));
     const weights = new Map<string, Decimal>();
     const reasons = new Map<string, string>();
@@ -197,8 +174,7 @@ export const dividendGrowth = (
       reasons.set(symbol, `${NAME}: paid a dividend every year and grew it`);
     }
     const count = BigInt(picked.length);
-    const notes =
-      count < minStocks ? [note(NOTE_CODES.STRATEGY_TOO_FEW_QUALIFIED, tooFew(count))] : [];
+    const notes = count < minStocks ? [note(NOTE_CODES.STRATEGY_TOO_FEW_QUALIFIED, tooFew(count))] : [];
     const remembered = new Map([
       [SET, writeSet(picked)],
       [YEAR, year.toString()],
@@ -206,11 +182,7 @@ export const dividendGrowth = (
     return { weights, reasons, missing: [], memory: remembered, notes };
   };
 
-  const between = (
-    view: MarketView,
-    portfolio: PortfolioView,
-    memory: Memory,
-  ): StrategyDecision => {
+  const between = (view: MarketView, portfolio: PortfolioView, memory: Memory): StrategyDecision => {
     const set = memory.get(SET);
     if (set === undefined) {
       throw new Error(`${NAME}'s memory has a year but no set`);
@@ -228,9 +200,7 @@ export const dividendGrowth = (
     growthYears,
     decide(view, portfolio, memory) {
       const year = BigInt(view.day.slice(0, 4));
-      return memory.get(YEAR) === year.toString()
-        ? between(view, portfolio, memory)
-        : review(view, portfolio, memory, year);
+      return memory.get(YEAR) === year.toString() ? between(view, portfolio, memory) : review(view, portfolio, memory, year);
     },
   };
 };

@@ -14,28 +14,20 @@
  * Missing versus ineligible (spec §7.1): as momentum-rotation, except that a look-back of fewer than
  * 15 closes a month is ineligible too, because a stock that hardly traded would look calm. */
 
-import type Decimal from "decimal.js";
-import { monthsBefore } from "./months.ts";
-import { missingHistory, missingPage, note, NOTE_CODES, type Note } from "./notes.ts";
-import { ratioDown, RuleDecimal } from "./ratio.ts";
-import { chartReach } from "./series.ts";
-import type { PortfolioView } from "./sizing.ts";
-import {
-  keepAndTopUp,
-  readSet,
-  writeSet,
-  type MarketView,
-  type Memory,
-  type Strategy,
-  type StrategyDecision,
-} from "./strategy.ts";
-import { totalReturn } from "./total-return.ts";
+import type Decimal from 'decimal.js';
+import { monthsBefore } from './months.ts';
+import { missingHistory, missingPage, note, NOTE_CODES, type Note } from './notes.ts';
+import { ratioDown, RuleDecimal } from './ratio.ts';
+import { chartReach } from './series.ts';
+import type { PortfolioView } from './sizing.ts';
+import { keepAndTopUp, readSet, writeSet, type MarketView, type Memory, type Strategy, type StrategyDecision } from './strategy.ts';
+import { totalReturn } from './total-return.ts';
 
-const NAME = "low-volatility";
+const NAME = 'low-volatility';
 /** The memory key holding the stocks it picked. */
-const SET = "set";
+const SET = 'set';
 /** The memory key holding the month it last reviewed, as `2025-01`. */
-const MONTH = "month";
+const MONTH = 'month';
 /** The fewest closes a month of look-back needs for a stock to be judged. */
 const CLOSES_A_MONTH = 15n;
 
@@ -59,7 +51,7 @@ interface Judged {
 }
 
 /** Why a stock with a read chart is not judged. */
-type Ineligible = "not trading" | "too few closes";
+type Ineligible = 'not trading' | 'too few closes';
 
 /** The variance of the daily moves of `closes`, which hold at least two: over all the moves,
  * dividing by their number. */
@@ -74,9 +66,7 @@ export const dailyVariance = (closes: readonly Decimal[]): Decimal => {
   }
   const count = new RuleDecimal(BigInt(moves.length).toString());
   const mean = moves.reduce((sum, move) => sum.plus(move), new RuleDecimal(0)).dividedBy(count);
-  return moves
-    .reduce((sum, move) => sum.plus(move.minus(mean).pow(2)), new RuleDecimal(0))
-    .dividedBy(count);
+  return moves.reduce((sum, move) => sum.plus(move.minus(mean).pow(2)), new RuleDecimal(0)).dividedBy(count);
 };
 
 export const lowVolatility = (
@@ -84,38 +74,31 @@ export const lowVolatility = (
   volatilityMonths: bigint = LOW_VOLATILITY.volatilityMonths,
 ): LowVolatility => {
   if (volatilityStocks < 1n) {
-    throw new RangeError(
-      `volatility_stocks must be at least 1, got ${volatilityStocks.toString()}`,
-    );
+    throw new RangeError(`volatility_stocks must be at least 1, got ${volatilityStocks.toString()}`);
   }
   if (volatilityMonths < 1n) {
-    throw new RangeError(
-      `volatility_months must be at least 1, got ${volatilityMonths.toString()}`,
-    );
+    throw new RangeError(`volatility_months must be at least 1, got ${volatilityMonths.toString()}`);
   }
   const target = ratioDown(1n, volatilityStocks);
   const calmest = `the ${volatilityStocks.toString()} calmest by daily moves`;
 
   /** `symbol`'s variance on `view`'s day, why it cannot be judged, or the gaps that keep it so. */
-  const judge = (
-    view: MarketView,
-    symbol: string,
-  ): { readonly judged: Judged | Ineligible | null; readonly missing: readonly Note[] } => {
+  const judge = (view: MarketView, symbol: string): { readonly judged: Judged | Ineligible | null; readonly missing: readonly Note[] } => {
     const series = view.series.get(symbol);
     const first = series?.closes[0];
     if (series === undefined || first === undefined) {
-      return { judged: null, missing: [missingPage("stock-detail", symbol)] };
+      return { judged: null, missing: [missingPage('stock-detail', symbol)] };
     }
     const startDay = monthsBefore(view.day, volatilityMonths);
     const reach = chartReach(series, startDay);
-    if (reach === "ineligible") {
-      return { judged: "not trading", missing: [] };
+    if (reach === 'ineligible') {
+      return { judged: 'not trading', missing: [] };
     }
     const found = totalReturn(symbol, series, view.dividends.get(symbol), view.splits, view.day);
     if (found.missing.length > 0) {
       return { judged: null, missing: found.missing };
     }
-    if (reach === "missing") {
+    if (reach === 'missing') {
       const held = BigInt(found.closes.length);
       return {
         judged: null,
@@ -131,32 +114,29 @@ export const lowVolatility = (
       }
     }
     if (BigInt(closes.length) < CLOSES_A_MONTH * volatilityMonths) {
-      return { judged: "too few closes", missing: [] };
+      return { judged: 'too few closes', missing: [] };
     }
     return { judged: { symbol, variance: dailyVariance(closes) }, missing: [] };
   };
 
   const tooFew = (count: bigint): string => {
     if (count === 0n) {
-      return "No stock could be judged by its daily moves; everything is held as cash until one can.";
+      return 'No stock could be judged by its daily moves; everything is held as cash until one can.';
     }
-    const judged =
-      count === 1n ? "stock could be judged by its" : "stocks could be judged by their";
+    const judged = count === 1n ? 'stock could be judged by its' : 'stocks could be judged by their';
     return `Only ${count.toString()} ${judged} daily moves; the rest is held as cash until more can.`;
   };
 
   const review = (view: MarketView, portfolio: PortfolioView, memory: Memory): StrategyDecision => {
     const { members, buyable } = view.tradable;
-    const reachable = [...new Set([...buyable, ...portfolio.holdings.keys()])]
-      .filter((symbol) => members.has(symbol))
-      .sort();
+    const reachable = [...new Set([...buyable, ...portfolio.holdings.keys()])].filter((symbol) => members.has(symbol)).sort();
     const ranked: Judged[] = [];
     const ineligible = new Map<string, Ineligible>();
     const missing: Note[] = [];
     for (const symbol of reachable) {
       const { judged, missing: gaps } = judge(view, symbol);
       missing.push(...gaps);
-      if (judged === "not trading" || judged === "too few closes") {
+      if (judged === 'not trading' || judged === 'too few closes') {
         ineligible.set(symbol, judged);
       } else if (judged !== null) {
         ranked.push(judged);
@@ -182,7 +162,7 @@ export const lowVolatility = (
     for (const [symbol, why] of ineligible) {
       reasons.set(
         symbol,
-        why === "not trading"
+        why === 'not trading'
           ? `${NAME}: not judged, it had not started trading by ${startDay}`
           : `${NAME}: not judged, it traded on too few days since ${startDay}`,
       );
@@ -195,8 +175,7 @@ export const lowVolatility = (
       reasons.set(stock.symbol, `${NAME}: among ${calmest}`);
     }
     const count = BigInt(picked.length);
-    const notes =
-      count < volatilityStocks ? [note(NOTE_CODES.STRATEGY_TOO_FEW_QUALIFIED, tooFew(count))] : [];
+    const notes = count < volatilityStocks ? [note(NOTE_CODES.STRATEGY_TOO_FEW_QUALIFIED, tooFew(count))] : [];
     const remembered = new Map([
       [SET, writeSet(picked.map((stock) => stock.symbol))],
       [MONTH, view.day.slice(0, 7)],
@@ -204,11 +183,7 @@ export const lowVolatility = (
     return { weights, reasons, missing: [], memory: remembered, notes };
   };
 
-  const between = (
-    view: MarketView,
-    portfolio: PortfolioView,
-    memory: Memory,
-  ): StrategyDecision => {
+  const between = (view: MarketView, portfolio: PortfolioView, memory: Memory): StrategyDecision => {
     const set = memory.get(SET);
     if (set === undefined) {
       throw new Error(`${NAME}'s memory has a month but no set`);
@@ -223,9 +198,7 @@ export const lowVolatility = (
     volatilityStocks,
     volatilityMonths,
     decide(view, portfolio, memory) {
-      return memory.get(MONTH) === view.day.slice(0, 7)
-        ? between(view, portfolio, memory)
-        : review(view, portfolio, memory);
+      return memory.get(MONTH) === view.day.slice(0, 7) ? between(view, portfolio, memory) : review(view, portfolio, memory);
     },
   };
 };

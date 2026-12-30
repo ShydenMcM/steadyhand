@@ -9,16 +9,13 @@
  * (docs/research/t-tax.md §7). Breaks against the cost basis still invested are `settleBreaks`
  * (#256). */
 
-import type { Day } from "./broker-view.ts";
-import { CurrencyMismatchError, IDR, Money } from "./money.ts";
-import { missingCostBasis, missingDividends, note, NOTE_CODES, type Note } from "./notes.ts";
-import type { IdxMarketRules } from "./rules.ts";
+import type { Day } from './broker-view.ts';
+import { CurrencyMismatchError, IDR, Money } from './money.ts';
+import { missingCostBasis, missingDividends, note, NOTE_CODES, type Note } from './notes.ts';
+import type { IdxMarketRules } from './rules.ts';
 
 /** The three rules the claims read. */
-export type ClaimRules = Pick<
-  IdxMarketRules,
-  "dividendTax" | "reinvestmentDeadline" | "protectionEnd"
->;
+export type ClaimRules = Pick<IdxMarketRules, 'dividendTax' | 'reinvestmentDeadline' | 'protectionEnd'>;
 
 /** A dividend the user received: the day it was paid to them, its stock and its gross. */
 export interface DividendReceived {
@@ -66,18 +63,9 @@ export class DividendClaim {
   readonly uncovered: Money;
   readonly protections: readonly Protection[];
 
-  constructor(
-    symbol: string,
-    received: Day,
-    gross: Money,
-    deadline: Day,
-    uncovered: Money,
-    protections: readonly Protection[] = [],
-  ) {
+  constructor(symbol: string, received: Day, gross: Money, deadline: Day, uncovered: Money, protections: readonly Protection[] = []) {
     if (received > deadline) {
-      throw new RangeError(
-        `${symbol}: a claim needs received <= deadline, got ${received} and ${deadline}`,
-      );
+      throw new RangeError(`${symbol}: a claim needs received <= deadline, got ${received} and ${deadline}`);
     }
     requireRupiah(gross);
     requireRupiah(uncovered);
@@ -87,9 +75,7 @@ export class DividendClaim {
       covered = covered.plus(protection.amount);
     }
     if (gross.amount <= 0n || uncovered.amount < 0n) {
-      throw new RangeError(
-        `${symbol}: a claim's gross must be positive and its uncovered part not negative`,
-      );
+      throw new RangeError(`${symbol}: a claim's gross must be positive and its uncovered part not negative`);
     }
     if (uncovered.plus(covered).gt(gross)) {
       throw new RangeError(
@@ -113,15 +99,7 @@ const ageOf = (claim: DividendClaim): string => `${claim.received} ${claim.symbo
 /** The claim `dividend` opens, or `null` when no exemption applies on the day it was received. */
 export const openClaim = (rules: ClaimRules, dividend: DividendReceived): DividendClaim | null => {
   const deadline = rules.reinvestmentDeadline(dividend.received);
-  return deadline === null
-    ? null
-    : new DividendClaim(
-        dividend.symbol,
-        dividend.received,
-        dividend.gross,
-        deadline,
-        dividend.gross,
-      );
+  return deadline === null ? null : new DividendClaim(dividend.symbol, dividend.received, dividend.gross, deadline, dividend.gross);
 };
 
 /** Cover open claims with `purchases`, in the order given (Python's `cover_claims`).
@@ -129,15 +107,9 @@ export const openClaim = (rules: ClaimRules, dividend: DividendReceived): Divide
  * Each purchase covers the claims received on or before its day whose deadline it meets, oldest
  * receipt first, whatever stock it buys (t-tax.md §4). Each amount covered is protected until
  * the rules' `protectionEnd` of the purchase's day. The claims keep their order. */
-export const coverClaims = (
-  claims: readonly DividendClaim[],
-  purchases: readonly Reinvestment[],
-  rules: ClaimRules,
-): DividendClaim[] => {
+export const coverClaims = (claims: readonly DividendClaim[], purchases: readonly Reinvestment[], rules: ClaimRules): DividendClaim[] => {
   const slots = claims.map((claim) => ({ claim }));
-  const oldestFirst = [...slots].sort((first, second) =>
-    ageOf(first.claim).localeCompare(ageOf(second.claim)),
-  );
+  const oldestFirst = [...slots].sort((first, second) => ageOf(first.claim).localeCompare(ageOf(second.claim)));
   for (const purchase of purchases) {
     let left = purchase.amount;
     for (const slot of oldestFirst) {
@@ -151,14 +123,10 @@ export const coverClaims = (
       }
       const taken = left.lt(claim.uncovered) ? left : claim.uncovered;
       const protection = new Protection(taken, rules.protectionEnd(purchase.day));
-      slot.claim = new DividendClaim(
-        claim.symbol,
-        claim.received,
-        claim.gross,
-        claim.deadline,
-        claim.uncovered.minus(taken),
-        [...claim.protections, protection],
-      );
+      slot.claim = new DividendClaim(claim.symbol, claim.received, claim.gross, claim.deadline, claim.uncovered.minus(taken), [
+        ...claim.protections,
+        protection,
+      ]);
       left = left.minus(taken);
     }
   }
@@ -183,11 +151,7 @@ const deadlineMissed = (claim: DividendClaim, tax: Money): Note =>
 /** Python's `settle_claims`, its deadline step: what is still uncovered after its deadline owes
  * the tax at the rate of the day received, rounded up. A claim with nothing left to reinvest and
  * nothing protected is closed. */
-export const settleDeadlines = (
-  claims: readonly DividendClaim[],
-  day: Day,
-  rules: ClaimRules,
-): DeadlineDay => {
+export const settleDeadlines = (claims: readonly DividendClaim[], day: Day, rules: ClaimRules): DeadlineDay => {
   let tax = Money.zero(IDR);
   const notes: Note[] = [];
   const kept: DividendClaim[] = [];
@@ -199,14 +163,7 @@ export const settleDeadlines = (
         tax = tax.plus(owed);
         notes.push(deadlineMissed(claim, owed));
       }
-      current = new DividendClaim(
-        claim.symbol,
-        claim.received,
-        claim.gross,
-        claim.deadline,
-        Money.zero(IDR),
-        claim.protections,
-      );
+      current = new DividendClaim(claim.symbol, claim.received, claim.gross, claim.deadline, Money.zero(IDR), claim.protections);
     }
     if (current.uncovered.amount > 0n || current.protections.length > 0) {
       kept.push(current);
@@ -216,7 +173,7 @@ export const settleDeadlines = (
 };
 
 /** The rules a break reads: the claims' three and the settlement date that ends the grace. */
-export type BreakRules = ClaimRules & Pick<IdxMarketRules, "settlementDate">;
+export type BreakRules = ClaimRules & Pick<IdxMarketRules, 'settlementDate'>;
 
 /** The claims after a portfolio read is judged, with the tax their breaks owe. */
 export interface BreakDay {
@@ -236,14 +193,7 @@ const claimBroken = (claim: DividendClaim, amount: Money, tax: Money): Note =>
   );
 
 const withProtections = (claim: DividendClaim, protections: readonly Protection[]): DividendClaim =>
-  new DividendClaim(
-    claim.symbol,
-    claim.received,
-    claim.gross,
-    claim.deadline,
-    claim.uncovered,
-    protections,
-  );
+  new DividendClaim(claim.symbol, claim.received, claim.gross, claim.deadline, claim.uncovered, protections);
 
 /** One protection while a break takes from it. */
 interface Piece {
@@ -264,11 +214,7 @@ interface BreakSlot {
  * covered; ties go to the newest claim, then to its protection added last. The pieces are listed
  * a protection place at a time and reversed, so a stable sort on the date and the claim's age
  * leaves Python's order on the place, then the claim. */
-const breakProtections = (
-  claims: readonly DividendClaim[],
-  shortfall: Money,
-  rules: BreakRules,
-): Omit<BreakDay, "since"> => {
+const breakProtections = (claims: readonly DividendClaim[], shortfall: Money, rules: BreakRules): Omit<BreakDay, 'since'> => {
   const slots = claims.map((claim) => {
     const slot: BreakSlot = { claim, pieces: [], queue: [], removed: Money.zero(IDR) };
     for (const protection of claim.protections) {
@@ -337,8 +283,7 @@ export const settleBreaks = (
     ),
   );
   const held = current.reduce(
-    (sum, claim) =>
-      claim.protections.reduce((total, protection) => total.plus(protection.amount), sum),
+    (sum, claim) => claim.protections.reduce((total, protection) => total.plus(protection.amount), sum),
     Money.zero(IDR),
   );
   if (!held.gt(invested)) {
@@ -374,9 +319,7 @@ export interface CostBasisRead {
   readonly invested: Money;
 }
 
-type ReplayEvent =
-  | { readonly key: string; readonly purchase: Reinvestment }
-  | { readonly key: string; readonly read: CostBasisRead };
+type ReplayEvent = { readonly key: string; readonly purchase: Reinvestment } | { readonly key: string; readonly read: CostBasisRead };
 
 /** A dividend received on a day with no exemption: its tax is owed. */
 export interface NotExemptable {
@@ -397,11 +340,9 @@ export interface ClaimsReport {
 }
 
 export type ClaimsRead =
-  | { readonly report: ClaimsReport; readonly missing: readonly [] }
-  | { readonly report: null; readonly missing: readonly Note[] };
+  { readonly report: ClaimsReport; readonly missing: readonly [] } | { readonly report: null; readonly missing: readonly Note[] };
 
-const uncoveredOf = (claims: readonly DividendClaim[]): Money =>
-  claims.reduce((sum, claim) => sum.plus(claim.uncovered), Money.zero(IDR));
+const uncoveredOf = (claims: readonly DividendClaim[]): Money => claims.reduce((sum, claim) => sum.plus(claim.uncovered), Money.zero(IDR));
 
 /** The claims list on `today` from the dividends and purchases the user entered and the portfolio
  * reads after a close. Purchases and reads are taken day by day, a day's purchases before its
@@ -442,7 +383,7 @@ export const claimsReport = (
   let broken = Money.zero(IDR);
   const breakNotes: Note[] = [];
   for (const event of events) {
-    if ("purchase" in event) {
+    if ('purchase' in event) {
       const after = coverClaims(claims, [event.purchase], rules);
       if (uncoveredOf(after).equals(uncoveredOf(claims))) {
         idle.push(event.purchase);

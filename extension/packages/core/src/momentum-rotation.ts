@@ -17,28 +17,20 @@
  * its chart again, an unread dividend window or no chart reaching the start is missing: nothing
  * is ordered, and the memory is kept so the next advice day reviews again. */
 
-import type Decimal from "decimal.js";
-import { monthsBefore } from "./months.ts";
-import { missingHistory, missingPage, note, NOTE_CODES, type Note } from "./notes.ts";
-import { ratioDown, RuleDecimal } from "./ratio.ts";
-import { chartReach } from "./series.ts";
-import type { PortfolioView } from "./sizing.ts";
-import {
-  keepAndTopUp,
-  readSet,
-  writeSet,
-  type MarketView,
-  type Memory,
-  type Strategy,
-  type StrategyDecision,
-} from "./strategy.ts";
-import { totalReturn } from "./total-return.ts";
+import type Decimal from 'decimal.js';
+import { monthsBefore } from './months.ts';
+import { missingHistory, missingPage, note, NOTE_CODES, type Note } from './notes.ts';
+import { ratioDown, RuleDecimal } from './ratio.ts';
+import { chartReach } from './series.ts';
+import type { PortfolioView } from './sizing.ts';
+import { keepAndTopUp, readSet, writeSet, type MarketView, type Memory, type Strategy, type StrategyDecision } from './strategy.ts';
+import { totalReturn } from './total-return.ts';
 
-const NAME = "momentum-rotation";
+const NAME = 'momentum-rotation';
 /** The memory key holding the stocks it picked. */
-const SET = "set";
+const SET = 'set';
 /** The memory key holding the month it last reviewed, as `2025-01`. */
-const MONTH = "month";
+const MONTH = 'month';
 
 /** Its settings' defaults (spec §7). */
 export const MOMENTUM_ROTATION = {
@@ -75,9 +67,7 @@ export const momentumRotation = (
     throw new RangeError(`skip_months must be at least 0, got ${skipMonths.toString()}`);
   }
   if (skipMonths >= momentumMonths) {
-    throw new RangeError(
-      `skip_months must be below momentum_months, got ${skipMonths.toString()} and ${momentumMonths.toString()}`,
-    );
+    throw new RangeError(`skip_months must be below momentum_months, got ${skipMonths.toString()} and ${momentumMonths.toString()}`);
   }
   const target = ratioDown(1n, momentumStocks);
   const strongest = `the ${momentumStocks.toString()} strongest by momentum`;
@@ -86,22 +76,22 @@ export const momentumRotation = (
   const judge = (
     view: MarketView,
     symbol: string,
-  ): { readonly ranked: Ranked | "ineligible" | null; readonly missing: readonly Note[] } => {
+  ): { readonly ranked: Ranked | 'ineligible' | null; readonly missing: readonly Note[] } => {
     const series = view.series.get(symbol);
     const first = series?.closes[0];
     if (series === undefined || first === undefined) {
-      return { ranked: null, missing: [missingPage("stock-detail", symbol)] };
+      return { ranked: null, missing: [missingPage('stock-detail', symbol)] };
     }
     const startDay = monthsBefore(view.day, momentumMonths);
     const reach = chartReach(series, startDay);
-    if (reach === "ineligible") {
-      return { ranked: "ineligible", missing: [] };
+    if (reach === 'ineligible') {
+      return { ranked: 'ineligible', missing: [] };
     }
     const found = totalReturn(symbol, series, view.dividends.get(symbol), view.splits, view.day);
     if (found.missing.length > 0) {
       return { ranked: null, missing: found.missing };
     }
-    if (reach === "missing") {
+    if (reach === 'missing') {
       const held = BigInt(found.closes.length);
       return {
         ranked: null,
@@ -126,24 +116,22 @@ export const momentumRotation = (
 
   const tooFew = (count: bigint): string => {
     if (count === 0n) {
-      return "No stock could be ranked by momentum; everything is held as cash until one can.";
+      return 'No stock could be ranked by momentum; everything is held as cash until one can.';
     }
-    const stocks = count === 1n ? "stock" : "stocks";
+    const stocks = count === 1n ? 'stock' : 'stocks';
     return `Only ${count.toString()} ${stocks} could be ranked by momentum; the rest is held as cash until more can.`;
   };
 
   const review = (view: MarketView, portfolio: PortfolioView, memory: Memory): StrategyDecision => {
     const { members, buyable } = view.tradable;
-    const reachable = [...new Set([...buyable, ...portfolio.holdings.keys()])]
-      .filter((symbol) => members.has(symbol))
-      .sort();
+    const reachable = [...new Set([...buyable, ...portfolio.holdings.keys()])].filter((symbol) => members.has(symbol)).sort();
     const ranked: Ranked[] = [];
     const ineligible: string[] = [];
     const missing: Note[] = [];
     for (const symbol of reachable) {
       const judged = judge(view, symbol);
       missing.push(...judged.missing);
-      if (judged.ranked === "ineligible") {
+      if (judged.ranked === 'ineligible') {
         ineligible.push(symbol);
       } else if (judged.ranked !== null) {
         ranked.push(judged.ranked);
@@ -178,8 +166,7 @@ export const momentumRotation = (
       reasons.set(stock.symbol, `${NAME}: among ${strongest}`);
     }
     const count = BigInt(picked.length);
-    const notes =
-      count < momentumStocks ? [note(NOTE_CODES.STRATEGY_TOO_FEW_QUALIFIED, tooFew(count))] : [];
+    const notes = count < momentumStocks ? [note(NOTE_CODES.STRATEGY_TOO_FEW_QUALIFIED, tooFew(count))] : [];
     const remembered = new Map([
       [SET, writeSet(picked.map((stock) => stock.symbol))],
       [MONTH, view.day.slice(0, 7)],
@@ -187,11 +174,7 @@ export const momentumRotation = (
     return { weights, reasons, missing: [], memory: remembered, notes };
   };
 
-  const between = (
-    view: MarketView,
-    portfolio: PortfolioView,
-    memory: Memory,
-  ): StrategyDecision => {
+  const between = (view: MarketView, portfolio: PortfolioView, memory: Memory): StrategyDecision => {
     const set = memory.get(SET);
     if (set === undefined) {
       throw new Error(`${NAME}'s memory has a month but no set`);
@@ -207,9 +190,7 @@ export const momentumRotation = (
     momentumMonths,
     skipMonths,
     decide(view, portfolio, memory) {
-      return memory.get(MONTH) === view.day.slice(0, 7)
-        ? between(view, portfolio, memory)
-        : review(view, portfolio, memory);
+      return memory.get(MONTH) === view.day.slice(0, 7) ? between(view, portfolio, memory) : review(view, portfolio, memory);
     },
   };
 };

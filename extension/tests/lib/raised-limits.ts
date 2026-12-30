@@ -8,45 +8,30 @@
  * one from that judgement are refused: a runner renamed, imported whole, held or passed instead of
  * called, or a local name hiding it (yawelo-idle #477: "everything needs to be checked").
  */
-import { codeText, lineOf, nodes, ts } from "./source.ts";
+import { codeText, lineOf, nodes, ts } from './source.ts';
 
 /** The one place a limit is set: its keys are pinned by the guard's own test. */
-export const LIMITS_HOME = "vitest.config.ts";
+export const LIMITS_HOME = 'vitest.config.ts';
 
-const RUNNERS = new Set(["test", "it", "describe", "suite", "bench"]);
-const HOOKS = new Set([
-  "beforeAll",
-  "beforeEach",
-  "afterAll",
-  "afterEach",
-  "onTestFinished",
-  "onTestFailed",
-]);
+const RUNNERS = new Set(['test', 'it', 'describe', 'suite', 'bench']);
+const HOOKS = new Set(['beforeAll', 'beforeEach', 'afterAll', 'afterEach', 'onTestFinished', 'onTestFailed']);
 /** The names a test file reaches the runner by, which no local name may hide. */
-const NAMES = new Set([...RUNNERS, ...HOOKS, "vi"]);
+const NAMES = new Set([...RUNNERS, ...HOOKS, 'vi']);
 /** Members that return a runner to be called: `test.each(table)("a %i", body)`. */
-const MODIFIER_CALLS = new Set(["each", "for", "skipIf", "runIf"]);
+const MODIFIER_CALLS = new Set(['each', 'for', 'skipIf', 'runIf']);
 /** Members that set a limit, or make a runner under another name. */
-const LIMIT_MEMBERS = new Set(["setConfig", "setTimeout", "slow", "extend", "scoped"]);
-const RUNNER_MODULES = new Set(["vitest", "@vitest/runner", "@playwright/test", "node:test"]);
+const LIMIT_MEMBERS = new Set(['setConfig', 'setTimeout', 'slow', 'extend', 'scoped']);
+const RUNNER_MODULES = new Set(['vitest', '@vitest/runner', '@playwright/test', 'node:test']);
 const LIMIT_KEY = /^(?:test|hook|teardown)?timeout$/iu;
-const CLOCK_MEMBERS = new Set([
-  "now",
-  "hrtime",
-  "cpuUsage",
-  "threadCpuUsage",
-  "uptime",
-  "timeOrigin",
-]);
-const CLOCK_MODULES = new Set(["perf_hooks", "node:perf_hooks"]);
+const CLOCK_MEMBERS = new Set(['now', 'hrtime', 'cpuUsage', 'threadCpuUsage', 'uptime', 'timeOrigin']);
+const CLOCK_MODULES = new Set(['perf_hooks', 'node:perf_hooks']);
 const LIMIT_FLAG = /--(?:test|hook|teardown)-?[Tt]imeout\b/gu;
 const CALL_TEXT = new RegExp(
-  `(?<![\\w$.]\\s?)\\b(?:${[...RUNNERS, ...HOOKS].join("|")})\\s(?:\\.\\s[\\w$]+\\s|\\[\\s[^\\]]*\\]\\s)*\\(`,
-  "gu",
+  `(?<![\\w$.]\\s?)\\b(?:${[...RUNNERS, ...HOOKS].join('|')})\\s(?:\\.\\s[\\w$]+\\s|\\[\\s[^\\]]*\\]\\s)*\\(`,
+  'gu',
 );
 
-const at = (file: ts.SourceFile, node: ts.Node, what: string): string =>
-  `line ${String(lineOf(file, node))}: ${what}`;
+const at = (file: ts.SourceFile, node: ts.Node, what: string): string => `line ${String(lineOf(file, node))}: ${what}`;
 
 /** The name a member read is written with: `a.b` and `a["b"]`; undefined for `a[key]`. */
 const memberName = (node: ts.Node): string | undefined => {
@@ -60,11 +45,7 @@ const memberName = (node: ts.Node): string | undefined => {
 };
 
 type Wrapping =
-  | ts.PropertyAccessExpression
-  | ts.ElementAccessExpression
-  | ts.CallExpression
-  | ts.ParenthesizedExpression
-  | ts.NonNullExpression;
+  ts.PropertyAccessExpression | ts.ElementAccessExpression | ts.CallExpression | ts.ParenthesizedExpression | ts.NonNullExpression;
 
 const wraps = (parent: ts.Node, child: ts.Node): parent is Wrapping =>
   (ts.isPropertyAccessExpression(parent) ||
@@ -130,8 +111,7 @@ const KEYED = new Set([
   ts.SyntaxKind.EnumMember,
 ]);
 
-const named = (node: ts.Node, identifier: ts.Identifier): boolean =>
-  (node as { name?: ts.Node }).name === identifier;
+const named = (node: ts.Node, identifier: ts.Identifier): boolean => (node as { name?: ts.Node }).name === identifier;
 
 /**
  * What a use of a runner, hook or `vi` name is: a key or a member's name (no use of the runner),
@@ -139,54 +119,49 @@ const named = (node: ts.Node, identifier: ts.Identifier): boolean =>
  * declaration hiding it, a call through a limit member (refused by the member), a test or hook
  * declared by a call, or the runner held or passed instead of called.
  */
-type Use = "key" | "import" | "declared" | "limit-member" | "call" | "held";
+type Use = 'key' | 'import' | 'declared' | 'limit-member' | 'call' | 'held';
 
 const useOf = (identifier: ts.Identifier): Use => {
   const { parent } = identifier;
   if ((KEYED.has(parent.kind) && named(parent, identifier)) || ts.isQualifiedName(parent)) {
-    return "key";
+    return 'key';
   }
   if (ts.isImportClause(parent) || ts.isImportSpecifier(parent) || ts.isExportSpecifier(parent)) {
-    return "import";
+    return 'import';
   }
   if (ts.isBindingElement(parent)) {
-    return parent.propertyName === undefined && named(parent, identifier) ? "declared" : "import";
+    return parent.propertyName === undefined && named(parent, identifier) ? 'declared' : 'import';
   }
   if (DECLARING.has(parent.kind) && named(parent, identifier)) {
-    return "declared";
+    return 'declared';
   }
   const top = chainTop(identifier);
   if (callsMember(top, LIMIT_MEMBERS)) {
-    return "limit-member";
+    return 'limit-member';
   }
-  return ts.isCallExpression(top) && !callsMember(top, MODIFIER_CALLS) ? "call" : "held";
+  return ts.isCallExpression(top) && !callsMember(top, MODIFIER_CALLS) ? 'call' : 'held';
 };
 
 /** Why a use of a runner, hook or `vi` name hides a call from this guard, if it does. `vi` is
  * judged by member alone: `setConfig` is refused wherever it is read. */
 const hiddenBy = (identifier: ts.Identifier): string | undefined => {
   const use = useOf(identifier);
-  if (use === "declared") {
+  if (use === 'declared') {
     return `${identifier.text} declared here, hiding the runner's`;
   }
-  return use === "held" && identifier.text !== "vi"
-    ? `${identifier.text} held or passed, not called`
-    : undefined;
+  return use === 'held' && identifier.text !== 'vi' ? `${identifier.text} held or passed, not called` : undefined;
 };
 
 /** Each test or hook declaration in `file`: the call a runner or hook name ends in. */
 export const declaringCalls = (file: ts.SourceFile): ts.CallExpression[] =>
   nodes(file).flatMap((node) =>
-    ts.isIdentifier(node) &&
-    (RUNNERS.has(node.text) || HOOKS.has(node.text)) &&
-    useOf(node) === "call"
+    ts.isIdentifier(node) && (RUNNERS.has(node.text) || HOOKS.has(node.text)) && useOf(node) === 'call'
       ? [chainTop(node) as ts.CallExpression]
       : [],
   );
 
 /** The same count from `file`'s code text: each runner or hook name a call opens on. */
-export const declaringCallsByText = (file: ts.SourceFile): number =>
-  [...codeText(file).matchAll(CALL_TEXT)].length;
+export const declaringCallsByText = (file: ts.SourceFile): number => [...codeText(file).matchAll(CALL_TEXT)].length;
 
 /** The module an import, export, `import()` or `require()` names, as written; null if not written. */
 const moduleOf = (node: ts.Node): string | null | undefined => {
@@ -196,8 +171,7 @@ const moduleOf = (node: ts.Node): string | null | undefined => {
   }
   if (
     ts.isCallExpression(node) &&
-    (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
-      (ts.isIdentifier(node.expression) && node.expression.text === "require"))
+    (node.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(node.expression) && node.expression.text === 'require'))
   ) {
     const [specifier] = node.arguments;
     return specifier !== undefined && ts.isStringLiteralLike(specifier) ? specifier.text : null;
@@ -223,11 +197,7 @@ const bindingKey = (node: ts.BindingElement): string | undefined => {
 };
 
 /** Why `node` sets, raises or hides a limit, if it does. */
-const limitAt = (
-  file: ts.SourceFile,
-  node: ts.Node,
-  calls: ReadonlySet<ts.CallExpression>,
-): string | undefined => {
+const limitAt = (file: ts.SourceFile, node: ts.Node, calls: ReadonlySet<ts.CallExpression>): string | undefined => {
   if (ts.isIdentifier(node) && NAMES.has(node.text)) {
     return hiddenBy(node);
   }
@@ -251,48 +221,32 @@ const limitAt = (
   }
   // `const { [name]: read } = vi` could read setConfig, or a clock's now, unseen: refused.
   if (ts.isBindingElement(node) && node.propertyName !== undefined && member === undefined) {
-    return "a destructured member not written as a name";
+    return 'a destructured member not written as a name';
   }
   if (ts.isPropertyAssignment(node) || ts.isShorthandPropertyAssignment(node)) {
     const key = keyName(node.name);
     const value = ts.isPropertyAssignment(node) ? node.initializer : node.name;
-    return key !== undefined && LIMIT_KEY.test(key)
-      ? `a limit key ${node.name.getText(file)}: ${value.getText(file)}`
-      : undefined;
+    return key !== undefined && LIMIT_KEY.test(key) ? `a limit key ${node.name.getText(file)}: ${value.getText(file)}` : undefined;
   }
   if (ts.isImportDeclaration(node) && node.importClause !== undefined) {
     const module = moduleOf(node);
     const { name, namedBindings } = node.importClause;
-    const whole =
-      name !== undefined || (namedBindings !== undefined && ts.isNamespaceImport(namedBindings));
-    return typeof module === "string" && RUNNER_MODULES.has(module) && whole
-      ? `${module} imported whole`
-      : undefined;
+    const whole = name !== undefined || (namedBindings !== undefined && ts.isNamespaceImport(namedBindings));
+    return typeof module === 'string' && RUNNER_MODULES.has(module) && whole ? `${module} imported whole` : undefined;
   }
   if (ts.isImportSpecifier(node) || ts.isExportSpecifier(node) || ts.isBindingElement(node)) {
-    const from =
-      node.propertyName !== undefined && ts.isIdentifier(node.propertyName)
-        ? node.propertyName.text
-        : undefined;
+    const from = node.propertyName !== undefined && ts.isIdentifier(node.propertyName) ? node.propertyName.text : undefined;
     const to = ts.isIdentifier(node.name) ? node.name.text : undefined;
     const runner = [from, to].find((name) => name !== undefined && NAMES.has(name));
-    const where = ts.isImportSpecifier(node)
-      ? "on import"
-      : ts.isExportSpecifier(node)
-        ? "on export"
-        : "in a binding";
-    return from !== undefined && runner !== undefined && from !== to
-      ? `${runner} renamed ${where}`
-      : undefined;
+    const where = ts.isImportSpecifier(node) ? 'on import' : ts.isExportSpecifier(node) ? 'on export' : 'in a binding';
+    return from !== undefined && runner !== undefined && from !== to ? `${runner} renamed ${where}` : undefined;
   }
   if (ts.isCallExpression(node)) {
     const module = moduleOf(node);
     if (module === null) {
-      return "an import whose module is not written";
+      return 'an import whose module is not written';
     }
-    return module !== undefined && RUNNER_MODULES.has(module)
-      ? `${module} imported by a call`
-      : undefined;
+    return module !== undefined && RUNNER_MODULES.has(module) ? `${module} imported by a call` : undefined;
   }
   return undefined;
 };
@@ -312,22 +266,14 @@ const clockAt = (node: ts.Node): string | undefined => {
   if (member !== undefined && CLOCK_MEMBERS.has(member)) {
     return `.${member} reads a clock`;
   }
-  if (
-    ts.isNewExpression(node) &&
-    ts.isIdentifier(node.expression) &&
-    node.expression.text === "Date"
-  ) {
-    return (node.arguments?.length ?? 0) === 0 ? "new Date() reads a clock" : undefined;
+  if (ts.isNewExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'Date') {
+    return (node.arguments?.length ?? 0) === 0 ? 'new Date() reads a clock' : undefined;
   }
-  if (
-    ts.isCallExpression(node) &&
-    ts.isIdentifier(node.expression) &&
-    node.expression.text === "Date"
-  ) {
-    return "Date() reads a clock";
+  if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'Date') {
+    return 'Date() reads a clock';
   }
   const module = moduleOf(node);
-  return typeof module === "string" && CLOCK_MODULES.has(module) ? `${module} imported` : undefined;
+  return typeof module === 'string' && CLOCK_MODULES.has(module) ? `${module} imported` : undefined;
 };
 
 /** Each clock `file` reads, by which a test could time itself against a budget of its own. */
@@ -338,5 +284,4 @@ export const clockReads = (file: ts.SourceFile): string[] =>
   });
 
 /** Each vitest limit flag in an npm script. */
-export const limitFlags = (script: string): string[] =>
-  [...script.matchAll(LIMIT_FLAG)].map((match) => match[0]);
+export const limitFlags = (script: string): string[] => [...script.matchAll(LIMIT_FLAG)].map((match) => match[0]);

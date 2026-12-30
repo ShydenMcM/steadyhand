@@ -1,20 +1,19 @@
 /** Risk limits on orders and the halts they judge (spec §4.4, §8), ported from Python's
  * `RiskLimits`, `RiskManager.check`, `RiskManager.halt` and `UnitValue`. */
 
-import Decimal from "decimal.js";
-import type { Day } from "./broker-view.ts";
-import { Side } from "./costs.ts";
-import { Money, Rounding } from "./money.ts";
-import { NOTE_CODES, note, type Note } from "./notes.ts";
-import { Ratio, ratioDown, RuleDecimal } from "./ratio.ts";
-import type { IdxMarketRules } from "./rules.ts";
-import { instrument, priceOf, type Order, type PortfolioView } from "./sizing.ts";
-import { whyNot, type Tradable } from "./tradable.ts";
+import Decimal from 'decimal.js';
+import type { Day } from './broker-view.ts';
+import { Side } from './costs.ts';
+import { Money, Rounding } from './money.ts';
+import { NOTE_CODES, note, type Note } from './notes.ts';
+import { Ratio, ratioDown, RuleDecimal } from './ratio.ts';
+import type { IdxMarketRules } from './rules.ts';
+import { instrument, priceOf, type Order, type PortfolioView } from './sizing.ts';
+import { whyNot, type Tradable } from './tradable.ts';
 
 /** `rate` as a percentage to two places, rounded down: how a limit is written, so a breach never
  * reads as more than it is. */
-export const percent = (rate: Decimal): string =>
-  `${new RuleDecimal(rate).times(100).toDecimalPlaces(2, Decimal.ROUND_FLOOR).toFixed(2)}%`;
+export const percent = (rate: Decimal): string => `${new RuleDecimal(rate).times(100).toDecimalPlaces(2, Decimal.ROUND_FLOOR).toFixed(2)}%`;
 
 export interface RiskLimitValues {
   /** The most one stock may be of the portfolio's value. A buy is cut to it. */
@@ -35,14 +34,14 @@ export class RiskLimits {
   readonly maxDrawdown: Decimal;
 
   constructor(values: RiskLimitValues = {}) {
-    this.maxWeight = values.maxWeight ?? new RuleDecimal("0.10");
+    this.maxWeight = values.maxWeight ?? new RuleDecimal('0.10');
     this.minLots = values.minLots ?? 1n;
-    this.dailyLoss = values.dailyLoss ?? new RuleDecimal("0.05");
-    this.maxDrawdown = values.maxDrawdown ?? new RuleDecimal("0.25");
+    this.dailyLoss = values.dailyLoss ?? new RuleDecimal('0.05');
+    this.maxDrawdown = values.maxDrawdown ?? new RuleDecimal('0.25');
     for (const [name, rate] of [
-      ["maxWeight", this.maxWeight],
-      ["dailyLoss", this.dailyLoss],
-      ["maxDrawdown", this.maxDrawdown],
+      ['maxWeight', this.maxWeight],
+      ['dailyLoss', this.dailyLoss],
+      ['maxDrawdown', this.maxDrawdown],
     ] as const) {
       if (!rate.isFinite()) {
         throw new RangeError(`${name} must be a finite decimal, got ${rate.toString()}`);
@@ -52,13 +51,11 @@ export class RiskLimits {
       throw new RangeError(`minLots must be at least 1, got ${String(this.minLots)}`);
     }
     if (this.maxWeight.lte(0) || this.maxWeight.gt(1)) {
-      throw new RangeError(
-        `maxWeight must be above 0 and at most 1, got ${this.maxWeight.toString()}`,
-      );
+      throw new RangeError(`maxWeight must be above 0 and at most 1, got ${this.maxWeight.toString()}`);
     }
     for (const [name, rate] of [
-      ["dailyLoss", this.dailyLoss],
-      ["maxDrawdown", this.maxDrawdown],
+      ['dailyLoss', this.dailyLoss],
+      ['maxDrawdown', this.maxDrawdown],
     ] as const) {
       if (rate.lte(0) || rate.gte(1)) {
         throw new RangeError(`${name} must be above 0 and below 1, got ${rate.toString()}`);
@@ -82,15 +79,11 @@ export class UnitValue {
   readonly price: Decimal;
   readonly highWater: Decimal;
 
-  constructor(
-    units: Decimal = new Ratio(0),
-    price: Decimal = new Ratio(1),
-    highWater: Decimal = new Ratio(1),
-  ) {
+  constructor(units: Decimal = new Ratio(0), price: Decimal = new Ratio(1), highWater: Decimal = new Ratio(1)) {
     for (const [field, value] of [
-      ["units", units],
-      ["price", price],
-      ["highWater", highWater],
+      ['units', units],
+      ['price', price],
+      ['highWater', highWater],
     ] as const) {
       if (!value.isFinite()) {
         throw new RangeError(`${field} must be a finite decimal, got ${value.toString()}`);
@@ -122,7 +115,7 @@ export class UnitValue {
    * negative amount is a withdrawal. */
   deposit(amount: Money): UnitValue {
     if (this.price.isZero()) {
-      throw new RangeError("no units can be bought at a price of 0");
+      throw new RangeError('no units can be bought at a price of 0');
     }
     const units = new RuleDecimal(this.units).plus(ratioDown(amount.amount, this.price));
     return new UnitValue(units, this.price, this.highWater);
@@ -132,26 +125,16 @@ export class UnitValue {
 /** A halt when `after` breaches a limit, reaching it included; else `null`. `before` is the unit
  * value at the previous read: the previous trading day's, or, when `since` is given, the latest
  * earlier read's, on `since`, and the note gives that span (spec §8, decision 21). */
-export const haltOn = (
-  limits: RiskLimits,
-  before: UnitValue,
-  after: UnitValue,
-  day: Day,
-  since?: Day,
-): Halt | null => {
+export const haltOn = (limits: RiskLimits, before: UnitValue, after: UnitValue, day: Day, since?: Day): Halt | null => {
   if (before.units.gt(0)) {
     const fall = new RuleDecimal(1).minus(ratioDown(after.price, before.price));
     if (fall.gte(limits.dailyLoss)) {
-      const where =
-        since === undefined
-          ? ","
-          : ` from ${since} to ${day}, with no read on the trading days between;`;
+      const where = since === undefined ? ',' : ` from ${since} to ${day}, with no read on the trading days between;`;
       return {
         day,
         cause: note(
           NOTE_CODES.RISK_HALT_DAILY_LOSS,
-          `daily loss limit: the unit value fell ${percent(fall)}${where} the limit is ` +
-            percent(limits.dailyLoss),
+          `daily loss limit: the unit value fell ${percent(fall)}${where} the limit is ` + percent(limits.dailyLoss),
         ),
       };
     }
@@ -199,14 +182,7 @@ const cost = (rules: IdxMarketRules, quantity: bigint, price: Money, day: Day): 
 };
 
 /** The most of `quantity` that `budget` buys, in whole lots, costs included. */
-const affordable = (
-  rules: IdxMarketRules,
-  lot: bigint,
-  quantity: bigint,
-  price: Money,
-  budget: Money,
-  day: Day,
-): bigint => {
+const affordable = (rules: IdxMarketRules, lot: bigint, quantity: bigint, price: Money, budget: Money, day: Day): bigint => {
   let most = smaller(quantity, (larger(budget.amount, 0n) / price.times(lot).amount) * lot);
   while (most > 0n && cost(rules, most, price, day).gt(budget)) {
     most -= lot;
@@ -263,27 +239,18 @@ export const checkOrders = (
       cuts.push({ order, quantity, reason });
     }
     if (quantity < limits.minLots * lot) {
-      const reason = note(
-        NOTE_CODES.LIMIT_MIN_LOTS,
-        `below the minimum buy of ${String(limits.minLots)} lot(s)`,
-      );
+      const reason = note(NOTE_CODES.LIMIT_MIN_LOTS, `below the minimum buy of ${String(limits.minLots)} lot(s)`);
       rejected.push({ order, reason });
       continue;
     }
     const bought = affordable(rules, lot, quantity, price, budget, day);
     if (bought === 0n) {
-      const short = note(
-        NOTE_CODES.LIMIT_CASH_SHORT,
-        `not enough cash: ${budget.toString()} can be spent`,
-      );
+      const short = note(NOTE_CODES.LIMIT_CASH_SHORT, `not enough cash: ${budget.toString()} can be spent`);
       rejected.push({ order, reason: short });
       continue;
     }
     if (bought < quantity) {
-      const reason = note(
-        NOTE_CODES.LIMIT_CASH_CUT,
-        `cut to the ${budget.toString()} that can be spent`,
-      );
+      const reason = note(NOTE_CODES.LIMIT_CASH_CUT, `cut to the ${budget.toString()} that can be spent`);
       cuts.push({ order, quantity: bought, reason });
     }
     budget = budget.minus(cost(rules, bought, price, day));

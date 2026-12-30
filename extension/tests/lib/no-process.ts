@@ -9,30 +9,28 @@
  * (`net.connect`, `http`, `tls`, `fetch`) ends in `net.Socket.prototype.connect`. A wrapped call is
  * refused by name before anything starts, and a refusal the test swallowed still fails it.
  */
-import childProcess from "node:child_process";
-import dns from "node:dns";
-import { syncBuiltinESMExports } from "node:module";
-import net from "node:net";
+import childProcess from 'node:child_process';
+import dns from 'node:dns';
+import { syncBuiltinESMExports } from 'node:module';
+import net from 'node:net';
 
-export const RULE = "a unit test starts no process and opens no outside connection";
+export const RULE = 'a unit test starts no process and opens no outside connection';
 
 /** The label a wrapper carries, so a test can see which entry point it refuses. */
-export const REFUSES = Symbol.for("steadyhand.refuses");
+export const REFUSES = Symbol.for('steadyhand.refuses');
 
 /** A unit test called a process or network entry point. */
 export class UnitRuleError extends Error {
-  override name = "UnitRuleError";
+  override name = 'UnitRuleError';
 }
 
 /** Every way a test could start a process or reach out: [label, owner, property]. */
 export const ENTRY_POINTS: readonly (readonly [string, object, string])[] = [
-  ...(["spawn", "spawnSync", "exec", "execSync", "execFile", "execFileSync", "fork"] as const).map(
+  ...(['spawn', 'spawnSync', 'exec', 'execSync', 'execFile', 'execFileSync', 'fork'] as const).map(
     (name) => [`child_process.${name}`, childProcess, name] as const,
   ),
-  ["net.Socket.connect", net.Socket.prototype, "connect"],
-  ...(
-    ["lookup", "lookupService", "resolve", "resolve4", "resolve6", "resolveAny"] as const
-  ).flatMap((name) => [
+  ['net.Socket.connect', net.Socket.prototype, 'connect'],
+  ...(['lookup', 'lookupService', 'resolve', 'resolve4', 'resolve6', 'resolveAny'] as const).flatMap((name) => [
     [`dns.${name}`, dns, name] as const,
     [`dns.promises.${name}`, dns.promises, name] as const,
   ]),
@@ -55,7 +53,7 @@ export const refusing = (label: string, original: Callable, gate: Gate = state):
       gate.refused.push(label);
       throw new UnitRuleError(
         `${label} was called: ${RULE} (#286). Call the code in-process with the process stood ` +
-          "in, or move the real case to tests/integration and keep a stand-in of its logic here.",
+          'in, or move the real case to tests/integration and keep a stand-in of its logic here.',
       );
     }
     return original.apply(this, args);
@@ -82,9 +80,7 @@ export const takeRefused = (): string[] => state.refused.splice(0);
 
 /** Why a test that was refused and carried on fails, or undefined when nothing was refused. */
 export const swallowedMessage = (refused: readonly string[]): string | undefined =>
-  refused.length === 0
-    ? undefined
-    : `refused, and the test carried on as if nothing happened: ${refused.join(", ")} (${RULE}, #286)`;
+  refused.length === 0 ? undefined : `refused, and the test carried on as if nothing happened: ${refused.join(', ')} (${RULE}, #286)`;
 
 /** Throw when *refused* holds refusals the code under test swallowed, the message after *words*. */
 export const raiseSwallowed = (refused: readonly string[], words: string): void => {

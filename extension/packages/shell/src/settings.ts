@@ -2,15 +2,8 @@
  * what the user typed (#239 AC1). A kept value not in the shape Settings writes is refused,
  * naming the setting; a typed value is refused by the name of what is wrong. */
 
-import {
-  IdxMarketRules,
-  RiskLimits,
-  RuleDecimal,
-  shippedTables,
-  strategyFrom,
-  type Strategy,
-} from "@steadyhand/core";
-import { settingOf } from "@steadyhand/history";
+import { IdxMarketRules, RiskLimits, RuleDecimal, shippedTables, strategyFrom, type Strategy } from '@steadyhand/core';
+import { settingOf } from '@steadyhand/history';
 
 /** The strategy chosen in Settings, with the values typed for its settings; a setting with no
  * value takes its default. */
@@ -29,20 +22,19 @@ export interface TypedLimits {
 
 /** The names Settings keeps these under in history's settings store. */
 export const KEPT = {
-  strategy: "strategy",
-  limits: "risk-limits",
-  feePreset: "fee-preset",
+  strategy: 'strategy',
+  limits: 'risk-limits',
+  feePreset: 'fee-preset',
 } as const;
 
 /** The default strategy (core §8) and fee preset (core spec §4.2's own commission). */
-const DEFAULT_STRATEGY = "dividend-growth";
-const DEFAULT_PRESET = "custom";
+const DEFAULT_STRATEGY = 'dividend-growth';
+const DEFAULT_PRESET = 'custom';
 
 /** The broker fee presets the shipped fees file names, in its order. */
 export const FEE_PRESETS: readonly string[] = [...shippedTables().fees.presets.keys()];
 
-export const refusedSetting = (name: string): Error =>
-  new Error(`the setting ${name} is not as Settings keeps it`);
+export const refusedSetting = (name: string): Error => new Error(`the setting ${name} is not as Settings keeps it`);
 
 /** An IDX stock code: four capital letters. */
 export const STOCK_CODE = /^[A-Z]{4}$/u;
@@ -54,28 +46,27 @@ const DIGITS = /^\d+$/u;
 const PERCENTAGE = /^\d+(?:\.\d+)?$/u;
 
 const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
+  typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const isDigits = (value: unknown): value is string =>
-  typeof value === "string" && DIGITS.test(value);
+const isDigits = (value: unknown): value is string => typeof value === 'string' && DIGITS.test(value);
 
 const isKeptValue = (value: unknown): value is readonly [string, string] =>
-  Array.isArray(value) && value.length === 2 && typeof value[0] === "string" && isDigits(value[1]);
+  Array.isArray(value) && value.length === 2 && typeof value[0] === 'string' && isDigits(value[1]);
 
 /** The strategy Settings keeps, or dividend-growth with its defaults before one is chosen. */
 export const strategyOf = (value: unknown): ChosenStrategy => {
   if (value === undefined) {
     return { name: DEFAULT_STRATEGY, values: new Map() };
   }
-  if (!isRecord(value) || typeof value["name"] !== "string") {
+  if (!isRecord(value) || typeof value['name'] !== 'string') {
     throw refusedSetting(KEPT.strategy);
   }
-  const values: unknown = value["values"];
+  const values: unknown = value['values'];
   if (!Array.isArray(values) || !values.every(isKeptValue)) {
     throw refusedSetting(KEPT.strategy);
   }
   return {
-    name: value["name"],
+    name: value['name'],
     values: new Map(values.map(([name, digits]) => [name, BigInt(digits)])),
   };
 };
@@ -110,7 +101,7 @@ export const limitsOf = (value: unknown): RiskLimits => {
   }
   const { maxWeight, minLots, dailyLoss, maxDrawdown } = value;
   const rates = [maxWeight, dailyLoss, maxDrawdown];
-  if (!rates.every((rate) => typeof rate === "string" && PERCENTAGE.test(rate))) {
+  if (!rates.every((rate) => typeof rate === 'string' && PERCENTAGE.test(rate))) {
     throw refusedSetting(KEPT.limits);
   }
   if (!isDigits(minLots)) {
@@ -134,15 +125,12 @@ export const storedLimits = (limits: RiskLimits): unknown => ({
 
 /** How Settings names each typed rate. */
 const RATE_NAMES = {
-  maxWeight: "the largest share of one stock",
-  dailyLoss: "the one-day fall that halts ordering",
-  maxDrawdown: "the fall from the high that halts ordering",
+  maxWeight: 'the largest share of one stock',
+  dailyLoss: 'the one-day fall that halts ordering',
+  maxDrawdown: 'the fall from the high that halts ordering',
 } as const;
 
-const typedRate = (
-  limit: keyof typeof RATE_NAMES,
-  text: string,
-): InstanceType<typeof RuleDecimal> => {
+const typedRate = (limit: keyof typeof RATE_NAMES, text: string): InstanceType<typeof RuleDecimal> => {
   const trimmed = text.trim();
   if (!PERCENTAGE.test(trimmed)) {
     throw new RangeError(`${RATE_NAMES[limit]} must be a percentage, got "${text}"`);
@@ -153,7 +141,7 @@ const typedRate = (
 /** The risk limits typed: each rate a percentage, the smallest buy whole lots, then checked by
  * the limits' own rules. */
 export const typedLimits = (typed: TypedLimits): RiskLimits => {
-  const maxWeight = typedRate("maxWeight", typed.maxWeight);
+  const maxWeight = typedRate('maxWeight', typed.maxWeight);
   const lots = typed.minLots.trim();
   if (!DIGITS.test(lots)) {
     throw new RangeError(`the smallest buy in lots must be a whole number, got "${typed.minLots}"`);
@@ -161,8 +149,8 @@ export const typedLimits = (typed: TypedLimits): RiskLimits => {
   return new RiskLimits({
     maxWeight,
     minLots: BigInt(lots),
-    dailyLoss: typedRate("dailyLoss", typed.dailyLoss),
-    maxDrawdown: typedRate("maxDrawdown", typed.maxDrawdown),
+    dailyLoss: typedRate('dailyLoss', typed.dailyLoss),
+    maxDrawdown: typedRate('maxDrawdown', typed.maxDrawdown),
   });
 };
 
@@ -171,7 +159,7 @@ export const feePresetOf = (value: unknown): string => {
   if (value === undefined) {
     return DEFAULT_PRESET;
   }
-  if (typeof value !== "string" || !FEE_PRESETS.includes(value)) {
+  if (typeof value !== 'string' || !FEE_PRESETS.includes(value)) {
     throw refusedSetting(KEPT.feePreset);
   }
   return value;

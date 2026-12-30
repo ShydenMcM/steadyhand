@@ -3,16 +3,16 @@
  * manager turn weights into legal orders, so every rule about lots, cash and caps stays in one
  * place. */
 
-import type Decimal from "decimal.js";
-import type { Day, Dividends, Split, Watchlist } from "./broker-view.ts";
-import type { Decision } from "./advice.ts";
-import type { IdxCalendar } from "./calendar.ts";
-import type { Money } from "./money.ts";
-import { missingPage, type Note } from "./notes.ts";
-import { ratioDown, rupiahUp, RuleDecimal } from "./ratio.ts";
-import type { StockSeries } from "./series.ts";
-import type { PortfolioView } from "./sizing.ts";
-import type { Tradable } from "./tradable.ts";
+import type Decimal from 'decimal.js';
+import type { Day, Dividends, Split, Watchlist } from './broker-view.ts';
+import type { Decision } from './advice.ts';
+import type { IdxCalendar } from './calendar.ts';
+import type { Money } from './money.ts';
+import { missingPage, type Note } from './notes.ts';
+import { ratioDown, rupiahUp, RuleDecimal } from './ratio.ts';
+import type { StockSeries } from './series.ts';
+import type { PortfolioView } from './sizing.ts';
+import type { Tradable } from './tradable.ts';
 
 /** What a strategy keeps from one advice day to the next, as text, as Python's `Memory`. */
 export type Memory = ReadonlyMap<string, string>;
@@ -60,8 +60,7 @@ export const weightOf = (portfolio: PortfolioView, symbol: string): Decimal => {
 };
 
 /** `weight` plus `more`, at Python's default context (28 digits, half-even). */
-export const plus = (weight: Decimal | undefined, more: Decimal): Decimal =>
-  new RuleDecimal(weight ?? 0).plus(more);
+export const plus = (weight: Decimal | undefined, more: Decimal): Decimal => new RuleDecimal(weight ?? 0).plus(more);
 
 /** Each of `buying` at its weight after the portfolio's spendable cash is shared out by
  * water-filling, as Python's `strategies._top_up.top_up` (#486). The stocks with the least room
@@ -69,11 +68,7 @@ export const plus = (weight: Decimal | undefined, more: Decimal): Decimal =>
  * unspent, rounded down to the rupiah, and takes no more than its room, so what one stock cannot
  * take goes to the rest, and cash stays idle only when every stock is at `target`. A stock filled
  * to its room uses the rupiah that room needs, rounded up, so no rupiah is offered twice. */
-export const topUp = (
-  portfolio: PortfolioView,
-  buying: readonly string[],
-  target: Decimal,
-): Map<string, Decimal> => {
+export const topUp = (portfolio: PortfolioView, buying: readonly string[], target: Decimal): Map<string, Decimal> => {
   const order = [...buying]
     .sort()
     .map((symbol) => {
@@ -129,18 +124,18 @@ export const writeSet = (symbols: Iterable<string>): string =>
   [...symbols]
     .map((symbol) => `IDX:${symbol}`)
     .sort()
-    .join(" ");
+    .join(' ');
 
 /** The symbols of a set `strategy` remembered; an entry of any other market is refused. */
 export const readSet = (text: string, strategy: string): string[] =>
   text
-    .split(" ")
-    .filter((entry) => entry !== "")
+    .split(' ')
+    .filter((entry) => entry !== '')
     .map((entry) => {
-      if (!entry.startsWith("IDX:")) {
+      if (!entry.startsWith('IDX:')) {
         throw new Error(`${strategy}'s memory names ${entry}, not a stock of IDX`);
       }
-      return entry.slice("IDX:".length);
+      return entry.slice('IDX:'.length);
     });
 
 /** The universe a strategy judges (decision 9): the stocks Settings lists, each of which must be
@@ -156,9 +151,7 @@ export const universeOf = (
   const judged = listed.filter((symbol) => !excluded.has(symbol));
   return {
     members: new Set(judged.filter((symbol) => read.has(symbol))),
-    missing: judged
-      .filter((symbol) => !read.has(symbol))
-      .map((symbol) => missingPage("watchlist", symbol)),
+    missing: judged.filter((symbol) => !read.has(symbol)).map((symbol) => missingPage('watchlist', symbol)),
   };
 };
 

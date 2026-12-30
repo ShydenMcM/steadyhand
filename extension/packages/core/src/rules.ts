@@ -8,12 +8,12 @@
  * into code. `isTradingDay` alone answers for every year the holiday file covers: counting trading
  * days needs only the holidays.
  */
-import bandsFile from "../rules/auto_reject.json" with { type: "json" };
-import feesFile from "../rules/fees.json" with { type: "json" };
-import ticksFile from "../rules/tick_sizes.json" with { type: "json" };
-import { bandLimits, parseBands, type BandRow } from "./bands.ts";
-import { HOLIDAYS_FILE, IdxCalendar } from "./calendar.ts";
-import { Side, type Costs } from "./costs.ts";
+import bandsFile from '../rules/auto_reject.json' with { type: 'json' };
+import feesFile from '../rules/fees.json' with { type: 'json' };
+import ticksFile from '../rules/tick_sizes.json' with { type: 'json' };
+import { bandLimits, parseBands, type BandRow } from './bands.ts';
+import { HOLIDAYS_FILE, IdxCalendar } from './calendar.ts';
+import { Side, type Costs } from './costs.ts';
 import {
   dailyCosts,
   dividendTax,
@@ -25,12 +25,12 @@ import {
   tradeCosts,
   type BrokerPreset,
   type FeeSchedule,
-} from "./fees.ts";
-import { IDR, Money, type Currency } from "./money.ts";
-import { asDay, UnsupportedDateError, type Dated } from "./rules-file.ts";
-import { parseSettlement, parseTicks, roundDown, roundUp, type TickRow } from "./ticks.ts";
+} from './fees.ts';
+import { IDR, Money, type Currency } from './money.ts';
+import { asDay, UnsupportedDateError, type Dated } from './rules-file.ts';
+import { parseSettlement, parseTicks, roundDown, roundUp, type TickRow } from './ticks.ts';
 
-export const MARKET = "IDX";
+export const MARKET = 'IDX';
 
 /** A tradable stock: its exchange symbol (`BBRI`), market (`IDX`) and currency. */
 export interface Instrument {
@@ -89,22 +89,19 @@ export class IdxMarketRules {
 
   constructor(
     private readonly tables: RuleTables = shippedTables(),
-    brokerFees = "custom",
+    brokerFees = 'custom',
   ) {
     this.preset = feePreset(tables.fees, brokerFees);
     // The latest first date; on a tie, the first table listed names it, as Python's `max` does.
-    const [verifiedFrom, setBy] = firstDates(tables).reduce((latest, next) =>
-      next[0] > latest[0] ? next : latest,
-    );
+    const [verifiedFrom, setBy] = firstDates(tables).reduce((latest, next) => (next[0] > latest[0] ? next : latest));
     this.verifiedFrom = verifiedFrom;
     this.setBy = setBy;
   }
 
   requireSupported(day: string): void {
-    if (asDay(day, "day") < this.verifiedFrom) {
+    if (asDay(day, 'day') < this.verifiedFrom) {
       throw new UnsupportedDateError(
-        `steadyhand's IDX rules are primary-verified from ${this.verifiedFrom}, the first date ` +
-          `of ${this.setBy}; ${day} is earlier`,
+        `steadyhand's IDX rules are primary-verified from ${this.verifiedFrom}, the first date ` + `of ${this.setBy}; ${day} is earlier`,
         day.slice(0, 4),
       );
     }
@@ -119,7 +116,7 @@ export class IdxMarketRules {
   /** A buy's price rounded up onto the tick grid, a sell's rounded down. */
   roundToTick(instrument: Instrument, price: Money, side: Side, on: string): Money {
     this.check(instrument, on);
-    checkMoney(price, "price");
+    checkMoney(price, 'price');
     const row = this.tables.ticks.on(on);
     const rounded = side === Side.BUY ? roundUp(row, price.amount) : roundDown(row, price.amount);
     return new Money(rounded, IDR);
@@ -133,13 +130,10 @@ export class IdxMarketRules {
    * bottom and the minimum price (docs/research/t-rules.md §3). */
   priceBand(instrument: Instrument, reference: Money, on: string): readonly [Money, Money] {
     this.check(instrument, on);
-    checkMoney(reference, "reference");
+    checkMoney(reference, 'reference');
     const band = this.tables.bands.on(on);
     if (reference.amount < band.minPrice) {
-      throw new RangeError(
-        `reference ${reference.toString()} is below the minimum price, ` +
-          `Rp${String(band.minPrice)}`,
-      );
+      throw new RangeError(`reference ${reference.toString()} is below the minimum price, ` + `Rp${String(band.minPrice)}`);
     }
     const ticks = this.tables.ticks.on(on);
     const [bottom, top] = bandLimits(band, reference.amount);
@@ -171,7 +165,7 @@ export class IdxMarketRules {
 
   dividendTax(gross: Money, on: string): Money {
     this.requireSupported(on);
-    checkMoney(gross, "gross");
+    checkMoney(gross, 'gross');
     return dividendTax(this.tables.fees, gross, on);
   }
 
@@ -193,8 +187,7 @@ export class IdxMarketRules {
     this.requireSupported(on);
     if (instrument.market !== MARKET || !instrument.currency.equals(IDR)) {
       throw new RangeError(
-        `${instrument.symbol} is a ${instrument.market} ${instrument.currency.code} ` +
-          "instrument; these rules are for IDX IDR",
+        `${instrument.symbol} is a ${instrument.market} ${instrument.currency.code} ` + 'instrument; these rules are for IDX IDR',
       );
     }
   }

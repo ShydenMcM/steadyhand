@@ -1,10 +1,10 @@
-import { expect, test } from "vitest";
-import type { Dividends, Split } from "../src/broker-view.ts";
-import { goalProgress, paymentCalendar, runRate } from "../src/income.ts";
-import { IDR, Money } from "../src/money.ts";
-import { RuleDecimal } from "../src/ratio.ts";
-import { IdxMarketRules } from "../src/rules.ts";
-import fixture from "./parity-income.json" with { type: "json" };
+import { expect, test } from 'vitest';
+import type { Dividends, Split } from '../src/broker-view.ts';
+import { goalProgress, paymentCalendar, runRate } from '../src/income.ts';
+import { IDR, Money } from '../src/money.ts';
+import { RuleDecimal } from '../src/ratio.ts';
+import { IdxMarketRules } from '../src/rules.ts';
+import fixture from './parity-income.json' with { type: 'json' };
 
 // The parity harness for the income goal (#237 AC4, spec §9, §14.4): seeded holdings with
 // dividends around the trailing year and splits after some of them, that Python's `run_rate`,
@@ -46,7 +46,7 @@ const CASES: readonly Case[] = fixture.cases;
 
 const readOf = (stock: Stock, asOf: string): Dividends => ({
   symbol: stock.symbol,
-  covered: { from: "2000-01-01", to: asOf },
+  covered: { from: '2000-01-01', to: asOf },
   dividends: stock.dividends.map((row) => ({
     symbol: stock.symbol,
     exDate: row.exDate,
@@ -84,10 +84,7 @@ test.each(CASES)("core's income for $name is Python's", (parity) => {
   const share = goalProgress(new Money(BigInt(parity.target), IDR), rate).runRateShare;
   expect(
     {
-      holdings: rate.holdings.map((holding) => [
-        holding.annualGross.amount.toString(),
-        holding.monthlyTakeHome.amount.toString(),
-      ]),
+      holdings: rate.holdings.map((holding) => [holding.annualGross.amount.toString(), holding.monthlyTakeHome.amount.toString()]),
       annualGross: rate.annualGross.amount.toString(),
       monthlyTakeHome: rate.monthlyTakeHome.amount.toString(),
       share: share.toString(),

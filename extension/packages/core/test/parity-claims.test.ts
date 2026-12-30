@@ -1,16 +1,9 @@
-import { expect, test } from "vitest";
-import {
-  claimsReport,
-  coverClaims,
-  DividendClaim,
-  openClaim,
-  type DividendReceived,
-  type Reinvestment,
-} from "../src/claims.ts";
-import { IDR, Money } from "../src/money.ts";
-import { NOTE_CODES } from "../src/notes.ts";
-import { IdxMarketRules } from "../src/rules.ts";
-import fixture from "./parity-claims.json" with { type: "json" };
+import { expect, test } from 'vitest';
+import { claimsReport, coverClaims, DividendClaim, openClaim, type DividendReceived, type Reinvestment } from '../src/claims.ts';
+import { IDR, Money } from '../src/money.ts';
+import { NOTE_CODES } from '../src/notes.ts';
+import { IdxMarketRules } from '../src/rules.ts';
+import fixture from './parity-claims.json' with { type: 'json' };
 
 // The parity harness for the exemption claims (#255 AC1, spec §9.2): seeded dividends received,
 // some before PMK 18/2021, and purchases on any day, some before every dividend and some after
@@ -60,7 +53,7 @@ const dividendsOf = (parity: Case): DividendReceived[] =>
   }));
 
 const purchasesOf = (parity: Case): Reinvestment[] =>
-  parity.purchases.map((entry) => ({ day: entry.day, symbol: "BBRI", amount: rp(entry.amount) }));
+  parity.purchases.map((entry) => ({ day: entry.day, symbol: 'BBRI', amount: rp(entry.amount) }));
 
 test(`the harness compares ${CASES.length.toString()} sets of entries from seed ${fixture.seed}`, () => {
   expect(CASES.length).toBeGreaterThan(0);
@@ -95,17 +88,11 @@ test.each(CASES)("core's claims report for $name is Python's", (parity) => {
       claim.heldUntil,
     ]),
   );
-  expect(
-    read.report.notExemptable.map((entry) => [
-      entry.symbol,
-      entry.received,
-      entry.tax.amount.toString(),
-    ]),
-  ).toEqual(parity.notExemptable.map((entry) => [entry.symbol, entry.received, entry.tax]));
+  expect(read.report.notExemptable.map((entry) => [entry.symbol, entry.received, entry.tax.amount.toString()])).toEqual(
+    parity.notExemptable.map((entry) => [entry.symbol, entry.received, entry.tax]),
+  );
   expect(read.report.owed.amount.toString()).toBe(parity.owed);
-  const said = read.report.notes
-    .map((found) => found.code)
-    .filter((code) => code !== NOTE_CODES.MISSING_COST_BASIS);
+  const said = read.report.notes.map((found) => found.code).filter((code) => code !== NOTE_CODES.MISSING_COST_BASIS);
   expect(said).toEqual(parity.notes);
 });
 
@@ -113,18 +100,10 @@ test.each(CASES)("core's protections for $name are Python's", (parity) => {
   const claims = dividendsOf(parity)
     .map((dividend) => openClaim(RULES, dividend))
     .filter((claim): claim is DividendClaim => claim !== null)
-    .sort(
-      (first, second) =>
-        first.received.localeCompare(second.received) || first.symbol.localeCompare(second.symbol),
-    );
+    .sort((first, second) => first.received.localeCompare(second.received) || first.symbol.localeCompare(second.symbol));
   const byDay = purchasesOf(parity).sort((first, second) => first.day.localeCompare(second.day));
   const covered = coverClaims(claims, byDay, RULES);
-  expect(
-    covered.map((claim) =>
-      claim.protections.map((protection) => [
-        protection.amount.amount.toString(),
-        protection.until,
-      ]),
-    ),
-  ).toEqual(parity.claims.map((claim) => claim.protections));
+  expect(covered.map((claim) => claim.protections.map((protection) => [protection.amount.amount.toString(), protection.until]))).toEqual(
+    parity.claims.map((claim) => claim.protections),
+  );
 });

@@ -15,15 +15,15 @@
  * A stock with no series, a series asking for its chart again, an unread dividend window or
  * fewer closes otherwise is missing, and nothing is ordered. */
 
-import type Decimal from "decimal.js";
-import { missingHistory, missingPage, type Note } from "./notes.ts";
-import { ratioDown, RuleDecimal } from "./ratio.ts";
-import { chartReach, type SeriesClose } from "./series.ts";
-import type { PortfolioView } from "./sizing.ts";
-import { topUp, weightOf, type MarketView, type Memory, type Strategy } from "./strategy.ts";
-import { totalReturn } from "./total-return.ts";
+import type Decimal from 'decimal.js';
+import { missingHistory, missingPage, type Note } from './notes.ts';
+import { ratioDown, RuleDecimal } from './ratio.ts';
+import { chartReach, type SeriesClose } from './series.ts';
+import type { PortfolioView } from './sizing.ts';
+import { topUp, weightOf, type MarketView, type Memory, type Strategy } from './strategy.ts';
+import { totalReturn } from './total-return.ts';
 
-const NAME = "ma-trend";
+const NAME = 'ma-trend';
 
 /** Its settings' defaults (spec §7). */
 export const MA_TREND = { fastDays: 50n, slowDays: 200n } as const;
@@ -48,17 +48,12 @@ const lastSum = (closes: readonly SeriesClose[], count: bigint): Decimal => {
   return sum;
 };
 
-export const maTrend = (
-  fastDays: bigint = MA_TREND.fastDays,
-  slowDays: bigint = MA_TREND.slowDays,
-): MaTrend => {
+export const maTrend = (fastDays: bigint = MA_TREND.fastDays, slowDays: bigint = MA_TREND.slowDays): MaTrend => {
   if (fastDays < 1n) {
     throw new RangeError(`fast_days must be at least 1, got ${fastDays.toString()}`);
   }
   if (fastDays >= slowDays) {
-    throw new RangeError(
-      `fast_days must be below slow_days, got ${fastDays.toString()} and ${slowDays.toString()}`,
-    );
+    throw new RangeError(`fast_days must be below slow_days, got ${fastDays.toString()} and ${slowDays.toString()}`);
   }
   const fast = fastDays.toString();
   const slow = slowDays.toString();
@@ -80,14 +75,11 @@ export const maTrend = (
     const series = view.series.get(symbol);
     const first = series?.closes[0];
     if (series === undefined || first === undefined) {
-      return { up: false, ineligible: false, missing: [missingPage("stock-detail", symbol)] };
+      return { up: false, ineligible: false, missing: [missingPage('stock-detail', symbol)] };
     }
     const held = BigInt(series.closes.length);
     const isShort = held < slowDays;
-    if (
-      isShort &&
-      chartReach(series, view.calendar.windowStart(view.day, slowDays)) === "ineligible"
-    ) {
+    if (isShort && chartReach(series, view.calendar.windowStart(view.day, slowDays)) === 'ineligible') {
       return { up: false, ineligible: true, missing: [] };
     }
     const found = totalReturn(symbol, series, view.dividends.get(symbol), view.splits, view.day);
@@ -110,9 +102,7 @@ export const maTrend = (
     slowDays,
     decide(view: MarketView, portfolio: PortfolioView, memory: Memory) {
       const { members, buyable } = view.tradable;
-      const reachable = [...new Set([...buyable, ...portfolio.holdings.keys()])]
-        .filter((symbol) => members.has(symbol))
-        .sort();
+      const reachable = [...new Set([...buyable, ...portfolio.holdings.keys()])].filter((symbol) => members.has(symbol)).sort();
       const trending: string[] = [];
       const ineligible = new Set<string>();
       const missing: Note[] = [];

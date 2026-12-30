@@ -4,20 +4,20 @@
  * 2026-12-19 (#636), and are now edited here by hand, with every whole number and date written as a
  * string; core checks each one as it reads it, and refuses a wrong file naming where.
  */
-import type Decimal from "decimal.js";
-import { RuleDecimal } from "./ratio.ts";
+import type Decimal from 'decimal.js';
+import { RuleDecimal } from './ratio.ts';
 
 /** A rule file that does not say what core needs. */
 export class RulesFileError extends Error {
-  override name = "RulesFileError";
+  override name = 'RulesFileError';
 }
 
 /** The note code for a day whose year no release carries yet (spec §4.5). */
-export const MISSING_RULES_YEAR = "missing.rules_year";
+export const MISSING_RULES_YEAR = 'missing.rules_year';
 
 /** A day no release carries a rule for yet: no advice is given until one does. */
 export class UnsupportedDateError extends Error {
-  override name = "UnsupportedDateError";
+  override name = 'UnsupportedDateError';
   readonly code = MISSING_RULES_YEAR;
 
   constructor(
@@ -51,16 +51,12 @@ export class Where {
   }
 
   toString(): string {
-    const place =
-      this.row === undefined
-        ? `${this.file} [${this.table}]`
-        : `${this.file} [[${this.table}]] row ${String(this.row)}`;
+    const place = this.row === undefined ? `${this.file} [${this.table}]` : `${this.file} [[${this.table}]] row ${String(this.row)}`;
     return this.part === undefined ? place : `${place}, ${this.part}`;
   }
 }
 
-export const isRow = (value: unknown): value is Row =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
+export const isRow = (value: unknown): value is Row => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** The contents itself, refused unless it is a table. */
 export const asDocument = (value: unknown, file: string): Row => {
@@ -72,9 +68,7 @@ export const asDocument = (value: unknown, file: string): Row => {
 
 export const requireSchema = (contents: Row, file: string, version: bigint): void => {
   if (contents.schema !== String(version)) {
-    throw new RulesFileError(
-      `${file}: schema must be ${String(version)}, got ${JSON.stringify(contents.schema)}`,
-    );
+    throw new RulesFileError(`${file}: schema must be ${String(version)}, got ${JSON.stringify(contents.schema)}`);
   }
 };
 
@@ -95,9 +89,7 @@ export const onlyKeys = (row: Row, allowed: ReadonlySet<string>, where: Where): 
 };
 
 const wrong = (where: Where, key: string, expected: string, value: unknown): RulesFileError =>
-  new RulesFileError(
-    `${where.toString()}: ${key} must be ${expected}, got ${JSON.stringify(value)}`,
-  );
+  new RulesFileError(`${where.toString()}: ${key} must be ${expected}, got ${JSON.stringify(value)}`);
 
 const get = (row: Row, key: string, where: Where): unknown => {
   if (!(key in row)) {
@@ -110,10 +102,8 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/u;
 
 /** `value` as an ISO day (`2021-01-04`), refused unless it is a real calendar day. */
 export const asDay = (value: unknown, what: string): string => {
-  if (typeof value !== "string" || !ISO_DAY.test(value) || !isRealDay(value)) {
-    throw new RulesFileError(
-      `${what} must be a date such as 2021-01-04, got ${JSON.stringify(value)}`,
-    );
+  if (typeof value !== 'string' || !ISO_DAY.test(value) || !isRealDay(value)) {
+    throw new RulesFileError(`${what} must be a date such as 2021-01-04, got ${JSON.stringify(value)}`);
   }
   return value;
 };
@@ -122,12 +112,12 @@ export const asDay = (value: unknown, what: string): string => {
  * 2021-03-02, so neither is. */
 const isRealDay = (day: string): boolean => {
   const parsed = new Date(`${day}T00:00:00Z`);
-  return parsed.toString() !== "Invalid Date" && parsed.toISOString().startsWith(day);
+  return parsed.toString() !== 'Invalid Date' && parsed.toISOString().startsWith(day);
 };
 
 export const getInt = (row: Row, key: string, where: Where, minimum: bigint): bigint => {
   const value = get(row, key, where);
-  if (typeof value !== "string" || !/^-?\d+$/u.test(value) || BigInt(value) < minimum) {
+  if (typeof value !== 'string' || !/^-?\d+$/u.test(value) || BigInt(value) < minimum) {
     throw wrong(where, key, `an integer of at least ${String(minimum)}`, value);
   }
   return BigInt(value);
@@ -135,8 +125,8 @@ export const getInt = (row: Row, key: string, where: Where, minimum: bigint): bi
 
 export const getStr = (row: Row, key: string, where: Where): string => {
   const value = get(row, key, where);
-  if (typeof value !== "string" || value === "") {
-    throw wrong(where, key, "a non-empty string", value);
+  if (typeof value !== 'string' || value === '') {
+    throw wrong(where, key, 'a non-empty string', value);
   }
   return value;
 };
@@ -144,14 +134,13 @@ export const getStr = (row: Row, key: string, where: Where): string => {
 export const getList = (row: Row, key: string, where: Where): readonly unknown[] => {
   const value = get(row, key, where);
   if (!Array.isArray(value)) {
-    throw wrong(where, key, "an array", value);
+    throw wrong(where, key, 'an array', value);
   }
   return value;
 };
 
 /** `value` as an ISO day, read from `key`. */
-export const getDate = (row: Row, key: string, where: Where): string =>
-  asDay(get(row, key, where), `${where.toString()}: ${key}`);
+export const getDate = (row: Row, key: string, where: Where): string => asDay(get(row, key, where), `${where.toString()}: ${key}`);
 
 const PLAIN_DECIMAL = /^\d+(?:\.\d+)?$/u;
 
@@ -161,30 +150,25 @@ const TIME_OF_DAY = /^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/u;
 /** A time of day such as `08:45:00`, as Python's reader writes a TOML local time. */
 export const getTime = (row: Row, key: string, where: Where): string => {
   const value = get(row, key, where);
-  if (typeof value !== "string" || !TIME_OF_DAY.test(value)) {
-    throw wrong(where, key, "a time of day such as 08:45:00", value);
+  if (typeof value !== 'string' || !TIME_OF_DAY.test(value)) {
+    throw wrong(where, key, 'a time of day such as 08:45:00', value);
   }
   return value;
 };
 
 export const getDecimal = (row: Row, key: string, where: Where): Decimal => {
   const value = get(row, key, where);
-  if (typeof value !== "string") {
+  if (typeof value !== 'string') {
     throw wrong(where, key, 'a decimal written as a string, such as "0.018"', value);
   }
   if (!PLAIN_DECIMAL.test(value)) {
-    throw wrong(where, key, "a decimal of at least 0, such as 0.018", value);
+    throw wrong(where, key, 'a decimal of at least 0, such as 0.018', value);
   }
   return new RuleDecimal(value);
 };
 
 /** An array of inline tables, each paired with its place (`..., tier 2`) for the messages. */
-export const getTables = (
-  row: Row,
-  key: string,
-  where: Where,
-  label: string,
-): (readonly [Row, Where])[] => {
+export const getTables = (row: Row, key: string, where: Where, label: string): (readonly [Row, Where])[] => {
   const found: (readonly [Row, Where])[] = [];
   let position = 0n;
   for (const value of getList(row, key, where)) {
@@ -230,9 +214,7 @@ export class Dated<T> {
     }
     for (const [[earlier], [later]] of pairwise(entries)) {
       if (later <= earlier) {
-        throw new RulesFileError(
-          `${where.toString()}: from dates must increase, got ${later} after ${earlier}`,
-        );
+        throw new RulesFileError(`${where.toString()}: from dates must increase, got ${later} after ${earlier}`);
       }
     }
     this.entries = entries;
@@ -240,12 +222,11 @@ export class Dated<T> {
   }
 
   on(day: string): T {
-    asDay(day, "day");
+    asDay(day, 'day');
     const found = this.entries.findLast(([start]) => start <= day);
     if (found === undefined) {
       throw new UnsupportedDateError(
-        `${this.where.toString()} has no verified row for ${day}: ` +
-          `its first row applies from ${this.first}`,
+        `${this.where.toString()} has no verified row for ${day}: ` + `its first row applies from ${this.first}`,
         day.slice(0, 4),
       );
     }
@@ -267,9 +248,9 @@ export const dated = <T>(
   for (const row of rows(contents, table, where)) {
     position += 1n;
     const place = where.at(position);
-    onlyKeys(row, new Set(["from", "source", ...keys]), place);
-    getStr(row, "source", place);
-    entries.push([getDate(row, "from", place), parse(row, place)]);
+    onlyKeys(row, new Set(['from', 'source', ...keys]), place);
+    getStr(row, 'source', place);
+    entries.push([getDate(row, 'from', place), parse(row, place)]);
   }
   return new Dated(where, entries);
 };

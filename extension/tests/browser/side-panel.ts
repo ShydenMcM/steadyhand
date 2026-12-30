@@ -1,7 +1,7 @@
-import { type Browser, type Page, chromium } from "@playwright/test";
-import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
-import { findImage, type Picture, type Point } from "../lib/find-image.ts";
+import { type Browser, type Page, chromium } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { findImage, type Picture, type Point } from '../lib/find-image.ts';
 
 // The real side panel, opened as a person opens it (#503; Shyden 2026-11-05: an operating-system
 // click on CI's virtual screen is real input). Automation cannot open it: Chrome refuses
@@ -20,19 +20,19 @@ import { findImage, type Picture, type Point } from "../lib/find-image.ts";
 // browser redraws them, the test fails naming the picture it cannot find; Edge 159 redrew its
 // Extensions button, cut again from CI's screen of run 50261577677 (#643).
 
-const TOOLBAR = new URL("fixtures/toolbar/", import.meta.url);
+const TOOLBAR = new URL('fixtures/toolbar/', import.meta.url);
 /** The extension's tile, 16x16, as each browser draws it for an extension with no icon: one
  * shows. Chromium 161 (Playwright 1.66.1) redrew it; Chrome and Edge 159 draw the first (#647). */
 const TILES = [
-  { name: "the extension's tile in its menu", file: "extension-tile.png" },
-  { name: "Chromium 161's extension tile in its menu", file: "chromium-161-extension-tile.png" },
+  { name: "the extension's tile in its menu", file: 'extension-tile.png' },
+  { name: "Chromium 161's extension tile in its menu", file: 'chromium-161-extension-tile.png' },
 ] as const;
 /** The Extensions (puzzle) button at rest, 18x20, as each browser draws it: one shows. */
 const EXTENSIONS_BUTTONS = [
-  { name: "Chromium's Extensions button", file: "chromium-extensions-button.png" },
+  { name: "Chromium's Extensions button", file: 'chromium-extensions-button.png' },
   // Chromium 161 (Playwright 1.66.1) redrew it; Chrome 159 still draws the one above (#647).
-  { name: "Chromium 161's Extensions button", file: "chromium-161-extensions-button.png" },
-  { name: "Edge's Extensions button", file: "edge-extensions-button.png" },
+  { name: "Chromium 161's Extensions button", file: 'chromium-161-extensions-button.png' },
+  { name: "Edge's Extensions button", file: 'edge-extensions-button.png' },
 ] as const;
 
 /** How long the screen may take to show what the next click needs. */
@@ -43,47 +43,42 @@ const LOOK_EVERY_MS = 250;
 /** The port the panel's page is reached on; one browser runs at a time in CI. */
 export const PANEL_DEBUGGING_PORT = 9333;
 
-const run = (command: string, args: readonly string[]): Buffer =>
-  execFileSync(command, args, { maxBuffer: 64 * 1024 * 1024 });
+const run = (command: string, args: readonly string[]): Buffer => execFileSync(command, args, { maxBuffer: 64 * 1024 * 1024 });
 
 const pictureOf = (file: URL): Picture => {
   const path = fileURLToPath(file);
-  const [width, height] = run("identify", ["-format", "%w %h", path])
+  const [width, height] = run('identify', ['-format', '%w %h', path])
     .toString()
-    .split(" ")
+    .split(' ')
     .map((side) => Number.parseInt(side, 10));
   return {
     width: width ?? 0,
     height: height ?? 0,
-    rgb: new Uint8Array(run("stream", ["-map", "rgb", "-storage-type", "char", path, "-"])),
+    rgb: new Uint8Array(run('stream', ['-map', 'rgb', '-storage-type', 'char', path, '-'])),
   };
 };
 
 const screen = (): Picture => {
-  const [width, height] = run("xdotool", ["getdisplaygeometry"])
+  const [width, height] = run('xdotool', ['getdisplaygeometry'])
     .toString()
     .trim()
-    .split(" ")
+    .split(' ')
     .map((side) => Number.parseInt(side, 10));
   return {
     width: width ?? 0,
     height: height ?? 0,
-    rgb: new Uint8Array(run("import", ["-window", "root", "-depth", "8", "rgb:-"])),
+    rgb: new Uint8Array(run('import', ['-window', 'root', '-depth', '8', 'rgb:-'])),
   };
 };
 
 /** The screen as a PNG at *file*, so a failed run can be judged by what it looked at. */
 const saveScreen = (file: string): void => {
   const now = screen();
-  execFileSync(
-    "convert",
-    ["-size", `${String(now.width)}x${String(now.height)}`, "-depth", "8", "rgb:-", file],
-    { input: now.rgb },
-  );
+  execFileSync('convert', ['-size', `${String(now.width)}x${String(now.height)}`, '-depth', '8', 'rgb:-', file], { input: now.rgb });
 };
 
 const click = ({ x, y }: Point): void => {
-  run("xdotool", ["mousemove", String(x), String(y), "click", "1"]);
+  run('xdotool', ['mousemove', String(x), String(y), 'click', '1']);
 };
 
 const pause = (ms: number): Promise<void> =>
@@ -109,10 +104,7 @@ const startCeiling = (): { passed: () => boolean; stop: () => void } => {
 
 /** The one place each picture shows below *top* (pixels from the screen's top), looked for until
  * one of them shows or the ceiling passes. */
-const lookFor = async (
-  wanted: readonly { name: string; picture: Picture }[],
-  top = 0,
-): Promise<{ name: string; at: Point }> => {
+const lookFor = async (wanted: readonly { name: string; picture: Picture }[], top = 0): Promise<{ name: string; at: Point }> => {
   const seen: string[] = [];
   const ceiling = startCeiling();
   try {
@@ -133,7 +125,7 @@ const lookFor = async (
     ceiling.stop();
   }
   throw new Error(
-    `after ${String(SCREEN_CEILING_MS)} ms the screen shows none of these exactly once (${seen.join(", ")}): the browser drew its toolbar differently, so the pictures in tests/browser/fixtures/toolbar need cutting again`,
+    `after ${String(SCREEN_CEILING_MS)} ms the screen shows none of these exactly once (${seen.join(', ')}): the browser drew its toolbar differently, so the pictures in tests/browser/fixtures/toolbar need cutting again`,
   );
 };
 
@@ -153,9 +145,7 @@ const panelIn = async (browser: Browser, path: string): Promise<Page> => {
   } finally {
     ceiling.stop();
   }
-  throw new Error(
-    `the click on the extension's button opened no page ending ${path} within ${String(SCREEN_CEILING_MS)} ms`,
-  );
+  throw new Error(`the click on the extension's button opened no page ending ${path} within ${String(SCREEN_CEILING_MS)} ms`);
 };
 
 /** Open the extension's side panel with a real click, as a person does, and return its page with
@@ -163,11 +153,7 @@ const panelIn = async (browser: Browser, path: string): Promise<Page> => {
  * before it never hears of the page the browser opens (measured on CI 2026-11-06, PR #509), so
  * the clock is set on the open panel and the panel reloaded under it. If it cannot, the screen
  * it looked at is saved at *screenOnFailure* (CI keeps it) and the error stands. */
-export const openSidePanel = async (
-  path: string,
-  time: Date,
-  screenOnFailure: string,
-): Promise<{ panel: Page; devtools: Browser }> => {
+export const openSidePanel = async (path: string, time: Date, screenOnFailure: string): Promise<{ panel: Page; devtools: Browser }> => {
   try {
     return await clickOpen(path, time);
   } catch (error) {
@@ -195,9 +181,7 @@ const clickOpen = async (path: string, time: Date): Promise<{ panel: Page; devto
       )
     ).at,
   );
-  const devtools = await chromium.connectOverCDP(
-    `http://127.0.0.1:${String(PANEL_DEBUGGING_PORT)}`,
-  );
+  const devtools = await chromium.connectOverCDP(`http://127.0.0.1:${String(PANEL_DEBUGGING_PORT)}`);
   const panel = await panelIn(devtools, path);
   await panel.clock.install({ time });
   await panel.reload();

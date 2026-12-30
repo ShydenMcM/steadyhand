@@ -45,8 +45,9 @@ A hosted service, a signal seller, or anything that touches other people's money
 
 CI is repo-template's, called at a release from
 [`.github/workflows/pull-request.yml`](.github/workflows/pull-request.yml); Dependabot moves it to each new
-release. The built extension attached to each pull request, and the test and live releases, arrive with the
-template's browser-extension kind (#636). There is no hosted dev site, because steadyhand is [never a hosted service](#what-it-will-never-be). For the same
+release. Each pull request's run carries the extension built from it, as the `extension-dev` file: download
+it, unzip it twice (GitHub wraps the zip in one of its own) and load the folder unpacked. The test and live
+releases are still to come (#636). There is no hosted dev site, because steadyhand is [never a hosted service](#what-it-will-never-be). For the same
 reason, the rule that gives each Shyden product its own Cloudflare accounts, with test and dev
 front doors, does not apply here (Shyden, 2026-10-29).
 
@@ -55,11 +56,12 @@ front doors, does not apply here (Shyden, 2026-10-29).
 Run these once, from the repository root, after cloning:
 
 ```sh
-(cd extension && npm ci --ignore-scripts)
+(cd extension && npm ci)
 ```
 
-Nothing runs on push: run the unit suite by hand before each push (`npm run test:coverage` in
-`extension/`); CI runs every suite on the pull request.
+The install also sets up the pre-commit hook (`extension/.husky/`), which formats and lints the staged
+files under `extension/`. Nothing runs on push: run the unit suite by hand before each push
+(`npm run test:coverage` in `extension/`); CI runs every suite on the pull request.
 
 Node is pinned to one exact release, in the one-line `docker/node/Dockerfile`
 (`FROM node:x.y.z`). Every CI job reads it before `actions/setup-node`, and a line in any other
