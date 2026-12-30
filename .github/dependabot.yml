@@ -35,6 +35,10 @@ updates:
       # Shyden Labs' own packages are taken at once (#579); the wait is for other people's releases.
       exclude:
         - '@shyden-labs/*'
+    # Without it Dependabot titles a bare "Bump ...", which fails pr-title (shyden-labs/repo-template#531).
+    commit-message:
+      prefix: 'chore'
+      include: 'scope'
     open-pull-requests-limit: 10
     groups:
       # Vitest and @vitest/coverage-v8 each pin the other's exact version, so they move in one pull request.
@@ -63,6 +67,10 @@ updates:
       # people's releases (shyden-labs/repo-template#413).
       exclude:
         - 'shyden-labs/*'
+    # Without it Dependabot titles a bare "Bump ...", which fails pr-title (shyden-labs/repo-template#531).
+    commit-message:
+      prefix: 'chore'
+      include: 'scope'
     open-pull-requests-limit: 10
     groups:
       # Dependabot treats actions/cache, actions/cache/restore and actions/cache/save as three dependencies;
@@ -92,3 +100,7 @@ updates:
           - 'version-update:semver-major'
     cooldown:
       default-days: 7
+    # Without it Dependabot titles a bare "Bump ...", which fails pr-title (shyden-labs/repo-template#531).
+    commit-message:
+      prefix: 'chore'
+      include: 'scope'
