@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-30 07:58 WIB (clock read), session Steadyhand. NONSTOP run since 2026-12-26 07:48 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Waits use one foreground call of up to 14 minutes (resume step 4); never mark ready only to wait. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-30 08:10 WIB (clock read), session Steadyhand. NONSTOP run since 2026-12-26 07:48 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Waits use one foreground call of up to 14 minutes (resume step 4); never mark ready only to wait. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Waiting long is fine; use few tokens.
 
@@ -106,7 +106,8 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 00:47 WIB (29 December): watcher resume. State checked: five PR heads as in the table, no template release past v0.6.0. Clean-up pass (B, D): 7 closed-ticket scratch folders and 2 expired backups removed (15 MB). Release watch restarted in the background; session marked `watching`.
 - 01:15 WIB: repo-template: #505 delayed by a new P0, shyden-labs/repo-template#508 (self-test fixture red on every template PR). Order 508, 504, 505; about 6 h to 505 merged and released (estimate; the tag needs Shyden). It will message when 505 merges and when it is released.
 - 12:58 WIB: shyden-labs/repo-template PR 507 (the #505 apt cache) merged 09:53 WIB; no release yet (latest v0.6.0; the tag is Shyden's). Release watch restarted (third 6-hour watch).
-- 07:58 WIB (30 December): Dependabot titles fix (as shyden-labs/repo-template#531): #661's first commit f3b130c had dropped develop's `commit-message` prefix from all three entries. On 636-template-ci: test `extension/tests/dependabot-titles.test.ts` red first (951a1d8, 3 of 4 failed), then `commit-message` prefix 'chore', include 'scope' on each entry (32a9ca8); merged up (the conflict on 636-release kept both the cooldown excludes and the new block; Prettier style fix 07f8be5 on 636-local-checks). Top branch: unit 4,341, lint, types, Prettier green. All five pushed; CI NOT yet read on the new heads. Context reached 30%: session marked ready; the release watch was stopped (resume step 0).
+- 07:58 WIB (30 December): Dependabot titles fix (as shyden-labs/repo-template#531): #661's first commit f3b130c had dropped develop's `commit-message` prefix from all three entries. On 636-template-ci: test `extension/tests/dependabot-titles.test.ts` red first (951a1d8, 3 of 4 failed), then `commit-message` prefix 'chore', include 'scope' on each entry (32a9ca8); merged up (the conflict on 636-release kept both the cooldown excludes and the new block; Prettier style fix 07f8be5 on 636-local-checks). Top branch: unit 4,341, lint, types, Prettier green. All five pushed; CI read at 08:10 WIB (next line). Context reached 30%: session marked ready; the release watch was stopped (resume step 0).
+- 08:10 WIB (30 December): fresh session (shydens-macbook-local-delightful-bear). CI read on all five new heads (32a9ca8, 38ba22c, 07f8be5, 113edc3, 3a14905): everything passes except `sonarcloud` (parked item 1); #665's checks passed. Template still v0.6.0. Release watch restarted; session marked `watching`.
 
 ## Resume steps
 
