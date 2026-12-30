@@ -4,11 +4,11 @@
 # security updates are not delayed. Refs #636.
 version: 2
 updates:
-  # The extension and its npm workspaces, each listed by name: GitHub's docs say an entry reads its listed
-  # directories, and are silent on workspaces (shyden-labs/repo-template#359).
+  # The extension's workspace root alone: it covers every npm workspace. A workspace folder listed beside it gets a
+  # second pull request that bumps its package.json without the root lockfile, which `npm ci` refuses
+  # (shyden-labs/repo-template#536, dependabot/dependabot-core#11487). Refs #667.
   - package-ecosystem: 'npm'
-    directories:
-      ['/extension', '/extension/packages/core', '/extension/packages/readers', '/extension/packages/history', '/extension/packages/shell']
+    directories: ['/extension']
     schedule:
       interval: 'weekly'
     # @types/node describes the Node that CI runs (docker/node/Dockerfile), so a new major would let tsc
