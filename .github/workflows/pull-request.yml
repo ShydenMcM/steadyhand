@@ -34,7 +34,7 @@ jobs:
       actions: read # the called workflow downloads this run's artifact
       contents: read
       pull-requests: read
-    uses: shyden-labs/repo-template/.github/workflows/sonarcloud.yml@8665e77c45a3bfc2f1b252b4ee02211a27b6b36e # v0.6.0
+    uses: shyden-labs/repo-template/.github/workflows/sonarcloud.yml@89030e39be41b36a5363a2040780ce8bb1ef7a76 # main, probe only (repo-template#540)
     with:
       working-directory: extension
       sonar-organization: shydenmcm
