@@ -28,7 +28,7 @@ Everything is committed and pushed; nothing of this session's is running. This f
 On #636 (comment 7848080175). Admin steps before #661 can merge:
 **Round of 30 December: items 1, 3, 4 and the consent were not reached; still parked for the next /nonstop questions round (step order then: the repo-template release with #505 first, expected as v0.6.1).** Earlier: Shyden answered 2026-12-27 "After the run" (relayed by /nonstop questions): not a block during the run; only keep the five PRs current with template releases.** Earlier answer (2026-12-26): "Early in the run (Recommended)". Watch for them; then prove `sonarcloud` red on a planted finding and merge #661 to #665 in order (resume step 3).
 1. **DONE 2026-12-30** (Shyden's words typed in this session; see night log 15:45). SonarCloud organization for ShydenMcM (key assumed `shydenmcm`, project `ShydenMcM_steadyhand`), import steadyhand, `SONAR_TOKEN` as a repo secret and as a Dependabot secret (the template's check says both).
-2. Codecov: the report already arrives and shows without the app (API: 100%, 70 files, 9467c87); no status is posted, so install the app only if a Codecov status is to be a required check.
+2. **Answered 2026-12-31 (/nonstop questions): Codecov app left off.** Codecov: the report already arrives and shows without the app (API: 100%, 70 files, 9467c87); no status is posted, so install the app only if a Codecov status is to be a required check.
 3. **DONE 2026-12-30:** Actions policy 44082 "Require lockfile", Active, all workflows.
 4. **DONE 2026-12-30 16:2x WIB** (Shyden ran it in his terminal via repo-template's round; read back here: strict true, exactly the 7 new names, app 15368; #661 now merge=CLEAN). Was: replace develop's 11 old required checks with the new names: the exact command is on #636 (comment 7853244667). (`repo-setup.ts` does not touch develop, and `--kind starter` is wrong for a repo with environments; `--kind web` comes with the switch to one `main`, AC5.)
 5. **Answered 2026-12-19:** #245 reworded (attestation replaces build-twice; the logs criterion is gone). #245 stays open until the release is done.
@@ -57,6 +57,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 
 - 15:18 WIB (31 December): /nonstop questions round: Shyden ruled the bug-form story P0, work now. Filed #670, built on `670-bug-form`, draft PR #671 (base 636-browsers). Watches at 13:14 and 15:11 found no release. Context at 30%: session marked ready; the background release watch is DEAD (stopped): resume step 0 re-runs it.
 - 15:32 WIB (31 December): fresh session (shydens-macbook-local-fizzy-moon). #671's `checks / pr-title` was red (title lacked `(Refs #670)`): title fixed, CI green, merge=CLEAN. #670 moved to In Progress (read back). Re-ran the four old `sonarcloud` failures on #662 to #665 (cause, the missing token, fixed 30 Dec): attempt 2 failed differently, "The coverage report could not be downloaded in 3 tries" (a failed-jobs-only re-run cannot reach attempt 1's coverage artifact); left, since the v0.7.0 bump gives each a full run. Background release watch restarted (7000 s); marked `watching:`.
+- 15:47 WIB (31 December): repo-template's round relayed: Codecov app stays off (parked item 2 answered); v0.7.0 is next on repo-template's list, which will message on the tag. No change on the watch.
 
 ## Resume steps
 
