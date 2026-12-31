@@ -79,6 +79,10 @@ The testing rules are kept simple (Shyden, 2026-10-30):
 
 ## Contributing
 
+Found a bug? Report it through the
+[bug report form](https://github.com/ShydenMcM/steadyhand/issues/new?template=bug.yml): a few set
+questions, with room for screenshots and videos.
+
 Every sentence a report says beyond its figures, and every figure it shows, carries a stable key,
 and each key is explained by exactly one lesson in `extension/packages/shell/lessons/`. A pull
 request that adds a note key or a term key must add its lesson in the same pull request: CI fails
