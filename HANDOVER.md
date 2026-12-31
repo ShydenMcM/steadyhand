@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-31 15:18 WIB (clock read), session Steadyhand (shydens-macbook-local-joyful-liskov). NONSTOP run since 2026-12-26 07:48 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Waits use one foreground call of up to 14 minutes (resume step 4); never mark ready only to wait. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-31 15:32 WIB (clock read), session Steadyhand (shydens-macbook-local-fizzy-moon). NONSTOP run since 2026-12-26 07:48 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Waits use one foreground call of up to 14 minutes (resume step 4); never mark ready only to wait. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Plus #670 (his P0 ruling of 31 December). Waiting long is fine; use few tokens.
 
@@ -21,7 +21,7 @@ Everything is committed and pushed; nothing of this session's is running. This f
 - **repo-template v0.5.0 is taken** (2fa8915). The v0.5.0 note on #636 is comment 8079922379: after #665 merges, develop's required `browsers` becomes `browsers / browsers`.
 - Shyden's rulings: checks now, release later; delete the Python code; drop the old release path, keep the browser suite; a new SonarCloud organization for ShydenMcM.
 
-**#670** (P0, bug report form): branch `670-bug-form` (head 4ed867e), draft PR #671 stacked on #665 (`636-browsers`). Red 3cd7999 (24 of 24 failed), green 4ed867e (24 of 24; mutation "requires steps" caught). Local unit 4,371, lint, types, format green. Not yet: CI on #671 read; board Status still Todo (move to In Progress: the branch exists); after #665 merges, retarget #671 to develop, merge when green, then see the form on GitHub's New issue page (DoD) and shut the ticket by hand.
+**#670** (P0, bug report form): branch `670-bug-form` (head 4ed867e), draft PR #671 stacked on #665 (`636-browsers`). Red 3cd7999 (24 of 24 failed), green 4ed867e (24 of 24; mutation "requires steps" caught). Local unit 4,371, lint, types, format green. CI on #671 green at 15:30 WIB (title needed `(Refs #670)`; fixed), merge=CLEAN; board Status In Progress (read back). Next: after #665 merges, retarget #671 to develop, merge when green, then see the form on GitHub's New issue page (DoD) and shut the ticket by hand.
 
 ## Parked for Shyden
 
@@ -56,10 +56,11 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 13:10 WIB (31 December): watches at 09:22 and 11:20 found no release (template still v0.6.0). Laptop restart prepared on Shyden's word (relayed by repo-template): the background release watch is DEAD (stopped); re-run it per resume step 0: `zsh .superpowers/sdd/636/watch.sh 7000` in the background, then mark `watching:`. Nothing else running; no Colima or simulator held.
 
 - 15:18 WIB (31 December): /nonstop questions round: Shyden ruled the bug-form story P0, work now. Filed #670, built on `670-bug-form`, draft PR #671 (base 636-browsers). Watches at 13:14 and 15:11 found no release. Context at 30%: session marked ready; the background release watch is DEAD (stopped): resume step 0 re-runs it.
+- 15:32 WIB (31 December): fresh session (shydens-macbook-local-fizzy-moon). #671's `checks / pr-title` was red (title lacked `(Refs #670)`): title fixed, CI green, merge=CLEAN. #670 moved to In Progress (read back). Re-ran the four old `sonarcloud` failures on #662 to #665 (cause, the missing token, fixed 30 Dec): attempt 2 failed differently, "The coverage report could not be downloaded in 3 tries" (a failed-jobs-only re-run cannot reach attempt 1's coverage artifact); left, since the v0.7.0 bump gives each a full run. Background release watch restarted (7000 s); marked `watching:`.
 
 ## Resume steps
 
-0. **First:** set #670 to In Progress on the board, and read CI on PR #671 (`~/.claude/scripts/pr-verdict.sh 671`). Then read CI on the five new heads: `zsh .superpowers/sdd/636/wait-prs.zsh` (expect green but `sonarcloud`, and #665 `browsers / browsers` red until the template release with #505, expected v0.6.1). Then restart the background release watch (the loop in the 00:45 WIB, 29 December night-log line) and mark `watching:` with night-watch.py blocked.
+0. **First:** read CI on the five new heads: `zsh .superpowers/sdd/636/wait-prs.zsh` (expect green but `sonarcloud`, and #665 `browsers / browsers` red until the template release with #505, expected v0.6.1). Then restart the background release watch (the loop in the 00:45 WIB, 29 December night-log line) and mark `watching:` with night-watch.py blocked.
 1. `ListAgents`; read any repo-template message. If `~/.claude/run/night/active.json` exists, follow the Nonstop rules and register with the watcher.
 2. **Done 2026-12-26:** v0.5.0 taken on #661 to #665. CI read on all five heads: everything passes except `sonarcloud`; `browsers / browsers` passed on #665. The required list for after #665 is on #636.
 3. When #665 merges, tell the repo-template session (folder repo-template) its number, for criterion 5 of shyden-labs/repo-template#421 (`extension-browsers.yml` is deleted in #665).
