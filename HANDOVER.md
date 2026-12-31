@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-31 03:59 WIB (clock read), session Steadyhand (shydens-macbook-local-eventual-toucan). NONSTOP run since 2026-12-26 07:48 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Waits use one foreground call of up to 14 minutes (resume step 4); never mark ready only to wait. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-31 07:27 WIB (clock read), session Steadyhand (shydens-macbook-local-eventual-toucan). NONSTOP run since 2026-12-26 07:48 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Waits use one foreground call of up to 14 minutes (resume step 4); never mark ready only to wait. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Waiting long is fine; use few tokens.
 
@@ -17,7 +17,7 @@ Everything is committed and pushed; nothing of this session's is running. This f
 | #664 | `636-release` | 30cb5b4 | `release-extension.yml` and `promote-extension.yml` from the template (v0.6.0), RELEASING.md and the three store npm scripts (ACs 3 and 4, code side) |
 | #665 | `636-browsers` | c189f74 | the browser suite through the template's `browsers.yml` (check `browsers / browsers`); `extension-browsers.yml` deleted |
 
-- Red-first evidence is in each PR's comments. **`sonarcloud` NOT proven red:** probe PR #669 (branch `636-sonar-probe`, b7c2448, planted S5852; draft, never merged) has SonarCloud's gate ERROR and app check `SonarCloud Code Analysis` failure, but `sonarcloud / sonarcloud` success: the template's `sonarcloud.yml` lacks `sonar.qualitygate.wait=true` (template defect shyden-labs/repo-template#540, P0, first in its order; due in v0.7.0 after its #530; ETA a guess: merged today or tomorrow; its session messages on merge and on the tag; #636 comment 8215813321). Wait for its release, bump all five, rebase #669 and read it again.
+- Red-first evidence is in each PR's comments. **`sonarcloud`:** the v0.6.0 check passed a failed gate (probe PR #669, branch `636-sonar-probe`, planted S5852, draft, never merged; run 52716466768). The fix, shyden-labs/repo-template#540, merged to template main 89030e3 (31 Dec 07:16 WIB). With #669's `sonarcloud.yml` alone pinned there (head d8681f70), `sonarcloud / sonarcloud` is RED, gate FAILED, exit 3 (run 52869390348; #636 comment 8239215818; sent to repo-template session `zany-cosmos`, which messages when v0.7.0 is tagged; the tag waits on Shyden after its PR 542). On v0.7.0: bump all five, point #669 at the tag, rerun it and send the link to repo-template (#540 AC4), then merge #661 to #665 in order, then shut probe PR 669 and delete its branch.
 - **repo-template v0.5.0 is taken** (2fa8915). The v0.5.0 note on #636 is comment 8079922379: after #665 merges, develop's required `browsers` becomes `browsers / browsers`.
 - Shyden's rulings: checks now, release later; delete the Python code; drop the old release path, keep the browser suite; a new SonarCloud organization for ShydenMcM.
 
@@ -50,6 +50,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 16:06 WIB (30 December): fresh session (shydens-macbook-local-eventual-toucan). Heads unchanged; #661 fully green, the others red only on pre-token `sonarcloud`. Probe #669 found the Sonar gate unenforced (template defect, above). Release watch restarted in the background.
 - 16:25 WIB: develop's required checks replaced by Shyden (step 4), read back: 7 names, strict. #661 is CLEAN but NOT merged: waits for `sonarcloud` red on probe #669 after repo-template v0.7.0 (#540).
 - 03:58 WIB (31 December): release watch ran out (no release; template still v0.6.0, #540 open). Progress page refreshed for the day (version 1798664325-26e6). Watch restarted.
+- 07:24 WIB (31 December): repo-template#540 merged (89030e3). Probe #669 pinned to it: `sonarcloud / sonarcloud` red on the gate (run 52869390348). Waiting for v0.7.0. Context reached 30%: session marked ready; the background release watch was STOPPED (restart it: resume step 0, baseline v0.6.0).
 
 ## Resume steps
 
