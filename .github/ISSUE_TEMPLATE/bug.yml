@@ -1,0 +1,100 @@
+# How a bug is reported: set questions, so every report holds what debugging needs (#670), as repo-template's form
+# does (shyden-labs/repo-template#447). GitHub's issue form syntax:
+# docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms
+name: Report a bug
+description: Something went wrong in steadyhand. A few questions, and screenshots or videos if there are any.
+title: "Bug: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug. The questions marked with a star are needed to find the cause.
+
+        Leave out passwords, keys, tokens and personal details: a report is public.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it go wrong?
+      options:
+        - Not sure
+        - The side panel
+        - Reading the broker page
+        - A strategy's advice
+        - Installing or updating the extension
+        - The documentation
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What went wrong, as it was seen. Name the broker page that was open, if any.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What was expected to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What was done, step by step?
+      description: From the start, one step per line, so the problem can be made to happen again.
+      placeholder: |
+        1. Opened the broker's portfolio page
+        2. Opened the steadyhand side panel
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Any message or output
+      description: >-
+        Copy any error message shown, or from the extension's console (chrome://extensions, steadyhand, "Errors"), and
+        paste it here exactly as it is.
+      render: shell
+  - type: dropdown
+    id: how-often
+    attributes:
+      label: How often does it happen?
+      options:
+        - Not sure
+        - Every time
+        - Sometimes
+        - Once
+    validations:
+      required: true
+  - type: dropdown
+    id: machine
+    attributes:
+      label: Which computer was it on?
+      options:
+        - Not sure
+        - A Mac
+        - Windows
+        - Linux
+        - ChromeOS
+    validations:
+      required: true
+  - type: input
+    id: system-version
+    attributes:
+      label: Chrome version and system
+      description: Such as Chrome 143 on macOS 15.2. chrome://version shows both.
+  - type: input
+    id: version
+    attributes:
+      label: steadyhand version
+      description: Shown under steadyhand on chrome://extensions, such as 0.1.0.
+  - type: textarea
+    id: pictures
+    attributes:
+      label: Screenshots or videos
+      description: >-
+        Drag screenshots or videos into this box, or paste a screenshot. They upload with the report. Cover or crop
+        any account number, name or holdings first.
