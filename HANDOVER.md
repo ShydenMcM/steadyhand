@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2026-12-31 07:27 WIB (clock read), session Steadyhand (shydens-macbook-local-joyful-liskov). NONSTOP run since 2026-12-26 07:48 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Waits use one foreground call of up to 14 minutes (resume step 4); never mark ready only to wait. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2026-12-31 13:10 WIB (clock read), session Steadyhand (shydens-macbook-local-joyful-liskov). NONSTOP run since 2026-12-26 07:48 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Waits use one foreground call of up to 14 minutes (resume step 4); never mark ready only to wait. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Waiting long is fine; use few tokens.
 
@@ -52,6 +52,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 03:58 WIB (31 December): release watch ran out (no release; template still v0.6.0, #540 open). Progress page refreshed for the day (version 1798664325-26e6). Watch restarted.
 - 07:24 WIB (31 December): repo-template#540 merged (89030e3). Probe #669 pinned to it: `sonarcloud / sonarcloud` red on the gate (run 52869390348). Waiting for v0.7.0. Context reached 30%: session marked ready; the background release watch was STOPPED (restart it: resume step 0, baseline v0.6.0).
 - 07:25 WIB (31 December): fresh session (shydens-macbook-local-joyful-liskov). Heads unchanged, template still v0.6.0. Stale `watch-base` (v0.5.2) rebuilt; background release watch restarted (7000 s); marked `watching:`.
+- 13:10 WIB (31 December): watches at 09:22 and 11:20 found no release (template still v0.6.0). Laptop restart prepared on Shyden's word (relayed by repo-template): the background release watch is DEAD (stopped); re-run it per resume step 0: `zsh .superpowers/sdd/636/watch.sh 7000` in the background, then mark `watching:`. Nothing else running; no Colima or simulator held.
 
 ## Resume steps
 
