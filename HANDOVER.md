@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2027-01-01 00:08 WIB (clock read), session Steadyhand (shydens-macbook-local-fizzy-moon). NONSTOP run since 2026-12-26 07:48 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Waits use one foreground call of up to 14 minutes (resume step 4); never mark ready only to wait. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2027-01-01 18:02 WIB (clock read), session Steadyhand (shydens-macbook-local-fizzy-moon). NONSTOP run since 2026-12-26 07:48 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Waits use one foreground call of up to 14 minutes (resume step 4); never mark ready only to wait. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Plus #670 (his P0 ruling of 31 December). Waiting long is fine; use few tokens.
 
@@ -53,6 +53,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 15:32 WIB (31 December): fresh session (shydens-macbook-local-fizzy-moon). #671's `checks / pr-title` was red (title lacked `(Refs #670)`): title fixed, CI green, merge=CLEAN. #670 moved to In Progress (read back). Re-ran the four old `sonarcloud` failures on #662 to #665 (cause, the missing token, fixed 30 Dec): attempt 2 failed differently, "The coverage report could not be downloaded in 3 tries" (a failed-jobs-only re-run cannot reach attempt 1's coverage artifact); left, since the v0.7.0 bump gives each a full run. Background release watch restarted (7000 s); marked `watching:`.
 - 15:47 WIB (31 December): repo-template's round relayed: Codecov app stays off (parked item 2 answered); v0.7.0 is next on repo-template's list, which will message on the tag. No change on the watch.
 - 00:08 WIB (1 January): watches every 14 min since 15:46 found no release (template still v0.6.0). Progress page refreshed for the day (version 1798736879-a301). Night log trimmed to the last 24 hours.
+- 18:02 WIB (1 January): watches every 14 min until 18:01 found no release; template tags read directly at 14:27 (newest v0.6.0), so the watch works. No background watch running. Context reached 30%: session marked ready. Nothing running; no Colima or simulator held.
 
 ## Resume steps
 
