@@ -46,6 +46,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 - 18:02 WIB (1 January): watches every 14 min until 18:01 found no release; template tags read directly at 14:27 (newest v0.6.0), so the watch works. No background watch running. Context reached 30%: session marked ready. Nothing running; no Colima or simulator held.
 
 - 00:05 WIB (2 January): fresh session (shydens-macbook-local-tender-nebula), registered; heads unchanged. Watches every 14 min 18:03 to 00:00 found no release (template still v0.6.0). Progress page refreshed for the day (version 1798822868-c845). Night log trimmed to the last 24 hours.
+- 00:12 WIB (2 January): develop shows 3 Dependabot alerts (minimatch 7 medium, 8 and 9 low); all fixed by 11.0.31, which every stack branch holds (develop 11.0.10). Recorded on #668 (P0, comment 8286217890); they close when #661 merges. Dependabot opened #672 (typescript-eslint 8.77.0, vite) on develop: do not merge before #661 (resume step 3); let it rebase after.
 
 ## Resume steps
 
