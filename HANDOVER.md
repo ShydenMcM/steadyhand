@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2027-01-01 18:02 WIB (clock read), session Steadyhand (shydens-macbook-local-fizzy-moon). NONSTOP run since 2026-12-26 07:48 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Waits use one foreground call of up to 14 minutes (resume step 4); never mark ready only to wait. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2027-01-02 00:05 WIB (clock read), session Steadyhand (shydens-macbook-local-tender-nebula). NONSTOP run since 2026-12-26 07:48 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Waits use one foreground call of up to 14 minutes (resume step 4); never mark ready only to wait. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Plus #670 (his P0 ruling of 31 December). Waiting long is fine; use few tokens.
 
@@ -43,17 +43,9 @@ On #636 (comment 7848080175). Admin steps before #661 can merge:
 
 Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's history.
 
-- 16:25 WIB: develop's required checks replaced by Shyden (step 4), read back: 7 names, strict. #661 is CLEAN but NOT merged: waits for `sonarcloud` red on probe #669 after repo-template v0.7.0 (#540).
-- 03:58 WIB (31 December): release watch ran out (no release; template still v0.6.0, #540 open). Progress page refreshed for the day (version 1798664325-26e6). Watch restarted.
-- 07:24 WIB (31 December): repo-template#540 merged (89030e3). Probe #669 pinned to it: `sonarcloud / sonarcloud` red on the gate (run 52869390348). Waiting for v0.7.0. Context reached 30%: session marked ready; the background release watch was STOPPED (restart it: resume step 0, baseline v0.6.0).
-- 07:25 WIB (31 December): fresh session (shydens-macbook-local-joyful-liskov). Heads unchanged, template still v0.6.0. Stale `watch-base` (v0.5.2) rebuilt; background release watch restarted (7000 s); marked `watching:`.
-- 13:10 WIB (31 December): watches at 09:22 and 11:20 found no release (template still v0.6.0). Laptop restart prepared on Shyden's word (relayed by repo-template): the background release watch is DEAD (stopped); re-run it per resume step 0: `zsh .superpowers/sdd/636/watch.sh 7000` in the background, then mark `watching:`. Nothing else running; no Colima or simulator held.
-
-- 15:18 WIB (31 December): /nonstop questions round: Shyden ruled the bug-form story P0, work now. Filed #670, built on `670-bug-form`, draft PR #671 (base 636-browsers). Watches at 13:14 and 15:11 found no release. Context at 30%: session marked ready; the background release watch is DEAD (stopped): resume step 0 re-runs it.
-- 15:32 WIB (31 December): fresh session (shydens-macbook-local-fizzy-moon). #671's `checks / pr-title` was red (title lacked `(Refs #670)`): title fixed, CI green, merge=CLEAN. #670 moved to In Progress (read back). Re-ran the four old `sonarcloud` failures on #662 to #665 (cause, the missing token, fixed 30 Dec): attempt 2 failed differently, "The coverage report could not be downloaded in 3 tries" (a failed-jobs-only re-run cannot reach attempt 1's coverage artifact); left, since the v0.7.0 bump gives each a full run. Background release watch restarted (7000 s); marked `watching:`.
-- 15:47 WIB (31 December): repo-template's round relayed: Codecov app stays off (parked item 2 answered); v0.7.0 is next on repo-template's list, which will message on the tag. No change on the watch.
-- 00:08 WIB (1 January): watches every 14 min since 15:46 found no release (template still v0.6.0). Progress page refreshed for the day (version 1798736879-a301). Night log trimmed to the last 24 hours.
 - 18:02 WIB (1 January): watches every 14 min until 18:01 found no release; template tags read directly at 14:27 (newest v0.6.0), so the watch works. No background watch running. Context reached 30%: session marked ready. Nothing running; no Colima or simulator held.
+
+- 00:05 WIB (2 January): fresh session (shydens-macbook-local-tender-nebula), registered; heads unchanged. Watches every 14 min 18:03 to 00:00 found no release (template still v0.6.0). Progress page refreshed for the day (version 1798822868-c845). Night log trimmed to the last 24 hours.
 
 ## Resume steps
 
@@ -64,6 +56,6 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
    **Do not merge Dependabot's #666 (vite 8.4.5) or any PR into develop before #661:** develop's old `deploy-test.yml` deploys TEST on every push to develop, and a TEST deploy is Shyden's alone. #661 deletes that workflow; after it merges, Dependabot rebases #666, which can then merge when green.
    When Shyden has done parked items 1, 3 and 4: see `sonarcloud` red on a planted finding, remove it, then merge #661 to #665 in order; after each squash, bring develop into the next branch.
 4. **Waiting is not a clear point: never run `night-watch.py ready` only because everything waits** (each restart spends the shared usage limit; goodnight rule 6 allows it only after a finished ticket or a compaction). Wait inside the turn, again and again: `zsh .superpowers/sdd/636/watch.sh 840` with the Bash call's `timeout` set to 900000 (the Stop hook's rule: one call, at most 15 minutes; it worked on 2026-12-25). No handover commit or message to repo-template while nothing changes; that session finds this one by its folder. (The script returns at once on a new template release, our secrets, develop's required checks or the run ending; its baseline is `watch-base` beside it: delete that after acting on a change). Waits go in a Bash call of their own: a commit, push or test in the same call holds the machine-wide test lock.
-5. Progress page: https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (public: `shared_live: public`, title "Steadyhand Road to Release"; edit_version). Refreshed 2027-01-01 00:07 WIB (version 1798736879-a301); read its live version first.
+5. Progress page: https://claude.ai/artifact/LQUaFm9jQDeEkdqv8tmmqe (public: `shared_live: public`, title "Steadyhand Road to Release"; edit_version). Refreshed 2027-01-02 00:05 WIB (version 1798822868-c845); read its live version first.
 
-Progress (`.superpowers/sdd/estimates/progress.py`, read again 2027-01-01 00:07 WIB): EXT first release 24 of 27 stories (89%), 21 points left; no pace-based ETA (nothing closed since 25 Dec; the three left wait on the broker and store accounts). Board: 210 of 221 closed, 54 open points; open #214 unscored.
+Progress (`.superpowers/sdd/estimates/progress.py`, read again 2027-01-02 00:05 WIB): EXT first release 24 of 27 stories (89%), 21 points left; no pace-based ETA (nothing closed since 25 Dec; the three left wait on the broker and store accounts). Board: 210 of 221 closed, 54 open points; open #214 unscored.
