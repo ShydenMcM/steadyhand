@@ -1,6 +1,6 @@
 # Handover: steadyhand
 
-**Updated:** 2027-01-02 00:05 WIB (clock read), session Steadyhand (shydens-macbook-local-tender-nebula). NONSTOP run since 2026-12-26 07:48 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Waits use one foreground call of up to 14 minutes (resume step 4); never mark ready only to wait. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
+**Updated:** 2027-01-02 12:41 WIB (clock read), session Steadyhand (shydens-macbook-local-tender-nebula). NONSTOP run since 2026-12-26 07:48 WIB: follow `~/.claude/skills/nonstop/SKILL.md`, Nonstop rules, until /nonstop stop. Waits use one foreground call of up to 14 minutes (resume step 4); never mark ready only to wait. Current state only. Older content: `git show ea8e463:HANDOVER.md`.
 
 **Freeze (Shyden, 2026-12-07; kept for the nonstop run, his answer of 2026-12-19):** no new work except #636. Plus #670 (his P0 ruling of 31 December). Waiting long is fine; use few tokens.
 
@@ -47,6 +47,7 @@ Older lines: `.superpowers/sdd/night-log.md` (git-ignored) and this file's histo
 
 - 00:05 WIB (2 January): fresh session (shydens-macbook-local-tender-nebula), registered; heads unchanged. Watches every 14 min 18:03 to 00:00 found no release (template still v0.6.0). Progress page refreshed for the day (version 1798822868-c845). Night log trimmed to the last 24 hours.
 - 00:12 WIB (2 January): develop shows 3 Dependabot alerts (minimatch 7 medium, 8 and 9 low); all fixed by 11.0.31, which every stack branch holds (develop 11.0.10). Recorded on #668 (P0, comment 8286217890); they close when #661 merges. Dependabot opened #672 (typescript-eslint 8.77.0, vite) on develop: do not merge before #661 (resume step 3); let it rebase after.
+- 12:40 WIB (2 January): watches every 14 min until 12:40 found no release (template still v0.6.0). 07:26: answered repo-template's /nonstop questions round (zany-cosmos renamed modular-wand): no questions, no steps for Shyden here; asked it for v0.7.0's ETA and word when tagged (no reply yet). Context reached 30%: session marked ready; nothing running.
 
 ## Resume steps
 
